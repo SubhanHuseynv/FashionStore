@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Xəta baş verdi";
+    ViewData["Description"] = "Sorğu icra olunmadı.";
+}
+
+<div class="container">
+  <div class="empty">
+    <h1>Nəsə düz getmədi</h1>
+    <p>Xəta qeydə alındı. Bir az sonra yenidən cəhd edin.</p>
+    <p>Sorğu kodu: @ViewData["RequestId"]</p>
+    <a class="btn" asp-controller="Home" asp-action="Index">Ana səhifə</a>
+  </div>
+</div>

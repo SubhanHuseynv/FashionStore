@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Səbət";
+    ViewData["Description"] = "Səbətinizdəki məhsullar və yekun məbləğ.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/cart.css" asp-append-version="true">
+}
+
+<div class="container">
+  <div class="page-head"><h1>Səbət</h1></div>
+  <div class="cart-layout" id="cartView" hidden>
+    <div id="cartLines"></div>
+    <aside class="summary" aria-labelledby="summaryTitle">
+      <h2 id="summaryTitle">Sifarişin məbləği</h2>
+      <dl class="totals">
+        <div><dt>Ara cəm</dt><dd id="subtotal"></dd></div>
+        <div><dt>Çatdırılma</dt><dd id="shippingCost"></dd></div>
+        <div class="totals__sum"><dt>Yekun</dt><dd id="total"></dd></div>
+      </dl>
+      <a class="btn btn--block" asp-controller="Checkout" asp-action="Index">Sifarişi rəsmiləşdir</a>
+      <p class="summary__note" id="shippingNote"></p>
+    </aside>
+  </div>
+  <div class="empty" id="cartEmpty" hidden>
+    <h2>Səbətiniz boşdur</h2>
+    <p>Bəyəndiyiniz məhsulun ölçüsünü seçib səbətə əlavə edin, burada görünəcək.</p>
+    <a class="btn" asp-controller="Shop" asp-action="Index">Mağazaya keç</a>
+  </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/cart.js" asp-append-version="true"></script>
+}

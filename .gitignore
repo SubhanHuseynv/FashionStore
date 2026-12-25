@@ -424,3 +424,16 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# ---- FashionStore ----
+# Secret-lər və lokal konfiqurasiya
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+
+# İstifadəçilərin yüklədiyi fayllar
+src/FashionStore/wwwroot/uploads/*
+!src/FashionStore/wwwroot/uploads/.gitkeep

@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "İstək siyahısı";
+    ViewData["Description"] = "Bəyəndiyiniz məhsullar.";
+}
+
+<div class="container">
+  <div class="page-head"><h1>İstək siyahısı</h1></div>
+  <div class="product-grid" id="wishlistGrid" hidden></div>
+  <div class="empty" id="wishlistEmpty" hidden>
+    <h2>Siyahı hələ boşdur</h2>
+    <p>Məhsulun üzərindəki ürək işarəsinə toxunun, onu sonra buradan tapacaqsınız.</p>
+    <a class="btn" asp-controller="Shop" asp-action="Index">Mağazaya keç</a>
+  </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/wishlist.js" asp-append-version="true"></script>
+}

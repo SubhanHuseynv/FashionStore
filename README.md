@@ -1,37 +1,58 @@
-# FashionStore (NARIN): frontend
+# FashionStore
 
-Kişi və qadın geyimləri mağazasının statik frontend-i: HTML5, CSS3, Vanilla JavaScript. Bootstrap istifadə olunmayıb, çünki heç bir yerdə ehtiyac yaranmadı.
+Kişi və qadın geyimləri mağazası: ASP.NET Core MVC 6, Entity Framework Core 6, PostgreSQL. Arxitektura, qaydalar və mərhələlər: [docs/PLAN.md](docs/PLAN.md).
 
-## Açmaq
+> .NET 6-nın dəstəyi 12 noyabr 2024-də bitib, yeni təhlükəsizlik yeniləmələri çıxmır. Hədəf versiya bir yerdə, `Directory.Build.props` faylındadır.
 
-`index.html` faylını brauzerdə açın (server tələb olunmur). Şəkillər Unsplash, şrift (Jost) Google Fonts üzərindən gəlir, ona görə internet lazımdır.
+## Tələblər
 
-## Struktur
+- .NET SDK 6.0.4xx
+- PostgreSQL (lokal kompüterdə port 5433)
 
-| Yol | Məzmun |
+## Quraşdırma
+
+Əmrlər layihənin kök qovluğundan işlədilir.
+
+### Baza
+
+Bağlantı source code-da saxlanmır. Lokal kompüterdə User Secrets istifadə olunur:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5433;Database=fashionstore;Username=postgres;Password=SIFRENIZ" --project src/FashionStore
+```
+
+Production-da eyni dəyər `ConnectionStrings__Default` environment variable-dır.
+
+```powershell
+dotnet tool restore
+dotnet ef database update --project src/FashionStore
+dotnet run --project src/FashionStore -- seed-base
+```
+
+`database update` bazanı yaradır və migration-ları tətbiq edir. İstifadəçinin baza yaratmaq hüququ yoxdursa, əvvəlcə `CREATE DATABASE fashionstore;` icra edin.
+
+Yeni migration: `dotnet ef migrations add Ad --project src/FashionStore -o Data/Migrations`
+
+### İşə salmaq
+
+```powershell
+dotnet run --project src/FashionStore
+```
+
+Sayt: http://localhost:5180
+
+## Məlumat əmrləri
+
+| Əmr (`dotnet run --project src/FashionStore -- ...`) | Nə edir |
 | --- | --- |
-| `Views/<Controller>/<Action>.html` | Səhifələr |
-| `Views/Shared/_*.js` | Ortaq hissələr: `_Header`, `_Footer`, `_Newsletter` |
-| `wwwroot/css/base.css` | Rənglər, tipoqrafiya, boşluqlar (dizayn sistemi) |
-| `wwwroot/css/layout.css`, `components.css`, `pages/` | Karkas, komponentlər, səhifə üslubları |
-| `wwwroot/js/config.js` | Marşrutlar, kateqoriyalar, rənglər, şəhərlər, çatdırılma qiymətləri |
-| `wwwroot/js/data/products.js` | 40 mock məhsul |
-| `wwwroot/js/services/` | Məhsul sorğuları, səbət, istək siyahısı |
-| `wwwroot/js/components/`, `pages/` | Kart, bildiriş, formalar; səhifə skriptləri |
+| `seed-base` | Mağaza ayarları, çatdırılma üsulları və şəhərlər. Cədvəl boş deyilsə, dəyişmir. |
+| `seed-demo` | Çatışmayan demo məhsulları əlavə edir (cəmi 40). Mövcud məhsulları dəyişmir, dublikat yaratmır. |
+| `clean-demo` | Yalnız demo məlumatını silir. Sifarişi olan demo məhsul silinmir, arxivlənir. |
 
-## ASP.NET Core MVC-yə keçid
+## Testlər
 
-1. **Partial-lar.** `Views/Shared/_Header.js` adi HTML-dir: ilk iki və son sətri silib `_Header.cshtml` adlandırın. Digərləri də eyni qayda ilə.
-2. **Layout.** İstənilən səhifənin `<main>` xaricindəki hissəsi `_Layout.cshtml` olur. Yerlər şərhlərlə işarələnib: `<partial name="_Header" />`, `@RenderBody()`, `@section Scripts`.
-3. **View-lar.** Hər səhifənin `<main>` daxili uyğun `.cshtml` faylına köçür. `../Shop/Index.html` keçidləri `asp-controller="Shop" asp-action="Index"` olur.
-4. **Marşrutlar.** JavaScript-dəki bütün ünvanlar `config.js` faylındakı `routes` obyektindədir.
-5. **Məlumat.** `ProductService` metodları artıq `Promise` qaytarır, gövdələrini `fetch` ilə əvəz edin. Məhsul kartını serverdə çəkmək üçün `product-card.js` şablonu `_ProductCard.cshtml` olur.
-6. **Formalar.** Sahə adları ViewModel property adlarıdır (`FirstName`, `PhoneNumber`, `City`), `data-error-for` isə `asp-validation-for` yerini tutur.
+```powershell
+dotnet test
+```
 
-Modellər: [Models/README.md](Models/README.md). Action-lar: [Controllers/README.md](Controllers/README.md).
-
-## Yayımdan əvvəl dəyişdirilməlidir
-
-- Brend adı NARIN, telefon, e-poçt və ünvan nümunədir (`Views/Shared/`, `Views/Home/Contact.html`).
-- Çatdırılma qiymətləri, 14 günlük qaytarma şərti və endirimlər nümunədir.
-- Səbətin qiyməti backend-də yenidən hesablanmalıdır, brauzerdən gələn məbləğə etibar etməyin.
+Baza testləri `FASHIONSTORE_TEST_DB` environment variable-ı olmadıqda buraxılır. Dəyər baza yarada bilən istifadəçinin bağlantısıdır. Hər test sinfi `fashionstore_test_...` adlı müvəqqəti baza yaradıb silir, mövcud bazalara toxunmur.

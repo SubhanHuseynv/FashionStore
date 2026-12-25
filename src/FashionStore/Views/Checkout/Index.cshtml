@@ -1,0 +1,92 @@
+@{
+    ViewData["Title"] = "Sifariş";
+    ViewData["Description"] = "Çatdırılma məlumatlarını daxil edin və sifarişi təsdiqləyin.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/cart.css" asp-append-version="true">
+}
+
+<div class="container">
+  <div class="page-head"><h1>Sifarişin rəsmiləşdirilməsi</h1></div>
+  <form class="cart-layout" id="checkoutForm" method="post" hidden novalidate>
+    <div>
+      <section class="checkout-section" aria-labelledby="contactTitle">
+        <h2 id="contactTitle">Alıcı</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="FirstName">Ad</label>
+            <input id="FirstName" name="FirstName" type="text" autocomplete="given-name" required>
+            <p class="field__error" data-error-for="FirstName"></p>
+          </div>
+          <div class="field">
+            <label for="LastName">Soyad</label>
+            <input id="LastName" name="LastName" type="text" autocomplete="family-name" required>
+            <p class="field__error" data-error-for="LastName"></p>
+          </div>
+          <div class="field wide">
+            <label for="PhoneNumber">Mobil nömrə</label>
+            <input id="PhoneNumber" name="PhoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+994 50 123 45 67" required>
+            <p class="field__error" data-error-for="PhoneNumber"></p>
+          </div>
+        </div>
+      </section>
+      <section class="checkout-section" aria-labelledby="addressTitle">
+        <h2 id="addressTitle">Çatdırılma ünvanı</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="City">Şəhər və ya rayon</label>
+            <select id="City" name="City" autocomplete="address-level2" required>
+              <option value="">Seçin</option>
+            </select>
+            <p class="field__error" data-error-for="City"></p>
+          </div>
+          <div class="field">
+            <label for="PostalCode">Poçt indeksi (istəyə bağlı)</label>
+            <input id="PostalCode" name="PostalCode" type="text" autocomplete="postal-code" placeholder="AZ1000" maxlength="6">
+          </div>
+          <div class="field wide">
+            <label for="Address">Küçə, bina, mənzil</label>
+            <input id="Address" name="Address" type="text" autocomplete="street-address" placeholder="Nizami küçəsi 10, mənzil 5" required>
+            <p class="field__error" data-error-for="Address"></p>
+          </div>
+          <div class="field wide">
+            <label for="Note">Kuryer üçün qeyd (istəyə bağlı)</label>
+            <input id="Note" name="Note" type="text" maxlength="200">
+          </div>
+        </div>
+      </section>
+      <fieldset class="checkout-section">
+        <legend>Çatdırılma üsulu</legend>
+        <div id="deliveryOptions"></div>
+        <p class="summary__note">Üsul seçdiyiniz şəhərə görə təyin olunur.</p>
+      </fieldset>
+      <fieldset class="checkout-section">
+        <legend>Ödəniş</legend>
+        <label class="radio-card">
+          <input type="radio" name="PaymentMethod" value="CashOnDelivery" checked>
+          <span>Qapıda nağd ödəniş<small>Məbləği sifarişi təhvil alarkən kuryerə ödəyirsiniz.</small></span>
+        </label>
+      </fieldset>
+    </div>
+    <aside class="summary" aria-labelledby="summaryTitle">
+      <h2 id="summaryTitle">Sifarişiniz</h2>
+      <div id="orderLines"></div>
+      <dl class="totals">
+        <div><dt>Ara cəm</dt><dd id="subtotal"></dd></div>
+        <div><dt>Çatdırılma</dt><dd id="shippingCost"></dd></div>
+        <div class="totals__sum"><dt>Yekun</dt><dd id="total"></dd></div>
+      </dl>
+      <button class="btn btn--block" type="submit">Sifarişi təsdiqlə</button>
+      <p class="summary__note"><a class="link-btn" asp-controller="Cart" asp-action="Index">Səbətə qayıt</a></p>
+    </aside>
+  </form>
+  <div class="empty" id="checkoutEmpty" hidden>
+    <h2>Səbətiniz boşdur</h2>
+    <p>Bəyəndiyiniz məhsulun ölçüsünü seçib səbətə əlavə edin, burada görünəcək.</p>
+    <a class="btn" asp-controller="Shop" asp-action="Index">Mağazaya keç</a>
+  </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/checkout.js" asp-append-version="true"></script>
+}

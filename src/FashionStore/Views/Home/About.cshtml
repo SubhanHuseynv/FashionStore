@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "Haqqımızda";
+    ViewData["Description"] = "NARIN: Bakıda qurulmuş kişi və qadın geyimləri brendi.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/content.css" asp-append-version="true">
+}
+
+<div class="container">
+  <div class="page-head"><h1>Haqqımızda</h1></div>
+  <p class="about-lead">NARIN Bakıda qurulub. Biz çox yox, yerində geyim hazırlayırıq: hər mövsüm bir-biri ilə uyğunlaşan kiçik kolleksiya, neytral rənglər, uzun ömürlü parçalar.</p>
+</div>
+<div class="about-photo">
+  <img src="https://images.unsplash.com/photo-1763152750611-fea3ec4b914c?auto=format&amp;q=75&amp;fit=crop&amp;w=1500&amp;h=900"
+        srcset="https://images.unsplash.com/photo-1763152750611-fea3ec4b914c?auto=format&amp;q=75&amp;fit=crop&amp;w=900&amp;h=540 900w,
+                https://images.unsplash.com/photo-1763152750611-fea3ec4b914c?auto=format&amp;q=75&amp;fit=crop&amp;w=1500&amp;h=900 1500w,
+                https://images.unsplash.com/photo-1763152750611-fea3ec4b914c?auto=format&amp;q=75&amp;fit=crop&amp;w=2200&amp;h=1320 2200w"
+        sizes="100vw" width="1500" height="900" alt="Açıq rəngli palto geyinmiş qadın, dağ mənzərəsi, ağ-qara foto" loading="lazy">
+</div>
+<div class="container section about-text">
+  <div>
+    <h2>Parça</h2>
+    <p>Əsas materiallarımız pambıq, kətan, yun və sıx denimdir. Parçanı əvvəlcə toxunuşuna, sonra yuyulandan sonrakı görünüşünə görə seçirik.</p>
+  </div>
+  <div>
+    <h2>Biçim</h2>
+    <p>Qəlibləri mövsümdən mövsümə dəyişmirik, təkmilləşdiririk. Bu il aldığınız şalvar gələn ilin pencəyi ilə də geyiniləcək.</p>
+  </div>
+  <div>
+    <h2>Xidmət</h2>
+    <p>Ölçü uyğun gəlməsə, 14 gün ərzində dəyişirik. Sifarişi qapıda, məhsulu gördükdən sonra ödəyirsiniz.</p>
+  </div>
+</div>
+<div class="container about-pair">
+  <img src="https://images.unsplash.com/photo-1606707951429-5dbb61ab34c2?auto=format&amp;q=75&amp;fit=crop&amp;w=900&amp;h=1125"
+        srcset="https://images.unsplash.com/photo-1606707951429-5dbb61ab34c2?auto=format&amp;q=75&amp;fit=crop&amp;w=500&amp;h=625 500w,
+                https://images.unsplash.com/photo-1606707951429-5dbb61ab34c2?auto=format&amp;q=75&amp;fit=crop&amp;w=900&amp;h=1125 900w,
+                https://images.unsplash.com/photo-1606707951429-5dbb61ab34c2?auto=format&amp;q=75&amp;fit=crop&amp;w=1200&amp;h=1500 1200w"
+        sizes="(min-width: 900px) 40vw, 45vw" width="900" height="1125" alt="Yumşaq bej trikotajın yaxın planı" loading="lazy">
+  <img src="https://images.unsplash.com/photo-1504563126294-c4df6546b61e?auto=format&amp;q=75&amp;fit=crop&amp;w=1100&amp;h=792"
+        srcset="https://images.unsplash.com/photo-1504563126294-c4df6546b61e?auto=format&amp;q=75&amp;fit=crop&amp;w=600&amp;h=432 600w,
+                https://images.unsplash.com/photo-1504563126294-c4df6546b61e?auto=format&amp;q=75&amp;fit=crop&amp;w=1100&amp;h=792 1100w,
+                https://images.unsplash.com/photo-1504563126294-c4df6546b61e?auto=format&amp;q=75&amp;fit=crop&amp;w=1600&amp;h=1152 1600w"
+        sizes="(min-width: 900px) 58vw, 55vw" width="1100" height="792" alt="Sahildə uzun kətan don geyinmiş qadın" loading="lazy">
+</div>
+<div class="container section">
+  <a class="btn" asp-controller="Shop" asp-action="Index">Kolleksiyaya bax</a>
+</div>
+
+@section AfterMain {
+    <partial name="_Newsletter" />
+}

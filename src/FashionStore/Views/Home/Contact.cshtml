@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "Əlaqə";
+    ViewData["Description"] = "NARIN ilə əlaqə, çatdırılma, ödəniş və qaytarma qaydaları.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/content.css" asp-append-version="true">
+}
+
+<div class="container">
+  <div class="page-head"><h1>Əlaqə</h1></div>
+  <div class="contact-layout">
+    <dl class="contact-list">
+      <div><dt>Telefon</dt><dd><a href="tel:+994120000000">+994 12 000 00 00</a></dd></div>
+      <div><dt>E-poçt</dt><dd><a href="mailto:info@example.az">info@example.az</a></dd></div>
+      <div><dt>Mağaza</dt><dd>Nizami küçəsi, Bakı, AZ1000</dd></div>
+      <div><dt>İş saatları</dt><dd>Hər gün 10:00–21:00</dd></div>
+    </dl>
+    <form id="contactForm" method="post" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="Name">Adınız</label>
+          <input id="Name" name="Name" type="text" autocomplete="name" required>
+          <p class="field__error" data-error-for="Name"></p>
+        </div>
+        <div class="field">
+          <label for="Email">E-poçt</label>
+          <input id="Email" name="Email" type="email" autocomplete="email" required>
+          <p class="field__error" data-error-for="Email"></p>
+        </div>
+        <div class="field wide">
+          <label for="Message">Mesajınız</label>
+          <textarea id="Message" name="Message" maxlength="1000" required></textarea>
+          <p class="field__error" data-error-for="Message"></p>
+        </div>
+      </div>
+      <button class="btn" type="submit">Göndər</button>
+      <p class="form-status" role="status"></p>
+    </form>
+  </div>
+</div>
+<section class="help section" aria-labelledby="helpTitle">
+  <div class="container help__inner">
+    <h2 id="helpTitle">Tez-tez soruşulanlar</h2>
+    <div class="accordion">
+      <details id="delivery">
+        <summary>Çatdırılma nə qədər çəkir və neçəyədir?</summary>
+        <p>Bakı, Sumqayıt və Xırdalana kuryerlə 1–2 iş günü, 5 AZN. Digər şəhər və rayonlara poçtla 3–5 iş günü, 7 AZN. 100 AZN-dən yuxarı sifarişlərdə çatdırılma pulsuzdur.</p>
+      </details>
+      <details id="payment">
+        <summary>Necə ödəyə bilərəm?</summary>
+        <p>Hazırda ödəniş qapıda nağd edilir: məbləği sifarişi təhvil alarkən kuryerə verirsiniz.</p>
+      </details>
+      <details id="returns">
+        <summary>Məhsulu dəyişmək və ya qaytarmaq olar?</summary>
+        <p>Bəli. Geyinilməmiş və etiketi üstündə olan məhsulu təhvil aldığınız gündən 14 gün ərzində dəyişə və ya qaytara bilərsiniz.</p>
+      </details>
+      <details>
+        <summary>Ölçümü necə seçim?</summary>
+        <p>Hər məhsulun səhifəsində santimetrlə ölçü cədvəli var. İki ölçü arasında qalırsınızsa, sərbəst oturuş üçün böyüyünü seçin.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/pages/contact.js" asp-append-version="true"></script>
+}

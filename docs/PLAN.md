@@ -1,0 +1,62 @@
+# Arxitektura və implementasiya planı
+
+## Qərarlar
+
+| Mövzu | Qərar |
+| --- | --- |
+| Platforma | .NET 6, ASP.NET Core MVC 6, EF Core 6, Npgsql 6 |
+| Çatdırılma | `DeliveryMethods` və `DeliveryCities` cədvəlləri: Bakı 5 AZN, regionlar 7 AZN, 100 AZN-dən pulsuz. Admin paneldən dəyişir |
+| E-poçt | SMTP: sifariş təsdiqi və şifrə bərpası. Checkout-da sahə məcburi deyil |
+| URL | Azərbaycan dilində: `/magaza`, `/mehsul/{slug}`, `/sebet`, `/sifaris` |
+| Repository qatı | Yoxdur. `DbContext` bu işi görür, biznes məntiqi servislərdədir |
+| Səbət və istək siyahısı | Bazada. Qonaq cookie-dəki təsadüfi tokenlə tanınır, bazada yalnız hash saxlanır |
+| Şəkillər | `IImageStorage`: Cloudinary, development-də lokal qovluq |
+
+## Sifariş statusları
+
+Əsas ardıcıllıq: Pending → Confirmed → Processing → Shipped → Delivered.
+
+| Əməliyyat | Qayda | Səbəb | Stok | Ödəniş |
+| --- | --- | --- | --- | --- |
+| İrəli keçid | Yalnız növbəti statusa | İstəyə bağlı | Dəyişmir | Delivered olanda Paid |
+| Düzəliş (geri) | Aktiv sifariş əvvəlki istənilən statusa | Məcburi | Dəyişmir, mal onsuz da çıxılıb | Delivered-dən geri qayıdanda Paid → Pending |
+| Ləğv | Delivered-dən əvvəl | Admin üçün məcburi | Bir dəfə qaytarılır. Shipped-dən sonra yalnız admin malın geri gəldiyini təsdiqləyəndə | Pending qalır |
+| Bərpa | Cancelled → Pending | Məcburi | Yenidən çıxılır, çatmırsa əməliyyat rədd olunur | Pending |
+
+- Dəyişiklik bir servisdən keçir: status, ödəniş, stok və tarixçə eyni transaction-dadır.
+- `Order.IsStockDeducted` stokun iki dəfə qaytarılmasının və ya çıxılmasının qarşısını alır.
+- `OrderStatusHistory` əvvəlki və yeni statusu, ödənişi, stok təsirini, admini, tarixi və səbəbi saxlayır.
+- Düzəliş, bərpa və Shipped-dən sonrakı ləğv `AuditLogs` cədvəlinə də ayrıca yazılır.
+- Hər iki cədvəldə UPDATE, DELETE və TRUNCATE baza trigger-i ilə rədd edilir. Trigger-i yalnız cədvəlin sahibi söndürə bilər, ona görə production-da sayt migration-ı icra edən istifadəçidən fərqli, məhdud istifadəçi ilə qoşulmalıdır.
+- Eyni sifarişi iki admin eyni anda dəyişsə, ikincisi xəta alır (`xmin`).
+
+Sxem, trigger və məhdudiyyətlər hazırdır (mərhələ 4). Servis mərhələ 10-da, admin ekranı onunla birlikdə qurulur.
+
+## Demo məlumat
+
+- Demo sətirlər `SeedKey` ilə tanınır. Admin panel bu sahəni doldurmur.
+- Seed yalnız çatışmayanı yaradır, təmizləmə yalnız `SeedKey`-i dolu olanı silir. Hər biri ayrı əmr və ayrı transaction-dır.
+- Admin eyni adlı kateqoriya, rəng və ya ölçü yaradıbsa, seed onu dəyişmədən istifadə edir.
+- Adminin sildiyi demo məhsul növbəti `seed-demo` ilə geri qayıdır.
+
+## Mərhələlər
+
+| # | Mərhələ | Vəziyyət |
+| --- | --- | --- |
+| 1 | Frontend auditi | Hazır |
+| 2 | MVC karkası, Serilog, 404/500, təhlükəsizlik başlıqları | Hazır |
+| 3 | PostgreSQL və EF Core | Hazır |
+| 4 | Entity, əlaqələr, audit qorunması, demo seed | Hazır |
+| 5 | Identity, rollar, ilk admin, SMTP və şifrə bərpası | |
+| 6 | Admin panel karkası və dashboard | |
+| 7 | Məhsul və kateqoriya idarəetməsi, şəkil servisi | |
+| 8 | Mağaza və məhsul səhifələri serverdən. `products.js` silinir | |
+| 9 | Səbət və istək siyahısı | |
+| 10 | Checkout, sifarişlər, status servisi və admin ekranı, təsdiq e-poçtu | |
+| 11 | Müştəri hesabı, rəylər | |
+| 12 | Bannerlər, kampaniyalar, ayarlar | |
+| 13 | Loglama və xəta emalının yekun yoxlaması | |
+| 14 | Test və təhlükəsizlik auditi | |
+| 15 | SEO, performans, README | |
+
+Kampaniya endirimləri toplanmır, ən aşağı qiymət tətbiq olunur. Gəlir yalnız Delivered sifarişlərdən hesablanır.

@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Sifariş qəbul olundu";
+    ViewData["Description"] = "Sifarişiniz qəbul olundu.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/cart.css" asp-append-version="true">
+}
+
+<div class="container">
+  <div class="success" id="orderView" hidden>
+    <h1 id="orderTitle">Təşəkkür edirik</h1>
+    <p>Sifarişiniz qəbul olundu. Ödənişi məhsulları təhvil alarkən nağd edəcəksiniz.</p>
+    <div class="summary">
+      <dl class="totals">
+        <div><dt>Sifariş nömrəsi</dt><dd id="orderNumber"></dd></div>
+        <div><dt>Məhsullar</dt><dd id="orderCount"></dd></div>
+        <div><dt>Şəhər</dt><dd id="orderCity"></dd></div>
+        <div><dt>Çatdırılma</dt><dd id="orderDelivery"></dd></div>
+        <div class="totals__sum"><dt>Ödəniləcək</dt><dd id="orderTotal"></dd></div>
+      </dl>
+    </div>
+    <a class="btn" asp-controller="Shop" asp-action="Index">Alış-verişə davam et</a>
+  </div>
+  <div class="empty" id="orderEmpty" hidden>
+    <h1>Sifariş tapılmadı</h1>
+    <p>Bu brauzerdə hələ sifariş verilməyib.</p>
+    <a class="btn" asp-controller="Shop" asp-action="Index">Mağazaya keç</a>
+  </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/success.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,49 @@
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
+using FashionStore.Extensions;
+using FashionStore.Middleware;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.WebEncoders;
+using Serilog;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((context, logger) => logger.ReadFrom.Configuration(context.Configuration));
+
+var cookieSecurity = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+
+builder.Services.AddStoreDatabase();
+builder.Services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.Name = "fs.csrf";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.Cookie.SecurePolicy = cookieSecurity;
+});
+// "ə", "ş", "ğ" HTML-də &#x259; kimi yox, olduğu kimi yazılır. <, >, & və dırnaqlar yenə kodlanır.
+builder.Services.Configure<WebEncoderOptions>(options => options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
+
+var app = builder.Build();
+
+if (await app.RunDatabaseCommandAsync(args) is int exitCode) return exitCode;
+
+app.UseMiddleware<SecurityHeadersMiddleware>();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/xeta/500");
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+app.UseStatusCodePagesWithReExecute("/xeta/{0}");
+app.UseStaticFiles();
+app.UseSerilogRequestLogging(); // yalnız metod, yol, status və müddət; sorğu parametrləri və gövdə yazılmır
+app.UseRouting();
+app.UseAuthorization();
+app.MapControllers();
+
+app.Run();
+return 0;
+
+/// <summary>İnteqrasiya testləri WebApplicationFactory üçün istifadə edir.</summary>
+public partial class Program { }

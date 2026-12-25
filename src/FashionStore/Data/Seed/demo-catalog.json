@@ -1,0 +1,1182 @@
+{
+  "categories": [
+    {
+      "key": "dresses",
+      "name": "Donlar"
+    },
+    {
+      "key": "tops",
+      "name": "Toplar və trikotaj"
+    },
+    {
+      "key": "t-shirts",
+      "name": "T-shirtlər"
+    },
+    {
+      "key": "shirts",
+      "name": "Köynəklər"
+    },
+    {
+      "key": "trousers",
+      "name": "Şalvarlar"
+    },
+    {
+      "key": "jeans",
+      "name": "Cinslər"
+    },
+    {
+      "key": "jackets",
+      "name": "Gödəkçə və paltolar"
+    },
+    {
+      "key": "hoodies",
+      "name": "Hudilər"
+    }
+  ],
+  "colors": [
+    {
+      "key": "black",
+      "name": "Qara",
+      "hex": "#161616"
+    },
+    {
+      "key": "white",
+      "name": "Ağ",
+      "hex": "#ffffff"
+    },
+    {
+      "key": "cream",
+      "name": "Krem",
+      "hex": "#ece4d4"
+    },
+    {
+      "key": "beige",
+      "name": "Bej",
+      "hex": "#cdb99c"
+    },
+    {
+      "key": "camel",
+      "name": "Dəvətükü",
+      "hex": "#b07d4b"
+    },
+    {
+      "key": "grey",
+      "name": "Boz",
+      "hex": "#8f8f8d"
+    },
+    {
+      "key": "navy",
+      "name": "Tünd göy",
+      "hex": "#222b40"
+    },
+    {
+      "key": "blue",
+      "name": "Mavi",
+      "hex": "#7f9dbd"
+    },
+    {
+      "key": "green",
+      "name": "Yaşıl",
+      "hex": "#4a5548"
+    },
+    {
+      "key": "rose",
+      "name": "Pudra",
+      "hex": "#c9aaa1"
+    }
+  ],
+  "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL",
+    "26",
+    "28",
+    "30",
+    "32",
+    "34",
+    "36"
+  ],
+  "products": [
+    {
+      "key": "product-001",
+      "name": "Sıx pambıqdan T-shirt",
+      "slug": "six-pambiqdan-t-shirt",
+      "category": "t-shirts",
+      "gender": "men",
+      "price": 39,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": true,
+      "description": "Sıx toxunuşlu pambıqdan düz biçimli T-shirt. Yaxalığı formasını saxlayır, çiyin tikişi bir qədər aşağı salınıb.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "white",
+        "black",
+        "grey"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1592994238317-fcf75c5466fd?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1592994238317-fcf75c5466fd?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.6&fp-z=1.7",
+        "https://images.unsplash.com/photo-1592994238317-fcf75c5466fd?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2.2"
+      ]
+    },
+    {
+      "key": "product-002",
+      "name": "Klassik qara T-shirt",
+      "slug": "klassik-qara-t-shirt",
+      "category": "t-shirts",
+      "gender": "men",
+      "price": 35,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Gündəlik qarderobun əsası: yumşaq daranmış pambıq, dəyirmi yaxa, bədənə rahat oturan biçim.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "black",
+        "white",
+        "navy"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1793059669125-77e4afc786cb?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1793059669125-77e4afc786cb?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.6&fp-z=1.6"
+      ]
+    },
+    {
+      "key": "product-003",
+      "name": "Dar biçimli T-shirt",
+      "slug": "dar-bicimli-t-shirt",
+      "category": "t-shirts",
+      "gender": "men",
+      "price": 29,
+      "oldPrice": 42,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Elastan qatqılı pambıqdan bədənə oturan T-shirt. Pencəyin altından geyinmək üçün də uyğundur.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "grey",
+        "black"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1759346617233-9c57f44535fd?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1759346617240-b45ed956868e?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1759346617233-9c57f44535fd?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.62&fp-z=1.7"
+      ]
+    },
+    {
+      "key": "product-004",
+      "name": "Mavi oksford köynək",
+      "slug": "mavi-oksford-koynek",
+      "category": "shirts",
+      "gender": "men",
+      "price": 79,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": true,
+      "description": "Oksford toxunuşlu pambıqdan köynək. Qolu qatlayanda da səliqəli qalır, həm ofisə, həm həftəsonuna yaraşır.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "blue",
+        "white"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1624835567150-0c530a20d8cc?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1624835567150-0c530a20d8cc?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.5&fp-z=1.7",
+        "https://images.unsplash.com/photo-1624835567150-0c530a20d8cc?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.52&fp-y=0.36&fp-z=2.2"
+      ]
+    },
+    {
+      "key": "product-005",
+      "name": "Dik yaxalı kətan köynək",
+      "slug": "dik-yaxali-ketan-koynek",
+      "category": "shirts",
+      "gender": "men",
+      "price": 85,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": false,
+      "description": "Yuyulmuş kətandan dik yaxalı köynək. İsti günlərdə nəfəs alır, hər yuyulduqca yumşalır.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "white",
+        "cream",
+        "beige"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1627686011747-74adda3d2343?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1627686011747-74adda3d2343?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.55&fp-z=1.6"
+      ]
+    },
+    {
+      "key": "product-006",
+      "name": "Zolaqlı pambıq köynək",
+      "slug": "zolaqli-pambiq-koynek",
+      "category": "shirts",
+      "gender": "men",
+      "price": 69,
+      "oldPrice": 95,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Şaquli zolaqlı, sərbəst biçimli köynək. Sinə cibi və bir qədər uzadılmış arxa ətəyi var.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "beige"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1791631064425-0e7e04aa9a95?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1791631064348-0337580f80d1?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1791631064142-244fa3bfab5c?auto=format&q=75&fit=crop"
+      ]
+    },
+    {
+      "key": "product-007",
+      "name": "Kətan üst köynək",
+      "slug": "ketan-ust-koynek",
+      "category": "shirts",
+      "gender": "men",
+      "price": 98,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": true,
+      "description": "T-shirtün üstündən geyinmək üçün nəzərdə tutulmuş qalın kətan köynək. Yüngül gödəkçəni əvəz edir.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "cream",
+        "beige",
+        "green"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1668603145969-26173ef4e895?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1668603145969-26173ef4e895?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.6&fp-z=1.6"
+      ]
+    },
+    {
+      "key": "product-008",
+      "name": "Büzməli geniş şalvar",
+      "slug": "buzmeli-genis-salvar",
+      "category": "trousers",
+      "gender": "men",
+      "price": 95,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": true,
+      "description": "Beldən büzməli, aşağıya doğru yüngülcə daralan şalvar. Yumşaq pambıq parça hərəkətdə yaxşı düşür.",
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "rose",
+        "beige",
+        "black"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1744535814652-9cd3a3dea348?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1744535814652-9cd3a3dea348?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.72&fp-z=1.8",
+        "https://images.unsplash.com/photo-1744535814652-9cd3a3dea348?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.4&fp-z=1.8"
+      ]
+    },
+    {
+      "key": "product-009",
+      "name": "Uzun paçalı xaki şalvar",
+      "slug": "uzun-pacali-xaki-salvar",
+      "category": "trousers",
+      "gender": "men",
+      "price": 89,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Hündür belli, geniş paçalı şalvar. Kəmər üçün ilgəkləri və yan cibləri var.",
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "beige",
+        "green"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1756748373294-9440e717c78e?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1756748373294-9440e717c78e?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.66&fp-y=0.7&fp-z=1.8"
+      ]
+    },
+    {
+      "key": "product-010",
+      "name": "Tünd göy çinos",
+      "slug": "tund-goy-cinos",
+      "category": "trousers",
+      "gender": "men",
+      "price": 59,
+      "oldPrice": 82,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Topuqda bitən dar biçimli çinos. Elastan qatqısı bütün gün rahatlıq verir.",
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "navy",
+        "beige",
+        "black"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1584865288642-42078afe6942?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1584865288642-42078afe6942?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=1.7"
+      ]
+    },
+    {
+      "key": "product-011",
+      "name": "Düz biçimli tünd cins",
+      "slug": "duz-bicimli-tund-cins",
+      "category": "jeans",
+      "gender": "men",
+      "price": 109,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": false,
+      "description": "Sıx denimdən beş cibli, düz biçimli cins. Metal düymə və kontrast tikişlərlə tamamlanıb.",
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "navy"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1754555009601-498e9873197e?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1754555009599-9f0d848748e7?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1754555009601-498e9873197e?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.45&fp-y=0.35&fp-z=1.8"
+      ]
+    },
+    {
+      "key": "product-012",
+      "name": "Qara cins",
+      "slug": "qara-cins",
+      "category": "jeans",
+      "gender": "men",
+      "price": 99,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Rəngini uzun müddət saxlayan qara denim. Düz paça, orta bel.",
+      "sizes": [
+        "28",
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "black",
+        "grey"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.2&fp-z=1.8"
+      ]
+    },
+    {
+      "key": "product-013",
+      "name": "Dar biçimli mavi cins",
+      "slug": "dar-bicimli-mavi-cins",
+      "category": "jeans",
+      "gender": "men",
+      "price": 72,
+      "oldPrice": 104,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Elastik denimdən dar biçimli cins. Topuqda qatlanaraq da geyinilə bilər.",
+      "sizes": [
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "colors": [
+        "blue",
+        "navy"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1620228922597-cca58f177310?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1620228922597-cca58f177310?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.48&fp-y=0.68&fp-z=2"
+      ]
+    },
+    {
+      "key": "product-014",
+      "name": "İkisıra düyməli yun palto",
+      "slug": "ikisira-duymeli-yun-palto",
+      "category": "jackets",
+      "gender": "men",
+      "price": 289,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": true,
+      "description": "Geniş yaxalı, ikisıra düyməli palto. Yun qarışığı istini saxlayır, biçimi isə qalın trikotaj üçün yer qoyur.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "grey",
+        "black"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1640537055983-0db477195e5d?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1640537055983-0db477195e5d?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.6&fp-z=1.6",
+        "https://images.unsplash.com/photo-1640537055983-0db477195e5d?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.4&fp-z=1.9"
+      ]
+    },
+    {
+      "key": "product-015",
+      "name": "Dəvətükü rəngli palto",
+      "slug": "devetuku-rengli-palto",
+      "category": "jackets",
+      "gender": "men",
+      "price": 265,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Dizə qədər uzanan, təkcərgə düyməli klassik palto. Kostyumla da, cinslə də uyğunlaşır.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "camel",
+        "black"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1667842420679-718ed22a0b50?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1667842420679-718ed22a0b50?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.48&fp-y=0.62&fp-z=1.6"
+      ]
+    },
+    {
+      "key": "product-016",
+      "name": "Tünd yaşıl yun palto",
+      "slug": "tund-yasil-yun-palto",
+      "category": "jackets",
+      "gender": "men",
+      "price": 219,
+      "oldPrice": 310,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Sadə xətli, düz biçimli palto. Daxili cibi və tam astarı var.",
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "green"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1675408824613-27a7e7b8d475?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1675408824613-27a7e7b8d475?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.55&fp-z=1.6"
+      ]
+    },
+    {
+      "key": "product-017",
+      "name": "Yüngül boz pencək",
+      "slug": "yungul-boz-pencek",
+      "category": "jackets",
+      "gender": "men",
+      "price": 185,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Astarsız, yumşaq çiyinli pencək. Kətan və yun qarışığı ilin böyük hissəsində rahat geyinilir.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "grey",
+        "navy"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1621964275191-ccc01ef2134c?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1621892944059-99493252c1f4?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1623685307246-19d9f5534ce6?auto=format&q=75&fit=crop"
+      ]
+    },
+    {
+      "key": "product-018",
+      "name": "Pudra rəngli hudi",
+      "slug": "pudra-rengli-hudi",
+      "category": "hoodies",
+      "gender": "men",
+      "price": 75,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": true,
+      "description": "İç tərəfi daranmış qalın pambıqdan hudi. Kapüşonu ikiqat parçadandır, ön cibi var.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "rose",
+        "grey"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1632073143817-8cd5b2165e20?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1632073143817-8cd5b2165e20?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.52&fp-y=0.6&fp-z=1.7"
+      ]
+    },
+    {
+      "key": "product-019",
+      "name": "Geniş biçimli bej hudi",
+      "slug": "genis-bicimli-bej-hudi",
+      "category": "hoodies",
+      "gender": "men",
+      "price": 82,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": false,
+      "description": "Aşağı salınmış çiyin xətti və geniş bədən. Sıx trikotaj formasını itirmir.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "beige",
+        "black",
+        "green"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1726133404525-558c43f071e4?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1726133404525-558c43f071e4?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.62&fp-z=1.6"
+      ]
+    },
+    {
+      "key": "product-020",
+      "name": "Ağ hudi",
+      "slug": "ag-hudi",
+      "category": "hoodies",
+      "gender": "men",
+      "price": 55,
+      "oldPrice": 78,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Yüngül flisdən gündəlik hudi. Qatlayaraq geyinmək üçün ideal qalınlıqdadır.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "white",
+        "grey"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1642978277577-83c6ceac4820?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1642978279354-d0d47730cd2b?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1642978278947-dc366f4375a8?auto=format&q=75&fit=crop"
+      ]
+    },
+    {
+      "key": "product-021",
+      "name": "Qolsuz kətan don",
+      "slug": "qolsuz-ketan-don",
+      "category": "dresses",
+      "gender": "women",
+      "price": 115,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": true,
+      "description": "A-siluetli, diz üstü kətan don. Tək başına və ya nazik köynəyin üstündən geyinilir.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "beige",
+        "white",
+        "black"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1747396206869-75ea57b325ce?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1747396206869-75ea57b325ce?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.55&fp-y=0.42&fp-z=1.9"
+      ]
+    },
+    {
+      "key": "product-022",
+      "name": "Uzunqollu boz don",
+      "slug": "uzunqollu-boz-don",
+      "category": "dresses",
+      "gender": "women",
+      "price": 139,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Belindən yüngül büzməli, uzunqollu maksi don. Yumşaq parça sərbəst düşür.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "colors": [
+        "grey",
+        "cream"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1504051771394-dd2e66b2e08f?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1504051771394-dd2e66b2e08f?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.52&fp-y=0.6&fp-z=1.6"
+      ]
+    },
+    {
+      "key": "product-023",
+      "name": "Toxunma kəmərli ağ don",
+      "slug": "toxunma-kemerli-ag-don",
+      "category": "dresses",
+      "gender": "women",
+      "price": 89,
+      "oldPrice": 128,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Qısaqollu kətan don. Toxunma kəməri çıxarıb sərbəst biçimdə də geyinə bilərsiniz.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "white"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1789110520302-3df8ce0410f0?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1789110520302-3df8ce0410f0?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.4&fp-z=1.8"
+      ]
+    },
+    {
+      "key": "product-024",
+      "name": "V-yaxalı qara don",
+      "slug": "v-yaxali-qara-don",
+      "category": "dresses",
+      "gender": "women",
+      "price": 149,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": false,
+      "description": "Axıcı parçadan uzunqollu qara don. Dərin olmayan V-yaxa, düz siluet.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "colors": [
+        "black",
+        "navy"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1788456221373-b00b4fccbb28?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1788456221373-b00b4fccbb28?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.52&fp-y=0.6&fp-z=1.5"
+      ]
+    },
+    {
+      "key": "product-025",
+      "name": "Zolaqlı trikotaj top",
+      "slug": "zolaqli-trikotaj-top",
+      "category": "tops",
+      "gender": "women",
+      "price": 59,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": true,
+      "description": "Bədənə oturan, uzunqollu nazik trikotaj. Hündür belli ətək və şalvarla yaxşı uyğunlaşır.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "cream",
+        "black",
+        "beige"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1714207427861-9b411beca97e?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1714207427861-9b411beca97e?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.55&fp-z=1.7"
+      ]
+    },
+    {
+      "key": "product-026",
+      "name": "Hörmə naxışlı sviter",
+      "slug": "horme-naxisli-sviter",
+      "category": "tops",
+      "gender": "women",
+      "price": 119,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": true,
+      "description": "Hündür yaxalı, hörmə naxışlı qalın sviter. Yun qarışığı yüngül və istidir.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "colors": [
+        "black",
+        "cream"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1709920694639-81d640bc472f?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1709920668708-90df0211e4d0?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1709920680220-8ee257262056?auto=format&q=75&fit=crop"
+      ]
+    },
+    {
+      "key": "product-027",
+      "name": "Dik yaxalı bej sviter",
+      "slug": "dik-yaxali-bej-sviter",
+      "category": "tops",
+      "gender": "women",
+      "price": 76,
+      "oldPrice": 109,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Sərbəst qollu, dik yaxalı sviter. Manjetləri enli rezin toxunuşdandır.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "beige",
+        "grey"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1573196994204-bc599c0e092e?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1573197191566-189b4e8481ab?auto=format&q=75&fit=crop"
+      ]
+    },
+    {
+      "key": "product-028",
+      "name": "Kətan bej köynək",
+      "slug": "ketan-bej-koynek",
+      "category": "shirts",
+      "gender": "women",
+      "price": 88,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": true,
+      "description": "Sinə cibli, düz biçimli kətan köynək. Şalvarın içinə salaraq və ya üstdən geyinmək olar.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "beige",
+        "white"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1783697862131-fb792b28091c?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1783697862576-52a6320c1839?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1783697857653-ba945c8546a6?auto=format&q=75&fit=crop"
+      ]
+    },
+    {
+      "key": "product-029",
+      "name": "Geniş ağ köynək",
+      "slug": "genis-ag-koynek",
+      "category": "shirts",
+      "gender": "women",
+      "price": 79,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Yaxası açıq, geniş qollu pambıq köynək. Cinslə sadə və bitkin görünür.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "white",
+        "rose"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1760030995447-dcd3d5c47719?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1760030995447-dcd3d5c47719?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.55&fp-y=0.6&fp-z=1.6"
+      ]
+    },
+    {
+      "key": "product-030",
+      "name": "Pudra rəngli köynək",
+      "slug": "pudra-rengli-koynek",
+      "category": "shirts",
+      "gender": "women",
+      "price": 62,
+      "oldPrice": 86,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Yumşaq viskozdan klassik yaxalı köynək. Ütü tələb etməyən parça.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "colors": [
+        "rose",
+        "white",
+        "black"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1796764829991-20bba7b14810?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1796764829991-20bba7b14810?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.72&fp-z=1.6"
+      ]
+    },
+    {
+      "key": "product-031",
+      "name": "Geniş paçalı qara şalvar",
+      "slug": "genis-pacali-qara-salvar",
+      "category": "trousers",
+      "gender": "women",
+      "price": 105,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": true,
+      "description": "Hündür belli, yerə qədər düşən geniş şalvar. Ön büzmələri silueti uzadır.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "black",
+        "cream"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1767631338127-8cd80ee2f9df?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1767631338127-8cd80ee2f9df?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.68&fp-z=1.7"
+      ]
+    },
+    {
+      "key": "product-032",
+      "name": "Kətan geniş şalvar",
+      "slug": "ketan-genis-salvar",
+      "category": "trousers",
+      "gender": "women",
+      "price": 84,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Rezin belli, qısaldılmış geniş kətan şalvar. Yüngül və nəfəs alan parça.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "beige",
+        "white"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1789110853687-71692f0e86be?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1789110853687-71692f0e86be?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.68&fp-z=1.8"
+      ]
+    },
+    {
+      "key": "product-033",
+      "name": "Zolaqlı yay şalvarı",
+      "slug": "zolaqli-yay-salvari",
+      "category": "trousers",
+      "gender": "women",
+      "price": 54,
+      "oldPrice": 77,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Nazik şaquli zolaqlı, axıcı viskoz şalvar. Beli rahat rezinlidir.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "white"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1789110854083-e4752bded644?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1789110854083-e4752bded644?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.55&fp-y=0.6&fp-z=1.7"
+      ]
+    },
+    {
+      "key": "product-034",
+      "name": "Hündür belli düz cins",
+      "slug": "hundur-belli-duz-cins",
+      "category": "jeans",
+      "gender": "women",
+      "price": 99,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": true,
+      "description": "Hündür belli, düz paçalı cins. Elastan qatılmamış sıx denim zamanla fərdi forma alır.",
+      "sizes": [
+        "26",
+        "28",
+        "30",
+        "32"
+      ],
+      "colors": [
+        "blue",
+        "black"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.35&fp-y=0.6&fp-z=1.7"
+      ]
+    },
+    {
+      "key": "product-035",
+      "name": "Açıq mavi klyoş cins",
+      "slug": "aciq-mavi-klyos-cins",
+      "category": "jeans",
+      "gender": "women",
+      "price": 109,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": false,
+      "description": "Dizdən aşağı genişlənən paça, hündür bel. Dizdəki cırıqlar əl ilə işlənib.",
+      "sizes": [
+        "26",
+        "28",
+        "30",
+        "32"
+      ],
+      "colors": [
+        "blue"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1683126257977-5142e52acc7e?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1683126257977-5142e52acc7e?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.62&fp-z=1.9"
+      ]
+    },
+    {
+      "key": "product-036",
+      "name": "Dar biçimli cins",
+      "slug": "dar-bicimli-cins",
+      "category": "jeans",
+      "gender": "women",
+      "price": 65,
+      "oldPrice": 92,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Elastik denimdən dar biçimli cins. Orta bel, klassik beş cib.",
+      "sizes": [
+        "26",
+        "28",
+        "30",
+        "32"
+      ],
+      "colors": [
+        "blue",
+        "navy",
+        "black"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1475178626620-a4d074967452?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1475178626620-a4d074967452?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.45&fp-y=0.4&fp-z=1.8"
+      ]
+    },
+    {
+      "key": "product-037",
+      "name": "Klassik uzun palto",
+      "slug": "klassik-uzun-palto",
+      "category": "jackets",
+      "gender": "women",
+      "price": 295,
+      "oldPrice": null,
+      "isNew": true,
+      "isFeatured": true,
+      "description": "Diz altı uzunluqda, təkcərgə düyməli yun palto. Neytral rəngi qarderobdakı hər şeylə uzlaşır.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "colors": [
+        "camel",
+        "black"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1618333452884-5c8d211ed2ad?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1618244972963-dbee1a7edc95?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1618244965061-1d27b208d6e8?auto=format&q=75&fit=crop"
+      ]
+    },
+    {
+      "key": "product-038",
+      "name": "Geniş biçimli qara pencək",
+      "slug": "genis-bicimli-qara-pencek",
+      "category": "jackets",
+      "gender": "women",
+      "price": 179,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": true,
+      "description": "Kişi biçimindən ilhamlanmış, düz çiyinli pencək. Tam astarlıdır, qolları qatlana bilir.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "black",
+        "grey"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1654512697681-8434b50096dd?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1654512697655-b2899afacae5?auto=format&q=75&fit=crop"
+      ]
+    },
+    {
+      "key": "product-039",
+      "name": "Boz yun palto",
+      "slug": "boz-yun-palto",
+      "category": "jackets",
+      "gender": "women",
+      "price": 199,
+      "oldPrice": 285,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Geniş yaxalı, ikisıra düyməli boz palto. Çiyinləri yumşaq, biçimi sərbəstdir.",
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "colors": [
+        "grey"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1666717716011-11772efecc92?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1666717716011-11772efecc92?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.68&fp-z=1.5"
+      ]
+    },
+    {
+      "key": "product-040",
+      "name": "Tünd boz pencək",
+      "slug": "tund-boz-pencek",
+      "category": "jackets",
+      "gender": "women",
+      "price": 165,
+      "oldPrice": null,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "Belə oturan, iki düyməli pencək. Eyni parçadan şalvarla kostyum kimi geyinilir.",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "grey",
+        "black"
+      ],
+      "images": [
+        "https://images.unsplash.com/photo-1624468483080-ca4ccba6e27b?auto=format&q=75&fit=crop",
+        "https://images.unsplash.com/photo-1624468483080-ca4ccba6e27b?auto=format&q=75&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.68&fp-z=1.5"
+      ]
+    }
+  ]
+}

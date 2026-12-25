@@ -1,0 +1,34 @@
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <a class="logo" asp-controller="Home" asp-action="Index">NARIN</a>
+      <p>Bakıda qurulmuş kişi və qadın geyimləri. Sadə biçim, təbii parça, uzun ömür.</p>
+    </div>
+    <nav aria-label="Alış-veriş">
+      <h2>Alış-veriş</h2>
+      <a asp-controller="Shop" asp-action="Index" asp-route-gender="women">Qadın</a>
+      <a asp-controller="Shop" asp-action="Index" asp-route-gender="men">Kişi</a>
+      <a asp-controller="Shop" asp-action="Index" asp-route-new="true">Yenilər</a>
+      <a asp-controller="Shop" asp-action="Index" asp-route-sale="true">Endirim</a>
+    </nav>
+    <nav aria-label="Yardım">
+      <h2>Yardım</h2>
+      <a asp-controller="Home" asp-action="Contact" asp-fragment="delivery">Çatdırılma</a>
+      <a asp-controller="Home" asp-action="Contact" asp-fragment="returns">Dəyişdirmə və qaytarma</a>
+      <a asp-controller="Home" asp-action="Contact" asp-fragment="payment">Ödəniş</a>
+      <a asp-controller="Home" asp-action="Contact">Əlaqə</a>
+    </nav>
+    <nav aria-label="NARIN">
+      <h2>NARIN</h2>
+      <a asp-controller="Home" asp-action="About">Haqqımızda</a>
+      <a asp-controller="Account" asp-action="Login">Hesab</a>
+      <a asp-controller="Wishlist" asp-action="Index">İstək siyahısı</a>
+      <a asp-controller="Cart" asp-action="Index">Səbət</a>
+    </nav>
+  </div>
+  <div class="container site-footer__legal">
+    <span>© 2026 NARIN</span>
+    <span>Qiymətlər AZN ilə göstərilir, ƏDV daxildir</span>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>

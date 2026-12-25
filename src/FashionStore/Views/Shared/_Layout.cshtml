@@ -1,0 +1,42 @@
+@{
+    var title = ViewData["FullTitle"] as string ?? $"{ViewData["Title"]} | NARIN";
+}
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@title</title>
+  <meta name="description" content="@ViewData["Description"]">
+  <link rel="icon" href="~/images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@@300..600&amp;display=swap">
+  <link rel="stylesheet" href="~/css/base.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/components.css" asp-append-version="true">
+  @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="@ViewData["BodyClass"]">
+  <partial name="_Header" />
+
+  <main id="main">
+    @RenderBody()
+  </main>
+
+  @await RenderSectionAsync("AfterMain", required: false)
+  <partial name="_Footer" />
+
+  <script src="~/js/config.js" asp-append-version="true"></script>
+  <script src="~/js/data/products.js" asp-append-version="true"></script>
+  <script src="~/js/services/utils.js" asp-append-version="true"></script>
+  <script src="~/js/services/product-service.js" asp-append-version="true"></script>
+  <script src="~/js/services/cart-service.js" asp-append-version="true"></script>
+  <script src="~/js/services/wishlist-service.js" asp-append-version="true"></script>
+  <script src="~/js/components/product-card.js" asp-append-version="true"></script>
+  <script src="~/js/components/toast.js" asp-append-version="true"></script>
+  <script src="~/js/components/forms.js" asp-append-version="true"></script>
+  <script src="~/js/site.js" asp-append-version="true"></script>
+  @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
