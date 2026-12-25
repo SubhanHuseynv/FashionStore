@@ -16,16 +16,23 @@ document.addEventListener('DOMContentLoaded', () => {
       if (key === 'ArrowRight' || key === 'ArrowLeft') select(tabs[(i + 1) % tabs.length], true);
     });
   });
-  if (location.hash === '#register') select(tabs[1]);
+  if (location.hash === '#register' && tabs.length) select(tabs[1]);
 
-  // Autentifikasiya backend mərhələsindədir: form yalnız yoxlanır, şifrə heç yerdə saxlanmır.
-  const notice = (data, form) => {
-    form.querySelector('.form-status').textContent = 'Demo rejimi: form düzgün doldurulub. Hesablar backend qoşulandan sonra aktiv olacaq.';
+  // Brauzer yoxlaması yalnız rahatlıq üçündür, eyni qaydalar serverdə təkrar yoxlanır.
+  const send = (data, form) => {
+    form.querySelector('[type="submit"]').disabled = true; // ikiqat göndərmə
+    form.submit();
   };
-  Fashion.forms.bind(document.getElementById('loginForm'), { Email: 'email', Password: 'required' }, notice);
-  Fashion.forms.bind(document.getElementById('registerForm'), {
-    FirstName: 'name', LastName: 'name', Email: 'email', PhoneNumber: 'phone', Password: 'password',
-    ConfirmPassword: (value, form) => value === form.elements.Password.value || 'Şifrələr eyni deyil.'
-  }, notice);
+  const samePassword = (value, form) => value === form.elements.Password.value || 'Şifrələr eyni deyil.';
+  const bind = (id, schema) => Fashion.forms.bind(document.getElementById(id), schema, send);
+  bind('loginForm', { Email: 'email', Password: 'required' });
+  bind('registerForm', {
+    FirstName: 'name', LastName: 'name', Email: 'email', PhoneNumber: 'phone', Password: 'password', ConfirmPassword: samePassword
+  });
+  bind('forgotForm', { Email: 'email' });
+  bind('resetForm', { Password: 'password', ConfirmPassword: samePassword });
   Fashion.forms.bindPhoneMask(document.querySelector('#registerForm [name="PhoneNumber"]'));
+
+  // Geri düyməsi ilə qayıdanda düymə yenidən aktiv olsun
+  window.addEventListener('pageshow', () => document.querySelectorAll('.account [type="submit"]').forEach((b) => { b.disabled = false; }));
 });

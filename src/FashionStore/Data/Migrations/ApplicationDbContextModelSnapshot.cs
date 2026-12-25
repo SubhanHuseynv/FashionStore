@@ -162,7 +162,7 @@ namespace FashionStore.Data.Migrations
 
                     b.HasIndex("EntityType", "EntityId");
 
-                    b.ToTable("AuditLogs", (string)null);
+                    b.ToTable("AuditLogs");
                 });
 
             modelBuilder.Entity("FashionStore.Models.Entities.Banner", b =>
@@ -224,7 +224,7 @@ namespace FashionStore.Data.Migrations
 
                     b.HasIndex("Placement", "IsActive", "DisplayOrder");
 
-                    b.ToTable("Banners", (string)null);
+                    b.ToTable("Banners");
 
                     b.HasCheckConstraint("CK_Banners_Dates", "\"EndsAt\" > \"StartsAt\"");
                 });
@@ -268,7 +268,7 @@ namespace FashionStore.Data.Migrations
 
                     b.HasIndex("IsActive", "StartsAt", "EndsAt");
 
-                    b.ToTable("Campaigns", (string)null);
+                    b.ToTable("Campaigns");
 
                     b.HasCheckConstraint("CK_Campaigns_Dates", "\"EndsAt\" > \"StartsAt\"");
 
@@ -287,7 +287,7 @@ namespace FashionStore.Data.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("CampaignProducts", (string)null);
+                    b.ToTable("CampaignProducts");
                 });
 
             modelBuilder.Entity("FashionStore.Models.Entities.Cart", b =>
@@ -319,7 +319,7 @@ namespace FashionStore.Data.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Carts", (string)null);
+                    b.ToTable("Carts");
 
                     b.HasCheckConstraint("CK_Carts_OneOwner", "(\"UserId\" IS NULL) <> (\"GuestTokenHash\" IS NULL)");
                 });
@@ -348,7 +348,7 @@ namespace FashionStore.Data.Migrations
                     b.HasIndex("CartId", "ProductVariantId")
                         .IsUnique();
 
-                    b.ToTable("CartItems", (string)null);
+                    b.ToTable("CartItems");
 
                     b.HasCheckConstraint("CK_CartItems_Quantity", "\"Quantity\" > 0");
                 });
@@ -406,7 +406,7 @@ namespace FashionStore.Data.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories");
 
                     b.HasCheckConstraint("CK_Categories_NotOwnParent", "\"ParentCategoryId\" <> \"Id\"");
                 });
@@ -449,7 +449,7 @@ namespace FashionStore.Data.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Colors", (string)null);
+                    b.ToTable("Colors");
 
                     b.HasCheckConstraint("CK_Colors_HexCode", "\"HexCode\" ~ '^#[0-9a-fA-F]{6}$'");
                 });
@@ -487,7 +487,7 @@ namespace FashionStore.Data.Migrations
 
                     b.HasIndex("IsRead", "CreatedAt");
 
-                    b.ToTable("ContactMessages", (string)null);
+                    b.ToTable("ContactMessages");
                 });
 
             modelBuilder.Entity("FashionStore.Models.Entities.DeliveryCity", b =>
@@ -519,7 +519,7 @@ namespace FashionStore.Data.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("DeliveryCities", (string)null);
+                    b.ToTable("DeliveryCities");
                 });
 
             modelBuilder.Entity("FashionStore.Models.Entities.DeliveryMethod", b =>
@@ -554,7 +554,7 @@ namespace FashionStore.Data.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("DeliveryMethods", (string)null);
+                    b.ToTable("DeliveryMethods");
 
                     b.HasCheckConstraint("CK_DeliveryMethods_Price", "\"Price\" >= 0");
                 });
@@ -580,7 +580,7 @@ namespace FashionStore.Data.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("NewsletterSubscribers", (string)null);
+                    b.ToTable("NewsletterSubscribers");
                 });
 
             modelBuilder.Entity("FashionStore.Models.Entities.Order", b =>
@@ -712,7 +712,7 @@ namespace FashionStore.Data.Migrations
 
                     b.HasIndex("UserId", "CreatedAt");
 
-                    b.ToTable("Orders", (string)null);
+                    b.ToTable("Orders");
 
                     b.HasCheckConstraint("CK_Orders_ActiveHasStock", "\"IsStockDeducted\" OR \"Status\" = 'Cancelled'");
 
@@ -779,7 +779,7 @@ namespace FashionStore.Data.Migrations
 
                     b.HasIndex("ProductVariantId");
 
-                    b.ToTable("OrderItems", (string)null);
+                    b.ToTable("OrderItems");
 
                     b.HasCheckConstraint("CK_OrderItems_Quantity", "\"Quantity\" > 0");
 
@@ -943,7 +943,7 @@ namespace FashionStore.Data.Migrations
 
                     b.HasIndex("IsActive", "IsDeleted", "Gender", "CreatedAt");
 
-                    b.ToTable("Products", (string)null);
+                    b.ToTable("Products");
 
                     b.HasCheckConstraint("CK_Products_OldPrice", "\"OldPrice\" > \"Price\"");
 
@@ -989,7 +989,7 @@ namespace FashionStore.Data.Migrations
 
                     b.HasIndex("ProductId", "DisplayOrder");
 
-                    b.ToTable("ProductImages", (string)null);
+                    b.ToTable("ProductImages");
                 });
 
             modelBuilder.Entity("FashionStore.Models.Entities.ProductVariant", b =>
@@ -1032,7 +1032,7 @@ namespace FashionStore.Data.Migrations
                     b.HasIndex("ProductId", "SizeId", "ColorId")
                         .IsUnique();
 
-                    b.ToTable("ProductVariants", (string)null);
+                    b.ToTable("ProductVariants");
 
                     b.HasCheckConstraint("CK_ProductVariants_Stock", "\"StockQuantity\" >= 0");
                 });
@@ -1076,7 +1076,7 @@ namespace FashionStore.Data.Migrations
                     b.HasIndex("UserId", "ProductId")
                         .IsUnique();
 
-                    b.ToTable("Reviews", (string)null);
+                    b.ToTable("Reviews");
 
                     b.HasCheckConstraint("CK_Reviews_Rating", "\"Rating\" BETWEEN 1 AND 5");
                 });
@@ -1109,7 +1109,7 @@ namespace FashionStore.Data.Migrations
                     b.HasIndex("SeedKey")
                         .IsUnique();
 
-                    b.ToTable("Sizes", (string)null);
+                    b.ToTable("Sizes");
                 });
 
             modelBuilder.Entity("FashionStore.Models.Entities.StockMovement", b =>
@@ -1155,7 +1155,7 @@ namespace FashionStore.Data.Migrations
 
                     b.HasIndex("ProductVariantId", "CreatedAt");
 
-                    b.ToTable("StockMovements", (string)null);
+                    b.ToTable("StockMovements");
 
                     b.HasCheckConstraint("CK_StockMovements_Change", "\"QuantityChange\" <> 0");
 
@@ -1243,7 +1243,7 @@ namespace FashionStore.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("StoreSettings", (string)null);
+                    b.ToTable("StoreSettings");
 
                     b.HasCheckConstraint("CK_StoreSettings_Colors", "\"PrimaryColor\" ~ '^#[0-9a-fA-F]{6}$' AND \"SecondaryColor\" ~ '^#[0-9a-fA-F]{6}$' AND \"SaleColor\" ~ '^#[0-9a-fA-F]{6}$'");
 
@@ -1281,7 +1281,7 @@ namespace FashionStore.Data.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Wishlists", (string)null);
+                    b.ToTable("Wishlists");
 
                     b.HasCheckConstraint("CK_Wishlists_OneOwner", "(\"UserId\" IS NULL) <> (\"GuestTokenHash\" IS NULL)");
                 });
@@ -1310,7 +1310,7 @@ namespace FashionStore.Data.Migrations
                     b.HasIndex("WishlistId", "ProductId")
                         .IsUnique();
 
-                    b.ToTable("WishlistItems", (string)null);
+                    b.ToTable("WishlistItems");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
@@ -1339,6 +1339,22 @@ namespace FashionStore.Data.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("6f0a3c52-6a0e-4a51-9d2f-0c1b5f6d7a01"),
+                            ConcurrencyStamp = "6f0a3c52-6a0e-4a51-9d2f-0c1b5f6d7a01",
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        },
+                        new
+                        {
+                            Id = new Guid("6f0a3c52-6a0e-4a51-9d2f-0c1b5f6d7a02"),
+                            ConcurrencyStamp = "6f0a3c52-6a0e-4a51-9d2f-0c1b5f6d7a02",
+                            Name = "Customer",
+                            NormalizedName = "CUSTOMER"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

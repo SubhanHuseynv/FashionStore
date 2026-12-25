@@ -20,6 +20,7 @@
 .account__photo img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
 .account__photo { position: relative; }
 .account__body { padding: clamp(2rem, 6vw, 6rem) clamp(1rem, 6vw, 7rem); max-width: 46rem; }
+.account__body > h1:not(.visually-hidden) { margin-bottom: 1.25rem; }
 .tabs { display: flex; gap: 1.75rem; margin-bottom: 2.25rem; }
 .tabs [role="tab"] { font-size: var(--text-xl); line-height: 1.3; color: #8d877d; letter-spacing: -.015em; }
 .tabs [aria-selected="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }

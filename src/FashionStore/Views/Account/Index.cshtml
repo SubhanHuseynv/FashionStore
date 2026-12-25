@@ -1,0 +1,24 @@
+@model FashionStore.Models.Entities.ApplicationUser
+@{
+    ViewData["Title"] = "Hesabım";
+    ViewData["Description"] = "Hesab məlumatlarınız.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/content.css" asp-append-version="true">
+}
+
+<div class="account">
+  <partial name="_Photo" />
+  <div class="account__body">
+    <h1>@Model.FullName</h1>
+    <p>@Model.Email</p>
+    @if (Model.PhoneNumber != null)
+    {
+      <p>@Model.PhoneNumber</p>
+    }
+    <p><a class="link-btn" asp-controller="Wishlist" asp-action="Index">İstək siyahısı</a></p>
+    <form asp-action="Logout" method="post">
+      <button class="btn" type="submit">Çıxış</button>
+    </form>
+  </div>
+</div>

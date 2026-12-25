@@ -5,8 +5,25 @@
 
 <div class="container">
   <div class="empty">
-    <h1>Nəsə düz getmədi</h1>
-    <p>Xəta qeydə alındı. Bir az sonra yenidən cəhd edin.</p>
+    @switch (Context.Response.StatusCode)
+    {
+        case 429:
+            <h1>Çox sayda cəhd</h1>
+            <p>Bir dəqiqə gözləyib yenidən cəhd edin.</p>
+            break;
+        case 403:
+            <h1>Bu səhifəyə girişiniz yoxdur</h1>
+            <p>Başqa hesabla daxil olmağı sınayın.</p>
+            break;
+        case 400:
+            <h1>Sorğu qəbul olunmadı</h1>
+            <p>Səhifəni yeniləyib formanı bir də göndərin.</p>
+            break;
+        default:
+            <h1>Nəsə düz getmədi</h1>
+            <p>Xəta qeydə alındı. Bir az sonra yenidən cəhd edin.</p>
+            break;
+    }
     <p>Sorğu kodu: @ViewData["RequestId"]</p>
     <a class="btn" asp-controller="Home" asp-action="Index">Ana səhifə</a>
   </div>

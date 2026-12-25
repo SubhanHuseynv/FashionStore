@@ -1,7 +1,9 @@
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using FashionStore.Extensions;
+using FashionStore.Filters;
 using FashionStore.Middleware;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.WebEncoders;
 using Serilog;
@@ -13,7 +15,15 @@ builder.Host.UseSerilog((context, logger) => logger.ReadFrom.Configuration(conte
 var cookieSecurity = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 
 builder.Services.AddStoreDatabase();
-builder.Services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddStoreIdentity(cookieSecurity);
+builder.Services.AddStoreEmail(builder.Configuration);
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.Add<FluentValidationFilter>();
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true; // qaydalar yalnız validatorlardadır
+});
 builder.Services.AddAntiforgery(options =>
 {
     options.Cookie.Name = "fs.csrf";
@@ -23,6 +33,12 @@ builder.Services.AddAntiforgery(options =>
 });
 // "ə", "ş", "ğ" HTML-də &#x259; kimi yox, olduğu kimi yazılır. <, >, & və dırnaqlar yenə kodlanır.
 builder.Services.Configure<WebEncoderOptions>(options => options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
+
+builder.Services.Configure<CookieTempDataProviderOptions>(options =>
+{
+    options.Cookie.Name = "fs.temp";
+    options.Cookie.SecurePolicy = cookieSecurity;
+});
 
 var app = builder.Build();
 
@@ -39,6 +55,7 @@ app.UseStatusCodePagesWithReExecute("/xeta/{0}");
 app.UseStaticFiles();
 app.UseSerilogRequestLogging(); // yalnız metod, yol, status və müddət; sorğu parametrləri və gövdə yazılmır
 app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

@@ -32,6 +32,13 @@
 
 Sxem, trigger və məhdudiyyətlər hazırdır (mərhələ 4). Servis mərhələ 10-da, admin ekranı onunla birlikdə qurulur.
 
+## Hesab təhlükəsizliyi
+
+- Giriş xətası səbəbi bildirmir. 5 səhv cəhddən sonra hesab 15 dəqiqə bağlanır, bir IP-dən dəqiqədə ən çoxu 10 form qəbul olunur.
+- Şifrə dəyişəndə və ya hesab deaktiv olanda digər sessiyalar bir dəqiqəyə qədər bağlanır.
+- Bərpa linki 2 saat etibarlıdır və bir dəfə işləyir. E-poçt ünvanı və link loga yazılmır.
+- Sayt reverse proxy arxasında yerləşdiriləndə `ForwardedHeaders` qurulmalıdır, əks halda IP limiti bütün ziyarətçilərə birlikdə tətbiq olunur (mərhələ 14).
+
 ## Demo məlumat
 
 - Demo sətirlər `SeedKey` ilə tanınır. Admin panel bu sahəni doldurmur.
@@ -47,7 +54,7 @@ Sxem, trigger və məhdudiyyətlər hazırdır (mərhələ 4). Servis mərhələ
 | 2 | MVC karkası, Serilog, 404/500, təhlükəsizlik başlıqları | Hazır |
 | 3 | PostgreSQL və EF Core | Hazır |
 | 4 | Entity, əlaqələr, audit qorunması, demo seed | Hazır |
-| 5 | Identity, rollar, ilk admin, SMTP və şifrə bərpası | |
+| 5 | Identity, rollar, ilk admin, SMTP və şifrə bərpası | Hazır |
 | 6 | Admin panel karkası və dashboard | |
 | 7 | Məhsul və kateqoriya idarəetməsi, şəkil servisi | |
 | 8 | Mağaza və məhsul səhifələri serverdən. `products.js` silinir | |

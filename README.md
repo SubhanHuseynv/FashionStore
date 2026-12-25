@@ -18,10 +18,10 @@ Kişi və qadın geyimləri mağazası: ASP.NET Core MVC 6, Entity Framework Cor
 Bağlantı source code-da saxlanmır. Lokal kompüterdə User Secrets istifadə olunur:
 
 ```powershell
-dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5433;Database=fashionstore;Username=postgres;Password=SIFRENIZ" --project src/FashionStore
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5433;Database=fashionstore;Username=postgres;Password=SIFRENIZ" --project src/FashionStore
 ```
 
-Production-da eyni dəyər `ConnectionStrings__Default` environment variable-dır.
+Production-da eyni dəyər `ConnectionStrings__DefaultConnection` environment variable-dır.
 
 ```powershell
 dotnet tool restore
@@ -32,6 +32,22 @@ dotnet run --project src/FashionStore -- seed-base
 `database update` bazanı yaradır və migration-ları tətbiq edir. İstifadəçinin baza yaratmaq hüququ yoxdursa, əvvəlcə `CREATE DATABASE fashionstore;` icra edin.
 
 Yeni migration: `dotnet ef migrations add Ad --project src/FashionStore -o Data/Migrations`
+
+### İlk admin
+
+```powershell
+dotnet user-secrets set "Admin:Email" "admin@example.az" --project src/FashionStore
+dotnet user-secrets set "Admin:Password" "EN_AZI_12_SIMVOL" --project src/FashionStore
+dotnet run --project src/FashionStore -- create-admin
+```
+
+Əmr təkrar icra olunanda mövcud admini dəyişmir. Bu e-poçtla müştəri hesabı varsa, ona admin hüququ vermir. Hesab yarandıqdan sonra şifrəni silin: `dotnet user-secrets remove "Admin:Password" --project src/FashionStore`
+
+### E-poçt
+
+Development-də SMTP təyin edilməyibsə, məktublar `src/FashionStore/mail/` qovluğuna `.eml` faylı kimi yazılır. Real göndərmə üçün `Smtp:Host`, `Smtp:Port` (587 və ya 465), `Smtp:UserName`, `Smtp:Password`, `Smtp:FromAddress` və `Smtp:FromName` dəyərlərini User Secrets və ya environment variable ilə verin.
+
+Production-da `Site:BaseUrl` (məsələn, `https://magaza.az`) mütləqdir: şifrə bərpası linki yalnız bu ünvanla qurulur.
 
 ### İşə salmaq
 
@@ -46,6 +62,7 @@ Sayt: http://localhost:5180
 | Əmr (`dotnet run --project src/FashionStore -- ...`) | Nə edir |
 | --- | --- |
 | `seed-base` | Mağaza ayarları, çatdırılma üsulları və şəhərlər. Cədvəl boş deyilsə, dəyişmir. |
+| `create-admin` | İlk admin hesabını yaradır. |
 | `seed-demo` | Çatışmayan demo məhsulları əlavə edir (cəmi 40). Mövcud məhsulları dəyişmir, dublikat yaratmır. |
 | `clean-demo` | Yalnız demo məlumatını silir. Sifarişi olan demo məhsul silinmir, arxivlənir. |
 

@@ -437,3 +437,6 @@ secrets.json
 # İstifadəçilərin yüklədiyi fayllar
 src/FashionStore/wwwroot/uploads/*
 !src/FashionStore/wwwroot/uploads/.gitkeep
+
+# Development-də göndərilən məktublar
+src/FashionStore/mail/

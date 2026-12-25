@@ -55,7 +55,7 @@
       <button class="icon-btn" type="button" data-open-dialog="searchDialog" aria-label="Axtarış">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>
       </button>
-      <a class="icon-btn site-header__account" asp-controller="Account" asp-action="Login" aria-label="Hesab">
+      <a class="icon-btn site-header__account" asp-controller="Account" asp-action="Index" aria-label="Hesab">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>
       </a>
       <a class="icon-btn" asp-controller="Wishlist" asp-action="Index" aria-label="İstək siyahısı">
@@ -97,7 +97,7 @@
     <a class="mobile-nav__top" asp-controller="Shop" asp-action="Index" asp-route-new="true">Yenilər</a>
     <a class="mobile-nav__top" asp-controller="Shop" asp-action="Index" asp-route-sale="true">Endirim</a>
     <div class="mobile-nav__minor">
-      <a asp-controller="Account" asp-action="Login">Daxil ol və ya qeydiyyatdan keç</a>
+      <a asp-controller="Account" asp-action="Index">@(User.Identity?.IsAuthenticated == true ? "Hesabım" : "Daxil ol və ya qeydiyyatdan keç")</a>
       <a asp-controller="Wishlist" asp-action="Index">İstək siyahısı</a>
       <a asp-controller="Home" asp-action="About">Haqqımızda</a>
       <a asp-controller="Home" asp-action="Contact">Əlaqə</a>

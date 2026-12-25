@@ -1,0 +1,68 @@
+using FashionStore.Data;
+using FashionStore.Filters;
+using FashionStore.Models.Entities;
+using FashionStore.Services;
+using FashionStore.Services.Email;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+
+namespace FashionStore.Extensions;
+
+public static class IdentityExtensions
+{
+    public static IServiceCollection AddStoreIdentity(this IServiceCollection services, CookieSecurePolicy cookieSecurity)
+    {
+        services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.User.AllowedUserNameCharacters = ""; // istifadəçi adı e-poçtdur, onu validator yoxlayır
+                // Uzunluq simvol növü tələbindən daha faydalıdır
+                options.Password.RequiredLength = 8;
+                options.Password.RequiredUniqueChars = 4;
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders()
+            .AddSignInManager<StoreSignInManager>()
+            .AddErrorDescriber<StoreIdentityErrorDescriber>();
+
+        services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(2));
+        // Şifrə dəyişəndə və ya hesab deaktiv olanda digər sessiyalar ən gec bir dəqiqəyə bağlanır
+        services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
+        services.ConfigureApplicationCookie(options =>
+        {
+            options.Cookie.Name = "fs.auth";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = cookieSecurity;
+            options.ExpireTimeSpan = TimeSpan.FromDays(14);
+            options.SlidingExpiration = true;
+            options.LoginPath = "/hesab/giris";
+            options.AccessDeniedPath = "/xeta/403";
+            options.ReturnUrlParameter = "returnUrl";
+        });
+
+        services.AddScoped<AccountService>();
+        services.AddSingleton<AttemptLimiter>();
+        return services;
+    }
+
+    public static IServiceCollection AddStoreEmail(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<SmtpOptions>(configuration.GetSection("Smtp"));
+        services.AddSingleton<IEmailSender>(provider =>
+        {
+            var useFile = provider.GetRequiredService<IWebHostEnvironment>().IsDevelopment()
+                && !provider.GetRequiredService<IOptions<SmtpOptions>>().Value.IsConfigured;
+            return useFile ? ActivatorUtilities.CreateInstance<FileEmailSender>(provider) : ActivatorUtilities.CreateInstance<SmtpEmailSender>(provider);
+        });
+        services.AddSingleton<EmailQueue>();
+        services.AddHostedService(provider => provider.GetRequiredService<EmailQueue>());
+        return services;
+    }
+}

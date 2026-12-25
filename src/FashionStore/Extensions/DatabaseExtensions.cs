@@ -7,7 +7,7 @@ namespace FashionStore.Extensions;
 
 public static class DatabaseExtensions
 {
-    public const string ConnectionName = "Default";
+    public const string ConnectionName = "DefaultConnection";
 
     public static IServiceCollection AddStoreDatabase(this IServiceCollection services)
     {
@@ -17,14 +17,15 @@ public static class DatabaseExtensions
             if (string.IsNullOrWhiteSpace(connection))
             {
                 throw new InvalidOperationException(
-                    "Baza bağlantısı təyin edilməyib. User Secrets-də \"ConnectionStrings:Default\" və ya " +
-                    "ConnectionStrings__Default environment variable dəyərini yazın (README, \"Baza\" bölməsi).");
+                    "Baza bağlantısı təyin edilməyib. User Secrets-də \"ConnectionStrings:DefaultConnection\" və ya " +
+                    "ConnectionStrings__DefaultConnection environment variable dəyərini yazın (README, \"Baza\" bölməsi).");
             }
             options.UseNpgsql(connection);
         });
         services.AddScoped<BaseDataSeeder>();
         services.AddScoped<DemoSeeder>();
         services.AddScoped<DemoCleaner>();
+        services.AddScoped<AdminSeeder>();
         return services;
     }
 
@@ -32,7 +33,7 @@ public static class DatabaseExtensions
     public static async Task<int?> RunDatabaseCommandAsync(this WebApplication app, string[] args)
     {
         var command = args.FirstOrDefault();
-        if (command is not ("seed-base" or "seed-demo" or "clean-demo")) return null;
+        if (command is not ("seed-base" or "create-admin" or "seed-demo" or "clean-demo")) return null;
 
         Console.OutputEncoding = System.Text.Encoding.UTF8; // Windows konsolu standart olaraq "ə" hərfini göstərmir
         await using var scope = app.Services.CreateAsyncScope();
@@ -43,6 +44,9 @@ public static class DatabaseExtensions
             {
                 case "seed-base":
                     Console.WriteLine(await services.GetRequiredService<BaseDataSeeder>().RunAsync());
+                    break;
+                case "create-admin":
+                    Console.WriteLine(await services.GetRequiredService<AdminSeeder>().RunAsync());
                     break;
                 case "seed-demo":
                     var seeded = await services.GetRequiredService<DemoSeeder>().RunAsync();
