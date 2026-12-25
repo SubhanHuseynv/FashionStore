@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sifariş qəbul olundu | NARIN</title>
+  <meta name="description" content="Sifarişiniz qəbul olundu.">
+  <link rel="icon" href="../../wwwroot/images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300..600&amp;display=swap">
+  <link rel="stylesheet" href="../../wwwroot/css/base.css">
+  <link rel="stylesheet" href="../../wwwroot/css/layout.css">
+  <link rel="stylesheet" href="../../wwwroot/css/components.css">
+  <link rel="stylesheet" href="../../wwwroot/css/pages/cart.css">
+</head>
+<body>
+  <!-- <partial name="_Header" /> -->
+  <script src="../Shared/_Header.js"></script>
+
+  <!-- @RenderBody() -->
+  <main id="main">
+    <div class="container">
+      <div class="success" id="orderView" hidden>
+        <h1 id="orderTitle">Təşəkkür edirik</h1>
+        <p>Sifarişiniz qəbul olundu. Ödənişi məhsulları təhvil alarkən nağd edəcəksiniz.</p>
+        <div class="summary">
+          <dl class="totals">
+            <div><dt>Sifariş nömrəsi</dt><dd id="orderNumber"></dd></div>
+            <div><dt>Məhsullar</dt><dd id="orderCount"></dd></div>
+            <div><dt>Şəhər</dt><dd id="orderCity"></dd></div>
+            <div><dt>Çatdırılma</dt><dd id="orderDelivery"></dd></div>
+            <div class="totals__sum"><dt>Ödəniləcək</dt><dd id="orderTotal"></dd></div>
+          </dl>
+        </div>
+        <a class="btn" href="../Shop/Index.html">Alış-verişə davam et</a>
+      </div>
+      <div class="empty" id="orderEmpty" hidden>
+        <h1>Sifariş tapılmadı</h1>
+        <p>Bu brauzerdə hələ sifariş verilməyib.</p>
+        <a class="btn" href="../Shop/Index.html">Mağazaya keç</a>
+      </div>
+    </div>
+  </main>
+  <!-- /@RenderBody() -->
+
+  <!-- <partial name="_Footer" /> -->
+  <script src="../Shared/_Footer.js"></script>
+
+  <script src="../../wwwroot/js/config.js"></script>
+  <script src="../../wwwroot/js/data/products.js"></script>
+  <script src="../../wwwroot/js/services/utils.js"></script>
+  <script src="../../wwwroot/js/services/product-service.js"></script>
+  <script src="../../wwwroot/js/services/cart-service.js"></script>
+  <script src="../../wwwroot/js/services/wishlist-service.js"></script>
+  <script src="../../wwwroot/js/components/product-card.js"></script>
+  <script src="../../wwwroot/js/components/toast.js"></script>
+  <script src="../../wwwroot/js/components/forms.js"></script>
+  <script src="../../wwwroot/js/site.js"></script>
+  <!-- @section Scripts -->
+  <script src="../../wwwroot/js/pages/success.js"></script>
+</body>
+</html>

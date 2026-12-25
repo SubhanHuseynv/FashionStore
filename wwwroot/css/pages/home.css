@@ -1,0 +1,53 @@
+.hero { position: relative; height: 100svh; min-height: 34rem; color: var(--paper); background: #4d4741; overflow: hidden; }
+.hero__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(20 16 12 / .38), transparent 28%, transparent 50%, rgb(20 16 12 / .62)); }
+.hero__content { position: absolute; inset: auto var(--gutter) clamp(2rem, 5vw, 4rem); z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem 3rem; }
+.hero h1 { font-size: var(--text-hero); line-height: .95; letter-spacing: -.035em; }
+.hero__side { max-width: 24rem; }
+.hero__side p { margin-bottom: 1rem; font-size: var(--text-lg); line-height: 1.4; }
+.hero__links { display: flex; gap: .75rem; }
+.hero .btn { background: var(--paper); color: var(--ink); border-color: var(--paper); min-width: 7.5rem; }
+.hero .btn:hover { background: transparent; color: var(--paper); }
+
+/* Qadın: tam hündürlükdə foto + iri kateqoriya siyahısı */
+.women { display: grid; grid-template-columns: 1.1fr 1fr; background: var(--cream); }
+.women__photo { min-height: 100%; }
+.women__photo img { width: 100%; height: 100%; max-height: 62rem; object-fit: cover; }
+.women__body { display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; padding: clamp(2rem, 5vw, 5rem) var(--gutter) clamp(2rem, 5vw, 5rem) clamp(1rem, 4vw, 4rem); }
+.category-list { margin-top: 1.5rem; }
+.category-list a { display: block; width: fit-content; padding: .15rem 0; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2.1rem); line-height: 1.35; color: var(--ink-soft); transition: color .2s; }
+.category-list a:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+
+/* Yenilər: üfüqi lent */
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(13rem, 24vw, 23rem); gap: clamp(.5rem, 1vw, 1rem); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding-inline: var(--gutter); scrollbar-width: none; scroll-behavior: smooth; }
+.rail::-webkit-scrollbar { display: none; }
+.rail > * { scroll-snap-align: start; }
+.rail-controls { display: flex; align-items: center; gap: .25rem; }
+.rail-controls .link-btn { margin-right: 1rem; }
+.rail-controls button:disabled { opacity: .3; cursor: default; }
+
+/* Kişi: 2x2 məhsul + böyük kadr */
+.men__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.5rem, 1vw, 1rem); }
+.men__photo { position: relative; }
+.men__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.men__links { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+
+.promo { display: grid; grid-template-columns: 1.6fr 1fr; align-items: center; }
+.promo img { width: 100%; height: clamp(24rem, 48vw, 46rem); object-fit: cover; object-position: 40% 50%; }
+.promo__body { padding: 2rem var(--gutter) 2rem 0; }
+.promo h2 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.25rem); line-height: 1; }
+.promo p { margin: 1.25rem 0 1.75rem; max-width: 34ch; color: var(--ink-soft); }
+
+@media (max-width: 899px) {
+  .hero__content { flex-direction: column; align-items: start; }
+  .women, .men__grid, .promo { grid-template-columns: 1fr; }
+  .women__photo img { max-height: 120vw; }
+  .women__body { padding-inline: var(--gutter); }
+  .men__photo { order: -1; margin-inline: calc(var(--gutter) * -1); aspect-ratio: 4 / 5; margin-bottom: 1.5rem; }
+  .promo { padding-bottom: 0; }
+  .promo__body { padding-inline: var(--gutter); }
+  .rail { grid-auto-columns: 62vw; }
+}
+@media (min-width: 600px) and (max-width: 899px) { .rail { grid-auto-columns: 38vw; } }
+.best { padding-bottom: var(--section); }
+@media (max-width: 699px) { .hero__image { object-position: 21% 50%; } }

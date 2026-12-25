@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Məhsul | NARIN</title>
+  <meta name="description" content="Məhsul haqqında məlumat, ölçülər, rənglər və qiymət.">
+  <link rel="icon" href="../../wwwroot/images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300..600&amp;display=swap">
+  <link rel="stylesheet" href="../../wwwroot/css/base.css">
+  <link rel="stylesheet" href="../../wwwroot/css/layout.css">
+  <link rel="stylesheet" href="../../wwwroot/css/components.css">
+  <link rel="stylesheet" href="../../wwwroot/css/pages/shop.css">
+  <link rel="stylesheet" href="../../wwwroot/css/pages/product.css">
+</head>
+<body>
+  <!-- <partial name="_Header" /> -->
+  <script src="../Shared/_Header.js"></script>
+
+  <!-- @RenderBody() -->
+  <main id="main">
+    <div id="productView" class="container">
+      <nav class="breadcrumb" aria-label="Yol">
+        <ol>
+          <li><a href="../Home/Index.html">Ana səhifə</a></li>
+          <li><a id="crumbGender" href="../Shop/Index.html">Mağaza</a></li>
+          <li><a id="crumbCategory" href="../Shop/Index.html">Kateqoriya</a></li>
+        </ol>
+      </nav>
+
+      <div class="product">
+        <div class="gallery">
+          <div class="gallery__track" id="galleryTrack"></div>
+          <span class="gallery__counter" id="galleryCounter" aria-hidden="true"></span>
+        </div>
+
+        <div class="product__info">
+          <h1 id="productName">Məhsul</h1>
+          <div id="productPrice"></div>
+          <p class="product__description" id="productDescription"></p>
+
+          <form id="productForm">
+            <fieldset class="option">
+              <legend class="option__head">Rəng:&nbsp;<span id="colorName"></span></legend>
+              <div class="option__list" id="colorOptions"></div>
+            </fieldset>
+            <fieldset class="option" aria-describedby="sizeError">
+              <legend class="visually-hidden">Ölçü</legend>
+              <div class="option__head">
+                <span aria-hidden="true">Ölçü</span>
+                <button class="link-btn" type="button" data-open-dialog="sizeGuide">Ölçü cədvəli</button>
+              </div>
+              <div class="option__list" id="sizeOptions"></div>
+              <p class="field__error" id="sizeError" role="alert"></p>
+            </fieldset>
+            <div class="product__actions">
+              <div class="quantity" role="group" aria-label="Miqdar">
+                <button type="button" id="quantityMinus" aria-label="Azalt">−</button>
+                <output id="quantityValue">1</output>
+                <button type="button" id="quantityPlus" aria-label="Artır">+</button>
+              </div>
+              <button class="btn" type="submit">Səbətə əlavə et</button>
+            </div>
+            <button class="btn btn--ghost btn--block product__wish" type="button" id="wishlistButton" aria-pressed="false">İstək siyahısına əlavə et</button>
+          </form>
+
+          <div class="accordion">
+            <details>
+              <summary>Qulluq</summary>
+              <p>30 dərəcədə, oxşar rənglərlə yuyun. Yun paltoları yalnız kimyəvi təmizləməyə verin. Dəqiq qaydalar məhsulun etiketindədir.</p>
+            </details>
+            <details>
+              <summary>Çatdırılma və ödəniş</summary>
+              <p>Bakı, Sumqayıt və Xırdalana 1–2, digər şəhərlərə 3–5 iş günü. 100 AZN-dən yuxarı sifarişlərdə pulsuzdur. Ödəniş məhsulu alarkən nağd edilir.</p>
+            </details>
+            <details>
+              <summary>Dəyişdirmə və qaytarma</summary>
+              <p>Geyinilməmiş, etiketi üstündə olan məhsulu 14 gün ərzində dəyişə və ya qaytara bilərsiniz.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <dialog class="size-guide" id="sizeGuide" aria-labelledby="sizeGuideTitle">
+        <div class="size-guide__head">
+          <h2 id="sizeGuideTitle">Ölçü cədvəli, sm</h2>
+          <button class="icon-btn" type="button" data-close-dialog aria-label="Cədvəli bağla">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+          </button>
+        </div>
+        <table id="sizeTableLetter">
+          <thead><tr><th scope="col">Ölçü</th><th scope="col">Sinə</th><th scope="col">Bel</th><th scope="col">Omba</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">XS</th><td>80–84</td><td>62–66</td><td>86–90</td></tr>
+            <tr><th scope="row">S</th><td>85–92</td><td>67–74</td><td>91–96</td></tr>
+            <tr><th scope="row">M</th><td>93–100</td><td>75–82</td><td>97–102</td></tr>
+            <tr><th scope="row">L</th><td>101–108</td><td>83–90</td><td>103–108</td></tr>
+            <tr><th scope="row">XL</th><td>109–116</td><td>91–98</td><td>109–114</td></tr>
+            <tr><th scope="row">XXL</th><td>117–124</td><td>99–106</td><td>115–120</td></tr>
+          </tbody>
+        </table>
+        <table id="sizeTableWaist" hidden>
+          <thead><tr><th scope="col">Ölçü</th><th scope="col">Bel</th><th scope="col">Omba</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">26</th><td>66–68</td><td>90–92</td></tr>
+            <tr><th scope="row">28</th><td>71–73</td><td>94–96</td></tr>
+            <tr><th scope="row">30</th><td>76–78</td><td>98–100</td></tr>
+            <tr><th scope="row">32</th><td>81–83</td><td>102–104</td></tr>
+            <tr><th scope="row">34</th><td>86–88</td><td>106–108</td></tr>
+            <tr><th scope="row">36</th><td>91–93</td><td>110–112</td></tr>
+          </tbody>
+        </table>
+        <p>İki ölçü arasında qalırsınızsa, sərbəst oturuş üçün böyüyünü seçin.</p>
+      </dialog>
+    </div>
+
+    <section class="container section" id="relatedSection" aria-labelledby="relatedTitle">
+      <div class="section-head"><h2 id="relatedTitle">Bunlara da baxın</h2></div>
+      <div class="product-grid" id="relatedProducts"></div>
+    </section>
+  </main>
+  <!-- /@RenderBody() -->
+
+  <!-- <partial name="_Footer" /> -->
+  <script src="../Shared/_Footer.js"></script>
+
+  <script src="../../wwwroot/js/config.js"></script>
+  <script src="../../wwwroot/js/data/products.js"></script>
+  <script src="../../wwwroot/js/services/utils.js"></script>
+  <script src="../../wwwroot/js/services/product-service.js"></script>
+  <script src="../../wwwroot/js/services/cart-service.js"></script>
+  <script src="../../wwwroot/js/services/wishlist-service.js"></script>
+  <script src="../../wwwroot/js/components/product-card.js"></script>
+  <script src="../../wwwroot/js/components/toast.js"></script>
+  <script src="../../wwwroot/js/components/forms.js"></script>
+  <script src="../../wwwroot/js/site.js"></script>
+  <!-- @section Scripts -->
+  <script src="../../wwwroot/js/pages/product.js"></script>
+</body>
+</html>

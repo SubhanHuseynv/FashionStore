@@ -1,0 +1,41 @@
+/* Səbət və sifariş */
+.cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 26rem); gap: clamp(2rem, 5vw, 5rem); align-items: start; padding-bottom: var(--section); }
+.cart-layout > .summary { position: sticky; top: calc(var(--header-h) + 1rem); }
+
+.cart-line { display: grid; grid-template-columns: clamp(6rem, 13vw, 10rem) minmax(0, 1fr) auto; gap: .5rem clamp(1rem, 2.5vw, 2rem); padding-block: 1.5rem; border-top: 1px solid var(--line); }
+.cart-line:last-child { border-bottom: 1px solid var(--line); }
+.cart-line img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: var(--cream); }
+.cart-line h2 { font-size: var(--text-md); letter-spacing: 0; line-height: 1.35; }
+.cart-line h2 a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.cart-line__meta { color: var(--ink-soft); font-size: var(--text-sm); margin-block: .25rem 1rem; }
+.cart-line__total { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cart-line__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+
+.checkout-section { padding-bottom: 2.25rem; }
+.checkout-section h2, .checkout-section legend { font-size: var(--text-lg); letter-spacing: 0; margin-bottom: 1rem; }
+.radio-card { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 0 .9rem; padding: 1rem; border: 1px solid var(--line); cursor: pointer; }
+.radio-card + .radio-card { margin-top: -1px; }
+.radio-card:has(input:checked) { border-color: var(--ink); position: relative; }
+.radio-card:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+.radio-card input { accent-color: var(--ink); width: 1.1rem; height: 1.1rem; margin: .25rem 0 0; }
+.radio-card small { display: block; font-size: var(--text-sm); color: var(--ink-soft); }
+
+.mini-line { display: grid; grid-template-columns: 3.75rem 1fr auto; gap: 0 .9rem; margin-bottom: 1rem; font-size: var(--text-sm); line-height: 1.4; }
+.mini-line img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.mini-line small { display: block; font-size: var(--text-xs); color: var(--ink-soft); }
+.mini-line > span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.summary .totals { padding-top: 1rem; border-top: 1px solid var(--line); }
+
+.success { max-width: 44rem; padding-block: clamp(3rem, 8vw, 7rem) var(--section); }
+.success h1 { font-size: clamp(2.25rem, 1.6rem + 2.8vw, 4rem); }
+.success > p { margin: 1rem 0 2rem; color: var(--ink-soft); }
+.success .summary { margin-bottom: 2rem; }
+
+@media (max-width: 899px) {
+  .cart-layout { grid-template-columns: 1fr; }
+  .cart-layout > .summary { position: static; }
+}
+@media (max-width: 520px) {
+  .cart-line { grid-template-columns: 6rem minmax(0, 1fr); }
+  .cart-line__total { grid-column: 2; }
+}
