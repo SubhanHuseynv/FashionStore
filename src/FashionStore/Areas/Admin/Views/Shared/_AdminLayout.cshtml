@@ -1,6 +1,9 @@
 @{
     // Hər mərhələ öz bölməsini hazır olanda bura əlavə edir
-    var menu = new[] { (Controller: "Dashboard", Text: "İcmal") };
+    var menu = new (string Controller, string Text)[]
+    {
+        ("Dashboard", "İcmal"), ("Products", "Məhsullar"), ("Categories", "Kateqoriyalar"), ("Stock", "Stok"), ("Attributes", "Rəng və ölçülər")
+    };
     var current = ViewContext.RouteData.Values["controller"]?.ToString();
 }
 <!DOCTYPE html>
@@ -30,6 +33,8 @@
     </div>
   </header>
   <main id="main" class="content">
+    @if (TempData["Success"] is string success) { <p class="notice" role="status">@success</p> }
+    @if (TempData["Error"] is string error) { <p class="notice notice--error" role="alert">@error</p> }
     @RenderBody()
   </main>
   <script src="~/js/admin.js" asp-append-version="true"></script>

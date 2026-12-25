@@ -1,0 +1,47 @@
+@model StockListViewModel
+@{
+    ViewData["Title"] = "Stok";
+    var filter = Model.Filter;
+    var tabs = new (string? Value, string Text)[] { (null, "Hamısı"), (StockFilter.Low, $"Azalan (1–{Model.Threshold})"), (StockFilter.Out, "Bitən") };
+}
+<div class="content__head"><h1>Stok</h1><p class="muted">@DisplayText.Count(Model.Rows.Total) variant</p></div>
+<div class="filters">
+  <nav class="segments" aria-label="Stok vəziyyəti">
+    @foreach (var tab in tabs)
+    {
+      <a asp-action="Index" asp-route-status="@tab.Value" asp-route-q="@filter.Q" aria-current="@((filter.Status ?? "") == (tab.Value ?? "") ? "true" : null)">@tab.Text</a>
+    }
+  </nav>
+  <form class="filters" method="get" asp-action="Index" role="search">
+    @if (filter.Status != null) { <input type="hidden" name="status" value="@filter.Status"> }
+    <label class="field">Ad və ya SKU <input type="search" name="q" value="@filter.Q" maxlength="100"></label>
+    <button class="button button--plain" type="submit">Axtar</button>
+  </form>
+</div>
+<section class="panel" aria-label="Variantlar">
+  @if (Model.Rows.Items.Count == 0)
+  {
+    <p class="muted">Variant tapılmadı.</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Məhsul</th><th scope="col">Rəng, ölçü</th><th scope="col">SKU</th><th scope="col">Vəziyyət</th><th scope="col" class="num">Stok</th></tr></thead>
+        <tbody>
+          @foreach (var row in Model.Rows.Items)
+          {
+            <tr>
+              <th scope="row"><a asp-action="Details" asp-route-variantId="@row.VariantId">@row.ProductName</a></th>
+              <td>@row.Color, @row.Size</td>
+              <td class="muted">@row.Sku</td>
+              <td><span class="status status--@(row.IsOnSale ? "delivered" : "pending")">@(row.IsOnSale ? "Satışda" : "Gizli")</span></td>
+              <td class="num">@(row.StockQuantity == 0 ? "Bitib" : DisplayText.Count(row.StockQuantity))</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <partial name="_Pager" model="Model.Rows" />
+</section>

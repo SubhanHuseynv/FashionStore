@@ -51,7 +51,7 @@ public class DashboardService
             .Where(v => v.StockQuantity <= threshold)
             .OrderBy(v => v.StockQuantity).ThenBy(v => v.Product.Name).ThenBy(v => v.Sku)
             .Take(ListSize)
-            .Select(v => new LowStockRow(v.Product.Name, v.Size.Name, v.Color.Name, v.Sku, v.StockQuantity))
+            .Select(v => new LowStockRow(v.Id, v.Product.Name, v.Size.Name, v.Color.Name, v.Sku, v.StockQuantity))
             .ToListAsync(cancellationToken);
 
         var recentOrders = await _db.Orders

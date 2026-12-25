@@ -16,6 +16,19 @@ public static class DisplayText
 
     public static string Count(decimal value) => value.ToString("#,0.##", Format);
 
+    public static string Name(this Gender gender) => gender == Gender.Women ? "Qadın" : "Kişi";
+
+    public static string Name(this StockMovementType type) => type switch
+    {
+        StockMovementType.Initial => "İlkin stok",
+        StockMovementType.Order => "Sifariş",
+        StockMovementType.OrderCancelled => "Sifariş ləğv olundu",
+        StockMovementType.OrderReopened => "Sifariş bərpa olundu",
+        StockMovementType.ManualIncrease => "Əl ilə artırıldı",
+        StockMovementType.ManualDecrease => "Əl ilə azaldıldı",
+        _ => type.ToString()
+    };
+
     public static string Name(this OrderStatus status) => status switch
     {
         OrderStatus.Pending => "Gözləyir",

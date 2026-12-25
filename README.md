@@ -51,6 +51,18 @@ Development-də SMTP təyin edilməyibsə, məktublar `src/FashionStore/mail/` q
 
 Production-da `Site:BaseUrl` (məsələn, `https://magaza.az`) mütləqdir: şifrə bərpası linki yalnız bu ünvanla qurulur.
 
+### Şəkillər
+
+Development-də Cloudinary təyin edilməyibsə, şəkillər `src/FashionStore/wwwroot/uploads/` qovluğunda saxlanır (git-ə düşmür). Production-da Cloudinary mütləqdir:
+
+```powershell
+dotnet user-secrets set "Cloudinary:CloudName" "..." --project src/FashionStore
+dotnet user-secrets set "Cloudinary:ApiKey" "..." --project src/FashionStore
+dotnet user-secrets set "Cloudinary:ApiSecret" "..." --project src/FashionStore
+```
+
+Serverdə eyni dəyərlər `Cloudinary__CloudName`, `Cloudinary__ApiKey` və `Cloudinary__ApiSecret` environment variable-ları ilə verilir. Bir hesabda bir neçə mağaza varsa, `Cloudinary:Folder` hər biri üçün fərqli olmalıdır.
+
 ### İşə salmaq
 
 ```powershell

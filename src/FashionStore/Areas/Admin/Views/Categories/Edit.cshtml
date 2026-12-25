@@ -1,0 +1,38 @@
+@using FashionStore.Services.Images
+@model CategoryForm
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni kateqoriya" : "Kateqoriya";
+}
+<div class="content__head"><h1>@ViewData["Title"]</h1></div>
+<form class="panel" method="post" enctype="multipart/form-data" action="@(isNew ? Url.Action("Create") : Url.Action("Edit", new { id = Model.Id }))">
+  <div asp-validation-summary="ModelOnly" class="form-error"></div>
+  <div class="form-grid">
+    <div class="field"><label asp-for="Name">Ad</label><input asp-for="Name" maxlength="100" required><span asp-validation-for="Name"></span></div>
+    <div class="field">
+      <label asp-for="Slug">Səhifə ünvanı</label>
+      <input asp-for="Slug" maxlength="100" aria-describedby="slugHint">
+      <small id="slugHint" class="muted">@(isNew ? "Boş qalsa addan yaradılır." : "Dəyişsəniz, köhnə linklər işləməyəcək.")</small>
+      <span asp-validation-for="Slug"></span>
+    </div>
+    <div class="field">
+      <label asp-for="ParentCategoryId">Əsas kateqoriya</label>
+      <select asp-for="ParentCategoryId" asp-items="@(new SelectList(Model.Parents, "Id", "Name"))"><option value="">Yoxdur</option></select>
+      <span asp-validation-for="ParentCategoryId"></span>
+    </div>
+    <div class="field"><label asp-for="DisplayOrder">Sıra</label><input asp-for="DisplayOrder" type="number" min="0" max="10000"><span asp-validation-for="DisplayOrder"></span></div>
+    <div class="field field--wide"><label asp-for="Description">Təsvir</label><textarea asp-for="Description" rows="3" maxlength="1000"></textarea><span asp-validation-for="Description"></span></div>
+    <div class="field field--wide">
+      @if (Model.ImageUrl != null)
+      {
+        <img class="form-image" src="@ImageUrls.Sized(Model.ImageUrl, 300)" alt="Hazırkı şəkil">
+        <label class="check"><input asp-for="RemoveImage"> Şəkli sil</label>
+      }
+      <label asp-for="Image">@(Model.ImageUrl == null ? "Şəkil" : "Başqa şəkil") (JPG, PNG və ya WebP, @ImageUploader.MaxFileMegabytes MB-a qədər)</label>
+      <input asp-for="Image" accept="@ImageUploader.Accept" data-max-mb="@ImageUploader.MaxFileMegabytes">
+      <span asp-validation-for="Image"></span>
+    </div>
+    <label class="check"><input asp-for="IsActive"> Mağazada görünür</label>
+  </div>
+  <div class="actions"><button class="button" type="submit">Yadda saxla</button><a asp-action="Index">Ləğv et</a></div>
+</form>

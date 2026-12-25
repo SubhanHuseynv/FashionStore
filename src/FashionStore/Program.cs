@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using FashionStore.Extensions;
@@ -8,6 +9,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.WebEncoders;
 using Serilog;
 
+// Formalardakı rəqəm və tarixlər serverin dilindən asılı olmasın; ekrandakı yazılış DisplayText-dədir
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Host.UseSerilog((context, logger) => logger.ReadFrom.Configuration(context.Configuration));
@@ -17,11 +21,20 @@ var cookieSecurity = builder.Environment.IsDevelopment() ? CookieSecurePolicy.Sa
 builder.Services.AddStoreDatabase();
 builder.Services.AddStoreIdentity(cookieSecurity);
 builder.Services.AddStoreEmail(builder.Configuration);
+builder.Services.AddStoreCatalog(builder.Configuration);
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     options.Filters.Add<FluentValidationFilter>();
+    var messages = options.ModelBindingMessageProvider;
+    messages.SetValueMustBeANumberAccessor(_ => "Rəqəm yazın.");
+    messages.SetNonPropertyValueMustBeANumberAccessor(() => "Rəqəm yazın.");
+    messages.SetAttemptedValueIsInvalidAccessor((_, _) => "Dəyər düzgün deyil.");
+    messages.SetNonPropertyAttemptedValueIsInvalidAccessor(_ => "Dəyər düzgün deyil.");
+    messages.SetUnknownValueIsInvalidAccessor(_ => "Dəyər düzgün deyil.");
+    messages.SetValueIsInvalidAccessor(_ => "Dəyər düzgün deyil.");
+    messages.SetValueMustNotBeNullAccessor(_ => "Bu sahəni doldurun.");
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true; // qaydalar yalnız validatorlardadır
 });
 builder.Services.AddAntiforgery(options =>

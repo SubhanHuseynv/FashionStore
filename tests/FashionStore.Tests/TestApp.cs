@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using FashionStore.Services.Email;
+using FashionStore.Services.Images;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -25,6 +26,27 @@ internal static class TestApp
         }
     }
 
+    /// <summary>Faylları yaddaşda "saxlayır"; FailAfter sayından sonra xidmət xətası verir.</summary>
+    public sealed class FakeImageStorage : IImageStorage
+    {
+        public ConcurrentDictionary<string, string> Files { get; } = new();
+        public int FailAfter { get; set; } = int.MaxValue;
+
+        public Task<StoredImage> SaveAsync(Stream content, string folder, string extension, CancellationToken cancellationToken)
+        {
+            if (Files.Count >= FailAfter) throw new ImageStorageException("Şəkil xidməti cavab vermir.");
+            var id = $"{folder}/{Guid.NewGuid():N}{extension}";
+            Files[id] = folder;
+            return Task.FromResult(new StoredImage("https://res.cloudinary.com/test/" + id, id));
+        }
+
+        public Task DeleteAsync(string publicId)
+        {
+            Files.TryRemove(publicId, out _);
+            return Task.CompletedTask;
+        }
+    }
+
     // "Testing" mühitində User Secrets oxunmur, baza da açıq şəkildə əvəzlənir: testlər real bazaya çata bilməz
     public static WebApplicationFactory<Program> Create(DatabaseFixture database, FakeEmailSender? emails = null, params (string Key, string Value)[] settings) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
@@ -36,6 +58,7 @@ internal static class TestApp
             builder.ConfigureTestServices(services =>
             {
                 services.AddScoped(_ => database.CreateContext());
+                services.AddSingleton<IImageStorage, FakeImageStorage>();
                 services.AddSingleton<IEmailSender>(emails ?? new FakeEmailSender());
             });
         });

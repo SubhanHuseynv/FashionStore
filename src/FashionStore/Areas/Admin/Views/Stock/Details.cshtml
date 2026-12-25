@@ -1,0 +1,47 @@
+@using FashionStore.Services.Catalog
+@model StockDetailsViewModel
+@{ ViewData["Title"] = "Stok: " + Model.ProductName; }
+<div class="content__head">
+  <h1>@Model.ProductName</h1>
+  <p class="muted">@Model.Color, @Model.Size · @Model.Sku</p>
+</div>
+<p><a asp-controller="Products" asp-action="Edit" asp-route-id="@Model.ProductId">Məhsula keç</a></p>
+<section class="panel" aria-labelledby="stockTitle">
+  <h2 id="stockTitle">Stokda @DisplayText.Count(Model.StockQuantity) ədəd</h2>
+  <form class="filters" method="post" asp-action="Adjust" asp-route-variantId="@Model.VariantId">
+    <label class="field">Əməliyyat
+      <select name="IsDecrease"><option value="false">Artır</option><option value="true">Azalt</option></select>
+    </label>
+    <label class="field">Say <input type="number" name="Quantity" min="1" max="@StockService.MaxStock" required></label>
+    <label class="field field--grow">Səbəb (azaltmada məcburidir) <input name="Note" maxlength="300"></label>
+    <button class="button" type="submit">Tətbiq et</button>
+  </form>
+</section>
+<section class="panel" aria-labelledby="historyTitle">
+  <h2 id="historyTitle">Tarixçə</h2>
+  @if (Model.History.Count == 0)
+  {
+    <p class="muted">Hələ dəyişiklik yoxdur.</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Tarix</th><th scope="col">Əməliyyat</th><th scope="col">Kim</th><th scope="col">Qeyd</th><th scope="col" class="num">Dəyişiklik</th><th scope="col" class="num">Qalıq</th></tr></thead>
+        <tbody>
+          @foreach (var row in Model.History)
+          {
+            <tr>
+              <td class="nowrap">@StoreClock.ToLocal(row.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td>
+              <td>@row.Type.Name()@(row.OrderNumber != null ? " " + row.OrderNumber : null)</td>
+              <td>@row.UserName</td>
+              <td>@row.Note</td>
+              <td class="num">@(row.QuantityChange > 0 ? "+" : "−")@DisplayText.Count(Math.Abs(row.QuantityChange))</td>
+              <td class="num">@DisplayText.Count(row.StockAfter)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

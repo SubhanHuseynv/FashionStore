@@ -39,6 +39,15 @@ Sxem, trigger və məhdudiyyətlər hazırdır (mərhələ 4). Servis mərhələ
 - "Ən çox satılanlar" ləğv edilməmiş bütün sifarişləri sayır.
 - Yeni admin controller-ləri `AdminController`-dən törəməlidir. Test icazə yoxlamasını hamısı üçün tələb edir.
 
+## Kataloq qaydaları
+
+- Yeni və ya arxivdən qaytarılan məhsul gizli olur. Satışa çıxması üçün ən azı bir şəkil və bir aktiv variant lazımdır.
+- Sifarişi olan məhsul və variant silinmir: məhsul arxivlənir, variant satışdan çıxarılır. Tam silmə yalnız arxivdən olur və `AuditLogs`-a yazılır.
+- Stok yalnız fərqlə dəyişir (artır/azalt), sətir kilidi altında. Hər dəyişiklik `StockMovements`-ə kim, nə vaxt və səbəblə yazılır.
+- Eyni məhsulu iki admin eyni anda dəyişsə, ikincisi xəta alır (`xmin`).
+- Şəkil: JPG, PNG, WebP, 5 MB-a qədər, növ faylın məzmunundan müəyyən olunur. Məhsula ən çoxu 12 şəkil.
+- Kateqoriyalar ən çoxu iki səviyyəlidir.
+
 ## Hesab təhlükəsizliyi
 
 - Giriş xətası səbəbi bildirmir. 5 səhv cəhddən sonra hesab 15 dəqiqə bağlanır, bir IP-dən dəqiqədə ən çoxu 10 form qəbul olunur.
@@ -63,7 +72,7 @@ Sxem, trigger və məhdudiyyətlər hazırdır (mərhələ 4). Servis mərhələ
 | 4 | Entity, əlaqələr, audit qorunması, demo seed | Hazır |
 | 5 | Identity, rollar, ilk admin, SMTP və şifrə bərpası | Hazır |
 | 6 | Admin panel karkası və dashboard | Hazır |
-| 7 | Məhsul və kateqoriya idarəetməsi, şəkil servisi | |
+| 7 | Məhsul, kateqoriya, rəng, ölçü və stok idarəetməsi, şəkil servisi | Hazır |
 | 8 | Mağaza və məhsul səhifələri serverdən. `products.js` silinir | |
 | 9 | Səbət və istək siyahısı | |
 | 10 | Checkout, sifarişlər, status servisi və admin ekranı, təsdiq e-poçtu | |

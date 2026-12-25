@@ -108,7 +108,7 @@
             @foreach (var row in Model.LowStock)
             {
               <tr>
-                <th scope="row">@row.ProductName<small>@row.Color, @row.Size · @row.Sku</small></th>
+                <th scope="row"><a asp-controller="Stock" asp-action="Details" asp-route-variantId="@row.VariantId">@row.ProductName</a><small>@row.Color, @row.Size · @row.Sku</small></th>
                 <td class="num">@(row.StockQuantity == 0 ? "Bitib" : row.StockQuantity)</td>
               </tr>
             }

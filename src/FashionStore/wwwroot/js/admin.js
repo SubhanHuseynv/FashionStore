@@ -44,3 +44,29 @@
   });
   window.addEventListener('scroll', () => show(null), { passive: true, capture: true });
 })();
+
+/* Silmə təsdiqi, faylların ilkin yoxlaması və təkrar göndərmənin qarşısı. Qaydaların hamısı serverdə də yoxlanır. */
+(function () {
+  document.addEventListener('change', (event) => {
+    const input = event.target;
+    if (!input.matches('input[type=file][data-max-mb]')) return;
+    const files = [...input.files];
+    const maxFiles = Number(input.dataset.maxFiles || 1);
+    let error = '';
+    if (files.length > maxFiles) error = `Bir dəfəyə ən çoxu ${maxFiles} şəkil seçin.`;
+    else if (files.some((file) => file.size > input.dataset.maxMb * 1024 * 1024)) error = `Hər şəkil ən çoxu ${input.dataset.maxMb} MB ola bilər.`;
+    input.setCustomValidity(error);
+    if (error) input.reportValidity();
+  });
+
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (form.dataset.sent || (form.dataset.confirm && !window.confirm(form.dataset.confirm))) {
+      event.preventDefault();
+      return;
+    }
+    if (form.method === 'post') form.dataset.sent = 'true';
+  });
+  // "Geri" düyməsi ilə qayıdanda formalar yenidən işləsin
+  window.addEventListener('pageshow', () => document.querySelectorAll('form[data-sent]').forEach((form) => delete form.dataset.sent));
+})();

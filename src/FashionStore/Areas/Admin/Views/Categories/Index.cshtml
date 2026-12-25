@@ -1,0 +1,33 @@
+@model IReadOnlyList<CategoryRow>
+@{ ViewData["Title"] = "Kateqoriyalar"; }
+<div class="content__head">
+  <h1>Kateqoriyalar</h1>
+  <a class="button content__action" asp-action="Create">Yeni kateqoriya</a>
+</div>
+<section class="panel" aria-label="Kateqoriya siyahısı">
+  @if (Model.Count == 0)
+  {
+    <p class="muted">Hələ kateqoriya yoxdur.</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table class="table--middle">
+        <thead><tr><th scope="col">Ad</th><th scope="col">Ünvan</th><th scope="col">Vəziyyət</th><th scope="col" class="num">Məhsul</th><th scope="col" class="num">Sıra</th><th scope="col"><span class="visually-hidden">Əməliyyatlar</span></th></tr></thead>
+        <tbody>
+          @foreach (var row in Model)
+          {
+            <tr>
+              <th scope="row" class="@(row.ParentId != null ? "indent" : null)"><a asp-action="Edit" asp-route-id="@row.Id">@row.Name</a></th>
+              <td class="muted">@row.Slug</td>
+              <td><span class="status status--@(row.IsActive ? "delivered" : "pending")">@(row.IsActive ? "Görünür" : "Gizli")</span></td>
+              <td class="num"><a asp-controller="Products" asp-action="Index" asp-route-category="@row.Id">@row.ProductCount</a></td>
+              <td class="num">@row.DisplayOrder</td>
+              <td><form class="actions actions--end" method="post" asp-action="Delete" asp-route-id="@row.Id" data-confirm="@row.Name kateqoriyası silinsin?"><button class="text-button text-button--danger" type="submit">Sil</button></form></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

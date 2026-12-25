@@ -1,0 +1,7 @@
+@model ProductForm
+@{ ViewData["Title"] = "Yeni məhsul"; }
+<div class="content__head"><h1>Yeni məhsul</h1></div>
+<form class="panel" method="post" asp-action="Create">
+  <partial name="_ProductFields" model="Model" />
+  <div class="actions"><button class="button" type="submit">Yarat</button><a asp-action="Index">Ləğv et</a></div>
+</form>

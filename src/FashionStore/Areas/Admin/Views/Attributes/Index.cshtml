@@ -1,0 +1,57 @@
+@model AttributesViewModel
+@{ ViewData["Title"] = "Rəng və ölçülər"; }
+<div class="content__head"><h1>Rəng və ölçülər</h1></div>
+<div class="columns">
+  <section class="panel" aria-labelledby="colorsTitle">
+    <h2 id="colorsTitle">Rənglər</h2>
+    <ul class="rows">
+      @foreach (var color in Model.Colors)
+      {
+        <li>
+          <form class="row-form" method="post" asp-action="SaveColor" asp-route-id="@color.Id">
+            <input type="color" name="HexCode" value="@color.HexCode" aria-label="Rəng kodu: @color.Name">
+            <input name="Name" value="@color.Name" maxlength="30" required aria-label="Rəngin adı: @color.Name">
+            <input class="input--order" type="number" name="DisplayOrder" value="@color.DisplayOrder" min="0" max="10000" aria-label="Sıra: @color.Name">
+            <button class="text-button" type="submit">Saxla</button>
+          </form>
+          @if (!color.IsUsed)
+          {
+            <form method="post" asp-action="DeleteColor" asp-route-id="@color.Id" data-confirm="@color.Name rəngi silinsin?"><button class="text-button text-button--danger" type="submit">Sil</button></form>
+          }
+        </li>
+      }
+    </ul>
+    <form class="row-form row-form--new" method="post" asp-action="SaveColor" asp-route-id="0">
+      <input type="color" name="HexCode" value="#000000" aria-label="Yeni rəngin kodu">
+      <input name="Name" maxlength="30" required placeholder="Yeni rəng" aria-label="Yeni rəngin adı">
+      <input class="input--order" type="number" name="DisplayOrder" value="@(Model.Colors.Count == 0 ? 0 : Model.Colors.Max(c => c.DisplayOrder) + 1)" min="0" max="10000" aria-label="Yeni rəngin sırası">
+      <button class="button" type="submit">Əlavə et</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="sizesTitle">
+    <h2 id="sizesTitle">Ölçülər</h2>
+    <ul class="rows">
+      @foreach (var size in Model.Sizes)
+      {
+        <li>
+          <form class="row-form" method="post" asp-action="SaveSize" asp-route-id="@size.Id">
+            <input name="Name" value="@size.Name" maxlength="10" required aria-label="Ölçü: @size.Name">
+            <input class="input--order" type="number" name="DisplayOrder" value="@size.DisplayOrder" min="0" max="10000" aria-label="Sıra: @size.Name">
+            <button class="text-button" type="submit">Saxla</button>
+          </form>
+          @if (!size.IsUsed)
+          {
+            <form method="post" asp-action="DeleteSize" asp-route-id="@size.Id" data-confirm="@size.Name ölçüsü silinsin?"><button class="text-button text-button--danger" type="submit">Sil</button></form>
+          }
+        </li>
+      }
+    </ul>
+    <form class="row-form row-form--new" method="post" asp-action="SaveSize" asp-route-id="0">
+      <input name="Name" maxlength="10" required placeholder="Yeni ölçü" aria-label="Yeni ölçü">
+      <input class="input--order" type="number" name="DisplayOrder" value="@(Model.Sizes.Count == 0 ? 0 : Model.Sizes.Max(s => s.DisplayOrder) + 1)" min="0" max="10000" aria-label="Yeni ölçünün sırası">
+      <button class="button" type="submit">Əlavə et</button>
+    </form>
+  </section>
+</div>
+<p class="muted">Məhsullarda istifadə olunan rəng və ölçü silinmir. Siyahılar "sıra" rəqəminə görə düzülür.</p>

@@ -1,0 +1,14 @@
+@model IPagedList
+@{
+    string Url(int page) => Context.Request.Path + QueryString.Create(Context.Request.Query
+        .Where(q => !q.Key.Equals("page", StringComparison.OrdinalIgnoreCase) && q.Value != "")
+        .Append(new("page", page.ToString()))).ToString();
+}
+@if (Model.PageCount > 1)
+{
+  <nav class="pager" aria-label="Səhifələr">
+    @if (Model.Page > 1) { <a class="button button--plain" href="@Url(Model.Page - 1)" rel="prev">Əvvəlki</a> }
+    <span>@Model.Page / @Model.PageCount</span>
+    @if (Model.Page < Model.PageCount) { <a class="button button--plain" href="@Url(Model.Page + 1)" rel="next">Növbəti</a> }
+  </nav>
+}

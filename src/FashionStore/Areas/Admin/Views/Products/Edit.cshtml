@@ -1,0 +1,140 @@
+@using FashionStore.Services.Catalog
+@using FashionStore.Services.Images
+@model ProductEditViewModel
+@{
+    ViewData["Title"] = Model.Name;
+    var id = Model.Form.Id;
+}
+<div class="content__head">
+  <h1>@Model.Name</h1>
+  @if (Model.IsDeleted) { <span class="status status--cancelled">Arxiv</span> }
+</div>
+
+@if (Model.IsDeleted)
+{
+  <section class="panel" aria-label="Arxiv">
+    <p>Məhsul arxivdədir: mağazada görünmür və dəyişdirilmir.@(Model.HasOrders ? " Sifarişi olduğu üçün tam silinə bilməz." : null)</p>
+    <div class="actions">
+      <form method="post" asp-action="Restore" asp-route-id="@id"><button class="button" type="submit">Bərpa et</button></form>
+      @if (!Model.HasOrders)
+      {
+        <form method="post" asp-action="Delete" asp-route-id="@id" data-confirm="Məhsul, şəkilləri, variantları və stok tarixçəsi həmişəlik silinəcək. Davam edilsin?"><button class="button button--danger" type="submit">Tam sil</button></form>
+      }
+    </div>
+  </section>
+  return;
+}
+
+<form class="panel" method="post" asp-action="Edit" asp-route-id="@id">
+  <h2>Əsas məlumat</h2>
+  <input type="hidden" name="Version" value="@Model.Form.Version">
+  <partial name="_ProductFields" model="Model.Form" />
+  <div class="actions"><button class="button" type="submit">Yadda saxla</button></div>
+</form>
+
+<section class="panel" id="sekiller" aria-labelledby="imagesTitle">
+  <h2 id="imagesTitle">Şəkillər <span class="muted">@Model.Images.Count / @ProductImageService.MaxImages</span></h2>
+  @if (Model.Images.Count > 0)
+  {
+    <ul class="images">
+      @for (var i = 0; i < Model.Images.Count; i++)
+      {
+        var image = Model.Images[i];
+        <li>
+          <img src="@ImageUrls.Sized(image.Url, 400)" alt="@image.AltText" width="180" height="240" loading="lazy">
+          <div class="images__tools">
+            <form method="post" asp-controller="ProductImages" asp-action="Move" asp-route-id="@id" asp-route-imageId="@image.Id">
+              <button class="icon-button" name="step" value="-1" aria-label="Əvvələ çək" disabled="@(i == 0)">←</button>
+              <button class="icon-button" name="step" value="1" aria-label="Sona çək" disabled="@(i == Model.Images.Count - 1)">→</button>
+            </form>
+            @if (image.IsMain)
+            {
+              <strong>Əsas</strong>
+            }
+            else
+            {
+              <form method="post" asp-controller="ProductImages" asp-action="SetMain" asp-route-id="@id" asp-route-imageId="@image.Id"><button class="text-button" type="submit">Əsas et</button></form>
+            }
+          </div>
+          <details>
+            <summary>Dəyiş</summary>
+            <form method="post" enctype="multipart/form-data" asp-controller="ProductImages" asp-action="Update" asp-route-id="@id" asp-route-imageId="@image.Id">
+              <label class="field">Şəklin təsviri <input name="AltText" value="@image.AltText" maxlength="300"></label>
+              <label class="field">Başqa şəkillə əvəz et <input type="file" name="File" accept="@ImageUploader.Accept" data-max-mb="@ImageUploader.MaxFileMegabytes"></label>
+              <button class="button button--plain" type="submit">Yadda saxla</button>
+            </form>
+            <form method="post" asp-controller="ProductImages" asp-action="Delete" asp-route-id="@id" asp-route-imageId="@image.Id" data-confirm="Şəkil silinsin?"><button class="text-button text-button--danger" type="submit">Şəkli sil</button></form>
+          </details>
+        </li>
+      }
+    </ul>
+  }
+  @if (Model.Images.Count < ProductImageService.MaxImages)
+  {
+    <form class="filters" method="post" enctype="multipart/form-data" asp-controller="ProductImages" asp-action="Add" asp-route-id="@id">
+      <label class="field">JPG, PNG və ya WebP, hər biri @ImageUploader.MaxFileMegabytes MB-a qədər
+        <input type="file" name="files" accept="@ImageUploader.Accept" multiple required data-max-mb="@ImageUploader.MaxFileMegabytes" data-max-files="@ImageUploader.MaxFilesPerUpload">
+      </label>
+      <button class="button" type="submit">Şəkil yüklə</button>
+    </form>
+  }
+</section>
+
+<section class="panel" id="variantlar" aria-labelledby="variantsTitle">
+  <h2 id="variantsTitle">Variantlar</h2>
+  @if (Model.Variants.Count > 0)
+  {
+    <div class="table-scroll">
+      <table class="table--middle">
+        <thead><tr><th scope="col">Rəng</th><th scope="col">Ölçü</th><th scope="col">SKU</th><th scope="col">Satışda</th><th scope="col" class="num">Stok</th><th scope="col"><span class="visually-hidden">Əməliyyatlar</span></th></tr></thead>
+        <tbody>
+          @foreach (var variant in Model.Variants)
+          {
+            var form = $"variant{variant.Id}";
+            var name = $"{variant.Color}, {variant.Size}";
+            <tr>
+              <td class="nowrap"><span class="swatch" style="--swatch:@variant.ColorHex"></span> @variant.Color</td>
+              <td>@variant.Size</td>
+              <td><input class="input--sku" form="@form" name="Sku" value="@variant.Sku" maxlength="60" required aria-label="SKU: @name"></td>
+              <td><input type="checkbox" form="@form" name="IsActive" value="true" checked="@variant.IsActive" aria-label="Satışda: @name"></td>
+              <td class="num"><a asp-controller="Stock" asp-action="Details" asp-route-variantId="@variant.Id" aria-label="Stok: @name">@(variant.StockQuantity == 0 ? "Bitib" : DisplayText.Count(variant.StockQuantity))</a></td>
+              <td>
+                <div class="actions actions--end">
+                  <form id="@form" method="post" asp-action="UpdateVariant" asp-route-id="@id" asp-route-variantId="@variant.Id"><button class="text-button" type="submit">Saxla</button></form>
+                  <form method="post" asp-action="DeleteVariant" asp-route-id="@id" asp-route-variantId="@variant.Id" data-confirm="@name variantı silinsin?"><button class="text-button text-button--danger" type="submit">Sil</button></form>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Stoku dəyişmək üçün sayın üzərinə klikləyin.</p>
+  }
+  @if (Model.Colors.Count == 0 || Model.Sizes.Count == 0)
+  {
+    <p>Əvvəl <a asp-controller="Attributes" asp-action="Index">rəng və ölçü</a> əlavə edin.</p>
+  }
+  else
+  {
+    <form class="variant-form" method="post" asp-action="AddVariants" asp-route-id="@id">
+      <h3>Variant əlavə et</h3>
+      <label class="field">Rəng
+        <select name="ColorId" required>
+          <option value="">Seçin</option>
+          @foreach (var color in Model.Colors) { <option value="@color.Id">@color.Name</option> }
+        </select>
+      </label>
+      <fieldset class="checks">
+        <legend>Ölçülər</legend>
+        @foreach (var size in Model.Sizes) { <label><input type="checkbox" name="SizeIds" value="@size.Id"> @size.Name</label> }
+      </fieldset>
+      <label class="field">Hər ölçünün stoku <input type="number" name="StockQuantity" min="0" max="@StockService.MaxStock" value="0" required></label>
+      <button class="button" type="submit">Əlavə et</button>
+    </form>
+  }
+</section>
+
+<form class="actions" method="post" asp-action="Archive" asp-route-id="@id" data-confirm="Məhsul arxivlənsin? Mağazada görünməyəcək, sonra bərpa etmək olar.">
+  <button class="button button--danger" type="submit">Arxivlə</button>
+</form>

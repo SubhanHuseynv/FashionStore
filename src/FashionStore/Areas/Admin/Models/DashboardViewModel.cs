@@ -29,4 +29,4 @@ public class DashboardViewModel
 
 public record BestSellerRow(string Name, int Quantity, decimal Amount);
 public record RecentOrderRow(string OrderNumber, string CustomerName, bool IsGuest, DateTime CreatedAt, decimal TotalAmount, OrderStatus Status);
-public record LowStockRow(string ProductName, string Size, string Color, string Sku, int StockQuantity);
+public record LowStockRow(int VariantId, string ProductName, string Size, string Color, string Sku, int StockQuantity);
