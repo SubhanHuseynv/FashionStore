@@ -1,6 +1,6 @@
 /* Bütün səhifələrdə işləyən davranış: header, dialoqlar, axtarış, sayğaclar, newsletter. */
 document.addEventListener('DOMContentLoaded', () => {
-  const { utils, config, components, CartService, WishlistService, ProductService } = Fashion;
+  const { utils, config, components, CartService, WishlistService } = Fashion;
 
   // ----- Header: hero üzərində şəffaf, sürüşdürəndə ağ -----
   const header = document.getElementById('siteHeader');
@@ -42,12 +42,17 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCounts();
 
   // ----- İstək düymələri (kartlar və məhsul səhifəsi) -----
+  /** Serverdən gələn kartlarda seçilmiş məhsulları işarələyir. */
+  components.syncWishlist = () => document.querySelectorAll('[data-wishlist-toggle]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(WishlistService.has(Number(button.dataset.wishlistToggle))));
+  });
+  document.addEventListener('wishlist:changed', components.syncWishlist);
+  components.syncWishlist();
   document.addEventListener('click', (event) => {
     const button = event.target.closest('[data-wishlist-toggle]');
     if (!button) return;
     const id = Number(button.dataset.wishlistToggle);
     const added = WishlistService.toggle(id);
-    document.querySelectorAll(`[data-wishlist-toggle="${id}"]`).forEach((b) => b.setAttribute('aria-pressed', String(added)));
     if (added) components.toast('İstək siyahısına əlavə olundu.', { href: config.routes.wishlist, text: 'Siyahıya bax' });
     else components.toast('İstək siyahısından silindi.');
   });
@@ -55,15 +60,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // ----- Canlı axtarış -----
   const searchInput = document.querySelector('#searchDialog input');
   const searchResults = document.getElementById('searchResults');
+  let lastSearch = 0;
   searchInput.addEventListener('input', utils.debounce(async () => {
+    const search = ++lastSearch;
     const q = searchInput.value.trim();
-    if (q.length < 2) { searchResults.innerHTML = ''; return; }
-    const { items, totalCount } = await ProductService.search({ q, pageSize: 4 });
-    searchResults.innerHTML = totalCount
-      ? `<div class="product-grid product-grid--4">${items.map(components.productCard).join('')}</div>
-         <a class="link-btn" href="${config.routes.shop}?q=${encodeURIComponent(q)}">Bütün nəticələr (${totalCount})</a>`
-      : `<p>“${utils.escape(q)}” üzrə məhsul tapılmadı.</p>`;
-  }, 200));
+    let html = '';
+    if (q.length > 1) {
+      try {
+        const response = await fetch(`${searchResults.dataset.url}?q=${encodeURIComponent(q)}`);
+        if (response.ok) html = await response.text();
+      } catch { /* şəbəkə yoxdur: Enter düyməsi mağaza səhifəsini açır */ }
+    }
+    if (search !== lastSearch) return; // daha yeni axtarış var
+    searchResults.innerHTML = html;
+    components.syncWishlist();
+  }, 250));
 
   // ----- Newsletter -----
   Fashion.forms.bind(document.getElementById('newsletterForm'), { Email: 'email' }, (data, form) => {
@@ -74,9 +85,16 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Yüklənməyən şəkil əvəzinə neytral placeholder
+function replaceBrokenImage(image) {
+  if (image.dataset.failed) return;
+  image.dataset.failed = 'true';
+  image.removeAttribute('srcset');
+  image.src = `${Fashion.config.assetRoot}images/placeholder.svg`;
+}
 document.addEventListener('error', ({ target }) => {
-  if (!(target instanceof HTMLImageElement) || target.dataset.failed) return;
-  target.dataset.failed = 'true';
-  target.removeAttribute('srcset');
-  target.src = `${Fashion.config.assetRoot}images/placeholder.svg`;
+  if (target instanceof HTMLImageElement) replaceBrokenImage(target);
 }, true);
+// Bu skriptdən əvvəl xəta vermiş şəkillər
+document.querySelectorAll('img').forEach((image) => {
+  if (image.complete && image.currentSrc && !image.naturalWidth) replaceBrokenImage(image);
+});

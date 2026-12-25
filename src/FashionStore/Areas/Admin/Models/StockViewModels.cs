@@ -1,4 +1,5 @@
 using FashionStore.Models.Enums;
+using FashionStore.Models.ViewModels;
 
 namespace FashionStore.Areas.Admin.Models;
 

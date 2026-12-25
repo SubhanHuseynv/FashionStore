@@ -18,7 +18,7 @@
   @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="@ViewData["BodyClass"]">
-  <partial name="_Header" />
+  @await Component.InvokeAsync("Header")
 
   <main id="main">
     @RenderBody()
@@ -28,12 +28,9 @@
   <partial name="_Footer" />
 
   <script src="~/js/config.js" asp-append-version="true"></script>
-  <script src="~/js/data/products.js" asp-append-version="true"></script>
   <script src="~/js/services/utils.js" asp-append-version="true"></script>
-  <script src="~/js/services/product-service.js" asp-append-version="true"></script>
   <script src="~/js/services/cart-service.js" asp-append-version="true"></script>
   <script src="~/js/services/wishlist-service.js" asp-append-version="true"></script>
-  <script src="~/js/components/product-card.js" asp-append-version="true"></script>
   <script src="~/js/components/toast.js" asp-append-version="true"></script>
   <script src="~/js/components/forms.js" asp-append-version="true"></script>
   <script src="~/js/site.js" asp-append-version="true"></script>

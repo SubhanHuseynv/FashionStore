@@ -1,37 +1,61 @@
-@model string
+@model ProductPageViewModel
 @{
-    ViewData["Title"] = "Məhsul";
-    ViewData["Description"] = "Məhsul haqqında məlumat, ölçülər, rənglər və qiymət.";
+    var product = Model.Product;
+    ViewData["Title"] = product.Name;
+    ViewData["Description"] = product.Description.Length > 160 ? product.Description[..157].TrimEnd() + "…" : product.Description;
+    var gender = product.Gender.ToString().ToLowerInvariant();
+    var colors = product.Variants.GroupBy(v => v.ColorSlug).Select(g => (Color: g.First(), InStock: g.Any(v => v.Stock > 0))).ToList();
+    var selected = colors.FirstOrDefault(c => c.InStock).Color ?? colors.FirstOrDefault().Color;
+    var available = product.Variants.Any(v => v.Stock > 0);
+    // Ölçülər bütün rənglər üzrədir, seçilmiş rəngdə olmayanlar bağlıdır
+    var allSizes = product.Variants.OrderBy(v => v.SizeOrder).Select(v => v.Size).Distinct().ToList();
+    var isWaist = allSizes.Count > 0 && allSizes.All(s => s.All(char.IsDigit));
+    var variants = System.Text.Json.JsonSerializer.Serialize(product.Variants.Select(v => new { id = v.Id, color = v.ColorSlug, size = v.Size, stock = v.Stock }));
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/pages/shop.css" asp-append-version="true">
     <link rel="stylesheet" href="~/css/pages/product.css" asp-append-version="true">
 }
 
-<div id="productView" data-slug="@Model" class="container">
+<div id="productView" data-product-id="@product.Id" data-variants="@variants" class="container">
   <nav class="breadcrumb" aria-label="Yol">
     <ol>
       <li><a asp-controller="Home" asp-action="Index">Ana səhifə</a></li>
-      <li><a id="crumbGender" asp-controller="Shop" asp-action="Index">Mağaza</a></li>
-      <li><a id="crumbCategory" asp-controller="Shop" asp-action="Index">Kateqoriya</a></li>
+      <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="@gender">@product.Gender.Name()</a></li>
+      <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="@gender" asp-route-category="@product.CategorySlug">@product.CategoryName</a></li>
     </ol>
   </nav>
 
   <div class="product">
     <div class="gallery">
-      <div class="gallery__track" id="galleryTrack"></div>
+      <div class="gallery__track" id="galleryTrack">
+        @for (var i = 0; i < product.Images.Count; i++)
+        {
+          var image = product.Images[i];
+          <img src="@ImageUrls.Sized(image.Url, 700)" srcset="@ImageUrls.SrcSet(image.Url)" sizes="(min-width: 900px) 32vw, 100vw" width="700" height="933"
+               alt="@(image.AltText ?? $"{product.Name}, şəkil {i + 1}")" loading="@(i > 0 ? "lazy" : null)" decoding="async">
+        }
+      </div>
       <span class="gallery__counter" id="galleryCounter" aria-hidden="true"></span>
     </div>
 
     <div class="product__info">
-      <h1 id="productName">Məhsul</h1>
-      <div id="productPrice"></div>
-      <p class="product__description" id="productDescription"></p>
+      <h1>@product.Name</h1>
+      <div><partial name="_Price" model="(product.Price, product.OldPrice)" /></div>
+      <p class="product__description">@product.Description</p>
 
       <form id="productForm">
         <fieldset class="option">
-          <legend class="option__head">Rəng:&nbsp;<span id="colorName"></span></legend>
-          <div class="option__list" id="colorOptions"></div>
+          <legend class="option__head">Rəng:&nbsp;<span id="colorName">@selected?.ColorName</span></legend>
+          <div class="option__list" id="colorOptions">
+            @foreach (var (color, _) in colors)
+            {
+              <label class="color-option" title="@color.ColorName">
+                <input type="radio" name="Color" value="@color.ColorSlug" aria-label="@color.ColorName" checked="@(color == selected)">
+                <span style="--swatch:@color.ColorHex"></span>
+              </label>
+            }
+          </div>
         </fieldset>
         <fieldset class="option" aria-describedby="sizeError">
           <legend class="visually-hidden">Ölçü</legend>
@@ -39,7 +63,14 @@
             <span aria-hidden="true">Ölçü</span>
             <button class="link-btn" type="button" data-open-dialog="sizeGuide">Ölçü cədvəli</button>
           </div>
-          <div class="option__list" id="sizeOptions"></div>
+          <div class="option__list" id="sizeOptions">
+            @foreach (var size in allSizes)
+            {
+              var inStock = product.Variants.Any(v => v.Size == size && v.ColorSlug == selected?.ColorSlug && v.Stock > 0);
+              <label class="size-option"><input type="radio" name="Size" value="@size" disabled="@(!inStock)"><span>@size</span></label>
+            }
+          </div>
+          <p class="option__stock" id="stockNote" role="status"></p>
           <p class="field__error" id="sizeError" role="alert"></p>
         </fieldset>
         <div class="product__actions">
@@ -48,9 +79,9 @@
             <output id="quantityValue">1</output>
             <button type="button" id="quantityPlus" aria-label="Artır">+</button>
           </div>
-          <button class="btn" type="submit">Səbətə əlavə et</button>
+          <button class="btn" type="submit" disabled="@(!available)">@(available ? "Səbətə əlavə et" : "Stokda yoxdur")</button>
         </div>
-        <button class="btn btn--ghost btn--block product__wish" type="button" id="wishlistButton" aria-pressed="false">İstək siyahısına əlavə et</button>
+        <button class="btn btn--ghost btn--block product__wish" type="button" id="wishlistButton" data-wishlist-toggle="@product.Id" aria-pressed="false">İstək siyahısına əlavə et</button>
       </form>
 
       <div class="accordion">
@@ -77,7 +108,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
       </button>
     </div>
-    <table id="sizeTableLetter">
+    <table hidden="@isWaist">
       <thead><tr><th scope="col">Ölçü</th><th scope="col">Sinə</th><th scope="col">Bel</th><th scope="col">Omba</th></tr></thead>
       <tbody>
         <tr><th scope="row">XS</th><td>80–84</td><td>62–66</td><td>86–90</td></tr>
@@ -88,7 +119,7 @@
         <tr><th scope="row">XXL</th><td>117–124</td><td>99–106</td><td>115–120</td></tr>
       </tbody>
     </table>
-    <table id="sizeTableWaist" hidden>
+    <table hidden="@(!isWaist)">
       <thead><tr><th scope="col">Ölçü</th><th scope="col">Bel</th><th scope="col">Omba</th></tr></thead>
       <tbody>
         <tr><th scope="row">26</th><td>66–68</td><td>90–92</td></tr>
@@ -103,10 +134,13 @@
   </dialog>
 </div>
 
-<section class="container section" id="relatedSection" aria-labelledby="relatedTitle">
+@if (Model.Related.Count > 0)
+{
+<section class="container section" aria-labelledby="relatedTitle">
   <div class="section-head"><h2 id="relatedTitle">Bunlara da baxın</h2></div>
-  <div class="product-grid" id="relatedProducts"></div>
+  <div class="product-grid"><partial name="_ProductCards" model="Model.Related" /></div>
 </section>
+}
 
 @section Scripts {
     <script src="~/js/pages/product.js" asp-append-version="true"></script>

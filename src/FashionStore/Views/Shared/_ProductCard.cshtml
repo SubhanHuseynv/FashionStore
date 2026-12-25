@@ -1,0 +1,39 @@
+@model ProductCard
+@{
+    const string sizes = "(min-width: 1000px) 25vw, (min-width: 700px) 33vw, 50vw";
+    var main = Model.Images.Count > 0 ? Model.Images[0] : Url.Content("~/images/placeholder.svg");
+}
+<article class="card" data-product-id="@Model.Id">
+  <div class="card__media">
+    <img src="@ImageUrls.Sized(main, 700)" srcset="@ImageUrls.SrcSet(main)" sizes="@sizes" width="700" height="933" alt="" loading="lazy" decoding="async">
+    @if (Model.Images.Count > 1)
+    {
+      <img class="card__alt" src="@ImageUrls.Sized(Model.Images[1], 700)" srcset="@ImageUrls.SrcSet(Model.Images[1])" sizes="@sizes" width="700" height="933" alt="" loading="lazy" decoding="async">
+    }
+    @if (!Model.InStock)
+    {
+      <span class="card__badge">Bitib</span>
+    }
+    else if (Model.OldPrice is { } old)
+    {
+      <span class="card__badge card__badge--sale">−@(Math.Round((1 - Model.Price / old) * 100, MidpointRounding.AwayFromZero).ToString("0"))%</span>
+    }
+    else if (Model.IsNew)
+    {
+      <span class="card__badge">Yeni</span>
+    }
+  </div>
+  <button class="icon-btn card__wish" type="button" data-wishlist-toggle="@Model.Id" aria-pressed="false" aria-label="İstək siyahısı: @Model.Name">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.5 3.5 9.3A4.7 4.7 0 0 1 12 6.7a4.7 4.7 0 0 1 8.5 2.6c0 6.2-8.5 11.2-8.5 11.2z"/></svg>
+  </button>
+  <div class="card__body">
+    <h3 class="card__name"><a asp-controller="Product" asp-action="Details" asp-route-slug="@Model.Slug">@Model.Name</a></h3>
+    <partial name="_Price" model="(Model.Price, Model.OldPrice)" />
+    <ul class="card__colors" aria-label="Rənglər">
+      @foreach (var color in Model.Colors)
+      {
+        <li style="--swatch:@color.HexCode" title="@color.Name"><span class="visually-hidden">@color.Name</span></li>
+      }
+    </ul>
+  </div>
+</article>

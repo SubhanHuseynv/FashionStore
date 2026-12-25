@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace FashionStore.Areas.Admin.Models;
+namespace FashionStore.Models.ViewModels;
 
 public interface IPagedList
 {

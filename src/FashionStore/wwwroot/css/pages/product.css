@@ -27,6 +27,8 @@ legend.option__head { justify-content: flex-start; }
 .color-option span { width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--swatch); box-shadow: 0 0 0 1px rgb(22 22 22 / .25); }
 .color-option input:checked + span { box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--ink); }
 .color-option input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 7px; }
+.option__stock { margin-top: .4rem; font-size: var(--text-sm); color: var(--ink-soft); }
+.option__stock:empty { display: none; }
 .option .field__error { min-height: 0; margin-top: .4rem; }
 
 .product__actions { display: flex; gap: .5rem; margin-bottom: 1rem; }

@@ -1,4 +1,5 @@
 using FashionStore.Models.Enums;
+using FashionStore.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FashionStore.Areas.Admin.Models;

@@ -21,7 +21,7 @@ public class CatalogRuleTests
         Assert.Equal(expected, ImageUploader.DetectExtension(Convert.FromHexString(hex)));
 
     [Theory]
-    [InlineData("https://images.unsplash.com/photo-1", "https://images.unsplash.com/photo-1?auto=format&fit=crop&w=100&q=75")]
+    [InlineData("https://images.unsplash.com/photo-1", "https://images.unsplash.com/photo-1?auto=format&q=75&fit=crop&w=100&h=133")]
     [InlineData("https://res.cloudinary.com/x/image/upload/v1/a/b.jpg", "https://res.cloudinary.com/x/image/upload/c_limit,f_auto,q_auto,w_100/v1/a/b.jpg")]
     [InlineData("/uploads/products/a.jpg", "/uploads/products/a.jpg")]
     public void Image_url_gets_a_width(string url, string expected) => Assert.Equal(expected, ImageUrls.Sized(url, 100));

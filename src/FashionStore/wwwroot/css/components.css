@@ -5,6 +5,8 @@
   text-align: center; transition: background-color .2s, color .2s;
 }
 .btn:hover { background: var(--paper); color: var(--ink); }
+/* Söndürülmüş düymə: məsələn, stokda olmayan məhsul */
+.btn:disabled, .btn:disabled:hover { background: var(--cream); border-color: var(--line); color: var(--ink-soft); cursor: not-allowed; }
 .btn--ghost { background: transparent; color: var(--ink); }
 .btn--ghost:hover { background: var(--ink); color: var(--paper); }
 .btn--block { width: 100%; }

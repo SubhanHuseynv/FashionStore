@@ -1,91 +1,63 @@
-document.addEventListener('DOMContentLoaded', async () => {
-  const { ProductService, CartService, WishlistService, components, categories, colors, genders, config, utils } = Fashion;
+/* Məhsul səhifəsi: qalereya sayğacı, variant seçimi, miqdar, səbət. Stok son olaraq serverdə yoxlanılır. */
+document.addEventListener('DOMContentLoaded', () => {
+  const { CartService, WishlistService, components, config } = Fashion;
   const el = (id) => document.getElementById(id);
-
-  const product = await ProductService.getBySlug(el('productView').dataset.slug);
-  if (!product) {
-    el('productView').innerHTML = components.emptyState('Məhsul tapılmadı', 'Bu məhsul satışdan çıxarılıb və ya keçid səhvdir.');
-    el('relatedSection').hidden = true;
-    return;
-  }
-
-  // ----- Məlumat -----
-  document.title = `${product.name} | NARIN`;
-  const category = categories[product.category];
-  const shopUrl = `${config.routes.shop}?gender=${product.gender}`;
-  el('crumbGender').textContent = genders[product.gender];
-  el('crumbGender').href = shopUrl;
-  el('crumbCategory').textContent = category.name;
-  el('crumbCategory').href = `${shopUrl}&category=${product.category}`;
-  el('productName').textContent = product.name;
-  el('productPrice').innerHTML = components.priceHtml(product);
-  el('productDescription').textContent = product.description;
+  const productId = Number(el('productView').dataset.productId);
+  const variants = JSON.parse(el('productView').dataset.variants);
 
   // ----- Şəkillər -----
   const track = el('galleryTrack');
-  track.innerHTML = product.images
-    .map((src, i) => utils.imageTag(src, `${product.name}, şəkil ${i + 1}`, '(min-width: 900px) 32vw, 100vw', { lazy: i > 0 })).join('');
-  const counter = el('galleryCounter');
-  const updateCounter = () => { counter.textContent = `${Math.round(track.scrollLeft / track.clientWidth) + 1} / ${product.images.length}`; };
+  const updateCounter = () => {
+    el('galleryCounter').textContent = `${Math.round(track.scrollLeft / track.clientWidth) + 1} / ${track.children.length}`;
+  };
   track.addEventListener('scroll', updateCounter, { passive: true });
   updateCounter();
 
-  // ----- Seçimlər -----
+  // ----- Rəng, ölçü, miqdar -----
   const form = el('productForm');
-  el('colorOptions').innerHTML = product.availableColors.map((c, i) => `
-    <label class="color-option" title="${colors[c].name}">
-      <input type="radio" name="Color" value="${c}" aria-label="${colors[c].name}"${i === 0 ? ' checked' : ''}>
-      <span style="--swatch:${colors[c].hex}"></span>
-    </label>`).join('');
-  el('sizeOptions').innerHTML = product.availableSizes.map((s) => `
-    <label class="size-option"><input type="radio" name="Size" value="${s}"><span>${s}</span></label>`).join('');
-
-  const updateLabels = () => {
-    el('colorName').textContent = colors[form.elements.Color.value].name;
-    if (form.elements.Size.value) el('sizeError').textContent = '';
-  };
-  form.addEventListener('change', updateLabels);
-  updateLabels();
-
-  // ----- Miqdar -----
+  const value = (name) => form.querySelector(`[name="${name}"]:checked`)?.value;
+  const find = (color, size) => variants.find((v) => v.color === color && v.size === size);
   let quantity = 1;
-  const setQuantity = (value) => {
-    quantity = Math.min(Math.max(1, value), config.maxQuantity);
+
+  function render() {
+    const color = form.querySelector('[name="Color"]:checked');
+    el('colorName').textContent = color ? color.getAttribute('aria-label') : '';
+    form.querySelectorAll('[name="Size"]').forEach((input) => {
+      input.disabled = !(find(color?.value, input.value)?.stock > 0);
+      if (input.disabled) input.checked = false;
+    });
+    const variant = find(color?.value, value('Size'));
+    const max = Math.min(config.maxQuantity, variant ? variant.stock : config.maxQuantity);
+    quantity = Math.min(Math.max(1, quantity), max);
     el('quantityValue').textContent = quantity;
     el('quantityMinus').disabled = quantity === 1;
-    el('quantityPlus').disabled = quantity === config.maxQuantity;
-  };
-  el('quantityMinus').addEventListener('click', () => setQuantity(quantity - 1));
-  el('quantityPlus').addEventListener('click', () => setQuantity(quantity + 1));
-  setQuantity(1);
+    el('quantityPlus').disabled = quantity === max;
+    el('stockNote').textContent = variant && variant.stock <= config.lowStock ? `Bu ölçüdən ${variant.stock} ədəd qalıb.` : '';
+    if (variant) el('sizeError').textContent = '';
+    return variant;
+  }
+  form.addEventListener('change', render);
+  el('quantityMinus').addEventListener('click', () => { quantity--; render(); });
+  el('quantityPlus').addEventListener('click', () => { quantity++; render(); });
+  render();
 
   // ----- Səbət və istək siyahısı -----
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const size = form.elements.Size.value;
-    if (!size) {
+    const variant = render();
+    if (!variant) {
       el('sizeError').textContent = 'Əvvəlcə ölçü seçin.';
-      form.querySelector('[name="Size"]').focus();
+      form.querySelector('[name="Size"]:not(:disabled)')?.focus();
       return;
     }
-    CartService.add(product.id, size, form.elements.Color.value, quantity);
+    CartService.add(variant.id, quantity, variant.stock);
     components.toast('Səbətə əlavə olundu.', { href: config.routes.cart, text: 'Səbətə bax' });
   });
 
   const wish = el('wishlistButton');
-  wish.dataset.wishlistToggle = product.id;
   const renderWish = () => {
-    const added = WishlistService.has(product.id);
-    wish.setAttribute('aria-pressed', String(added));
-    wish.textContent = added ? 'İstək siyahısındadır, sil' : 'İstək siyahısına əlavə et';
+    wish.textContent = WishlistService.has(productId) ? 'İstək siyahısındadır, sil' : 'İstək siyahısına əlavə et';
   };
   document.addEventListener('wishlist:changed', renderWish);
   renderWish();
-
-  // ----- Ölçü cədvəli: bel ölçüsü və ya hərf ölçüsü -----
-  const isWaist = /^\d+$/.test(product.availableSizes[0]);
-  el('sizeTableLetter').hidden = isWaist;
-  el('sizeTableWaist').hidden = !isWaist;
-
-  components.renderProducts(el('relatedProducts'), await ProductService.getRelated(product, 4));
 });

@@ -1,30 +1,40 @@
+@model ShopViewModel
 @{
-    ViewData["Title"] = "Mağaza";
-    ViewData["Description"] = "Kişi və qadın geyimləri: kateqoriya, ölçü, rəng və qiymət üzrə seçin.";
+    ViewData["Title"] = Model.Heading;
+    ViewData["Description"] = $"{Model.Heading}: kateqoriya, ölçü, rəng və qiymət üzrə seçin.";
+    var query = Model.Query;
+    var path = Url.Action("Index", "Shop")!;
+    var first = query with { Page = 1 };
+    var active = Model.ActiveFilters;
+    var tabs = new (string Name, FashionStore.Models.Enums.Gender? Gender)[]
+    {
+        ("Hamısı", null), ("Qadın", FashionStore.Models.Enums.Gender.Women), ("Kişi", FashionStore.Models.Enums.Gender.Men)
+    };
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/pages/shop.css" asp-append-version="true">
 }
 
 <div class="container page-head" id="shopTop">
-  <h1 id="shopTitle">Bütün məhsullar</h1>
+  <h1 data-shop-part="title">@Model.Heading</h1>
 </div>
 
 <div class="shop-bar">
   <div class="container shop-bar__inner">
-    <nav class="gender-tabs" aria-label="Kolleksiya">
-      <a href="?" data-gender="">Hamısı</a>
-      <a href="?gender=women" data-gender="women">Qadın</a>
-      <a href="?gender=men" data-gender="men">Kişi</a>
+    <nav class="gender-tabs" aria-label="Kolleksiya" data-shop-part="tabs">
+      @foreach (var (name, gender) in tabs)
+      {
+        <a href="@((first with { Gender = gender }).ToUrl(path))" aria-current="@(gender == query.Gender ? "page" : null)" data-shop-link>@name</a>
+      }
     </nav>
-    <input type="search" id="shopSearch" placeholder="Məhsul axtar" aria-label="Məhsul axtar" autocomplete="off">
-    <span class="shop-bar__count" id="resultCount" role="status"></span>
-    <select id="sortSelect" aria-label="Sıralama">
-      <option value="newest">Ən yenilər</option>
-      <option value="price-asc">Qiymət: ucuzdan bahaya</option>
-      <option value="price-desc">Qiymət: bahadan ucuza</option>
+    <input type="search" id="shopSearch" name="q" form="filterForm" value="@query.Q" maxlength="100" placeholder="Məhsul axtar" aria-label="Məhsul axtar" autocomplete="off">
+    <span class="shop-bar__count" role="status" data-shop-part="count">@Model.Products.Total məhsul</span>
+    <select id="sortSelect" name="sort" form="filterForm" aria-label="Sıralama" autocomplete="off">
+      <option value="newest" selected="@(query.Sort == ShopQuery.Newest)">Ən yenilər</option>
+      <option value="price-asc" selected="@(query.Sort == ShopQuery.PriceAscending)">Qiymət: ucuzdan bahaya</option>
+      <option value="price-desc" selected="@(query.Sort == ShopQuery.PriceDescending)">Qiymət: bahadan ucuza</option>
     </select>
-    <button class="link-btn shop-bar__filter" type="button" id="openFilters" data-open-dialog="filtersDialog">Filterlər</button>
+    <button class="link-btn shop-bar__filter" type="button" data-open-dialog="filtersDialog" data-shop-part="open">@(active.Count > 0 ? $"Filterlər ({active.Count})" : "Filterlər")</button>
   </div>
 </div>
 
@@ -36,54 +46,111 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
       </button>
     </div>
-    <form id="filterForm" method="get">
+    <form id="filterForm" method="get" action="@path" autocomplete="off" data-shop-part="filters">
+      @if (query.Gender is { } selectedGender)
+      {
+        <input type="hidden" name="gender" value="@selectedGender.ToString().ToLowerInvariant()">
+      }
       <fieldset class="filter-group">
         <legend>Kateqoriya</legend>
-        <div id="categoryOptions"></div>
+        @foreach (var category in Model.Categories)
+        {
+          <label class="check@(category.IsChild ? " check--child" : "")"><input type="checkbox" name="category" value="@category.Slug" checked="@query.Categories.Contains(category.Slug)">@category.Name</label>
+        }
       </fieldset>
       <fieldset class="filter-group">
         <legend>Qiymət, AZN</legend>
         <div class="price-inputs">
           <div class="field">
             <label for="minPrice">Minimum</label>
-            <input type="number" id="minPrice" name="minPrice" min="0" step="1" inputmode="numeric" placeholder="0">
+            <input type="number" id="minPrice" name="minPrice" min="0" step="any" inputmode="decimal" placeholder="0" value="@query.MinPrice?.ToString("0.##")">
           </div>
           <div class="field">
             <label for="maxPrice">Maksimum</label>
-            <input type="number" id="maxPrice" name="maxPrice" min="0" step="1" inputmode="numeric" placeholder="300">
+            <input type="number" id="maxPrice" name="maxPrice" min="0" step="any" inputmode="decimal" placeholder="300" value="@query.MaxPrice?.ToString("0.##")">
           </div>
         </div>
       </fieldset>
       <fieldset class="filter-group">
         <legend>Ölçü</legend>
-        <div class="size-options" id="sizeOptions"></div>
+        <div class="size-options">
+          @foreach (var size in Model.Sizes)
+          {
+            <label class="size-option"><input type="checkbox" name="size" value="@size" checked="@query.Sizes.Contains(size)"><span>@size</span></label>
+          }
+        </div>
       </fieldset>
       <fieldset class="filter-group">
         <legend>Rəng</legend>
-        <div id="colorOptions"></div>
+        @foreach (var color in Model.Colors)
+        {
+          <label class="check"><input type="checkbox" name="color" value="@color.Slug" checked="@query.Colors.Contains(color.Slug)"><span class="check__swatch" style="--swatch:@color.HexCode"></span>@color.Name</label>
+        }
       </fieldset>
       <fieldset class="filter-group">
         <legend>Seçimlər</legend>
-        <label class="check"><input type="checkbox" name="new" value="true">Yenilər</label>
-        <label class="check"><input type="checkbox" name="sale" value="true">Endirimdə</label>
+        <label class="check"><input type="checkbox" name="new" value="true" checked="@query.OnlyNew">Yenilər</label>
+        <label class="check"><input type="checkbox" name="sale" value="true" checked="@query.OnlySale">Endirimdə</label>
       </fieldset>
-      <button class="link-btn filters__reset" type="button" data-reset-filters>Filterləri sıfırla</button>
+      <noscript><button class="btn btn--block" type="submit">Göstər</button></noscript>
+      <a class="link-btn filters__reset" href="@query.Reset().ToUrl(path)" data-shop-link>Filterləri sıfırla</a>
       <div class="filters__apply">
-        <button class="btn btn--ghost" type="button" data-reset-filters>Sıfırla</button>
-        <button class="btn" type="button" id="applyFilters" data-close-dialog>Göstər</button>
+        <a class="btn btn--ghost" href="@query.Reset().ToUrl(path)" data-shop-link>Sıfırla</a>
+        <button class="btn" type="submit" data-close-dialog>Göstər (@Model.Products.Total)</button>
       </div>
     </form>
   </dialog>
 
-  <section aria-label="Məhsullar">
-    <div class="active-filters" id="activeFilters"></div>
-    <div class="product-grid product-grid--3" id="productGrid"></div>
-    <div class="empty" id="emptyResult" hidden>
-      <h2>Uyğun məhsul tapılmadı</h2>
-      <p>Filterlərdən birini silin və ya axtarış sözünü qısaldın.</p>
-      <button class="btn" type="button" data-reset-filters>Filterləri sıfırla</button>
-    </div>
-    <nav class="pagination" id="pagination" aria-label="Səhifələr"></nav>
+  <section aria-label="Məhsullar" data-shop-part="results">
+    @if (active.Count > 0)
+    {
+      <div class="active-filters">
+        @foreach (var (label, without) in active)
+        {
+          <a href="@without.ToUrl(path)" aria-label="@label: filteri sil" data-shop-link>@label</a>
+        }
+      </div>
+    }
+    @if (Model.Products.Total > 0)
+    {
+      <div class="product-grid product-grid--3" id="productGrid"><partial name="_ProductCards" model="Model.Products.Items" /></div>
+    }
+    else
+    {
+      <div class="empty">
+        <h2>Uyğun məhsul tapılmadı</h2>
+        <p>Filterlərdən birini silin və ya axtarış sözünü qısaldın.</p>
+        <a class="btn" href="@query.Reset().ToUrl(path)" data-shop-link>Filterləri sıfırla</a>
+      </div>
+    }
+    @if (Model.Products.PageCount > 1)
+    {
+      <nav class="pagination" aria-label="Səhifələr">
+        @if (query.Page > 1)
+        {
+          <a href="@((query with { Page = query.Page - 1 }).ToUrl(path))" rel="prev" aria-label="Əvvəlki səhifə" data-shop-link="page">Əvvəlki</a>
+        }
+        @foreach (var number in Model.PageNumbers)
+        {
+          if (number == null)
+          {
+            <span aria-hidden="true">…</span>
+          }
+          else if (number == query.Page)
+          {
+            <span aria-current="page">@number</span>
+          }
+          else
+          {
+            <a href="@((query with { Page = number.Value }).ToUrl(path))" aria-label="Səhifə @number" data-shop-link="page">@number</a>
+          }
+        }
+        @if (query.Page < Model.Products.PageCount)
+        {
+          <a href="@((query with { Page = query.Page + 1 }).ToUrl(path))" rel="next" aria-label="Növbəti səhifə" data-shop-link="page">Növbəti</a>
+        }
+      </nav>
+    }
   </section>
 </div>
 

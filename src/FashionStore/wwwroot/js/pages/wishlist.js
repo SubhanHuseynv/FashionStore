@@ -1,13 +1,25 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const { WishlistService, ProductService, components } = Fashion;
+  const { WishlistService, components, config } = Fashion;
   const grid = document.getElementById('wishlistGrid');
   const empty = document.getElementById('wishlistEmpty');
 
   async function render() {
-    const products = await ProductService.getByIds(WishlistService.ids());
-    components.renderProducts(grid, products);
-    grid.hidden = !products.length;
-    empty.hidden = Boolean(products.length);
+    const ids = WishlistService.ids();
+    let html = '';
+    if (ids.length) {
+      try {
+        const response = await fetch(`${config.routes.wishlistItems}?${ids.map((id) => `id=${id}`).join('&')}`);
+        if (!response.ok) throw new Error(response.status);
+        html = await response.text(); // serverin hazırladığı kartlar
+      } catch {
+        components.toast('Siyahı yüklənmədi. Səhifəni yeniləyin.');
+        return;
+      }
+    }
+    grid.innerHTML = html;
+    grid.hidden = !grid.children.length;
+    empty.hidden = !grid.hidden;
+    components.syncWishlist();
   }
   document.addEventListener('wishlist:changed', render);
   render();

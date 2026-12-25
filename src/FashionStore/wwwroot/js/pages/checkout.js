@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const { CartService, components, cities, colors, config, deliveryMethods, forms, storage, utils } = Fashion;
+  const { CartService, components, cities, config, deliveryMethods, forms, storage, utils } = Fashion;
   const el = (id) => document.getElementById(id);
   const form = el('checkoutForm');
   const { City: city } = form.elements;
@@ -11,7 +11,14 @@ document.addEventListener('DOMContentLoaded', () => {
   let method = deliveryMethods[0];
 
   async function render() {
-    const { items, subtotal, shipping, total } = await CartService.getDetails(method.price);
+    let cart;
+    try {
+      cart = await CartService.getDetails(method.price);
+    } catch {
+      components.toast('Səbət yüklənmədi. Səhifəni yeniləyin.');
+      return;
+    }
+    const { items, subtotal, shipping, total } = cart;
     form.hidden = !items.length;
     el('checkoutEmpty').hidden = Boolean(items.length);
 
@@ -24,8 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     el('orderLines').innerHTML = items.map((line) => `
       <div class="mini-line">
-        ${utils.imageTag(line.product.images[0], '', '60px')}
-        <span>${utils.escape(line.product.name)}<small>${colors[line.color].name}, ölçü ${utils.escape(line.size)}, ${line.quantity} ədəd</small></span>
+        ${utils.thumbnail(line.image)}
+        <span>${utils.escape(line.name)}<small>${utils.escape(line.color)}, ölçü ${utils.escape(line.size)}, ${line.quantity} ədəd</small></span>
         <span>${utils.price(line.lineTotal)}</span>
       </div>`).join('');
     el('subtotal').textContent = utils.price(subtotal);
@@ -39,8 +46,8 @@ document.addEventListener('DOMContentLoaded', () => {
     FirstName: 'name', LastName: 'name', PhoneNumber: 'phone', City: 'required', Address: 'address'
   }, async (data) => {
     // Backend-də: POST /Checkout. Demo rejimində şəxsi məlumatlar yadda saxlanmır.
-    const { items, total } = await CartService.getDetails(method.price);
-    if (!items.length) return;
+    const { items, total, changed } = await CartService.getDetails(method.price);
+    if (!items.length || changed) return; // dəyişən məbləği alıcı əvvəlcə görməlidir
     storage.write(config.storageKeys.lastOrder, {
       number: `N-${String(Date.now()).slice(-6)}`,
       firstName: data.FirstName.trim(),

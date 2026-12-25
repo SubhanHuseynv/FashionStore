@@ -1,57 +1,30 @@
-/* Ümumi konfiqurasiya: marşrutlar, lüğətlər, biznes sabitləri.
+/* Ümumi konfiqurasiya: marşrutlar, biznes sabitləri.
    Ünvanlar Controllers/ qovluğundakı [Route] dəyərləri ilə eynidir. */
 window.Fashion = window.Fashion || {};
 
 Fashion.config = {
   currency: 'AZN',
-  pageSize: 12,
   maxQuantity: 10,
+  lowStock: 5,
   freeShippingFrom: 100,
   assetRoot: '/',
   routes: {
     home: '/',
     shop: '/magaza',
-    product: '/mehsul',
     cart: '/sebet',
+    cartVariants: '/sebet/variantlar',
     checkout: '/sifaris',
     checkoutSuccess: '/sifaris/tamamlandi',
-    wishlist: '/istek-siyahisi'
+    wishlist: '/istek-siyahisi',
+    wishlistItems: '/istek-siyahisi/mehsullar'
   },
   storageKeys: {
-    cart: 'fs.cart',
-    wishlist: 'fs.wishlist',
+    cart: 'fs.cart.v2',
+    wishlist: 'fs.wishlist.v2',
     lastOrder: 'fs.lastOrder',
     newsletter: 'fs.newsletter'
   }
 };
-
-Fashion.genders = { men: 'Kişi', women: 'Qadın' };
-
-Fashion.categories = {
-  'dresses':  { name: 'Donlar', genders: ['women'] },
-  'tops':     { name: 'Toplar və trikotaj', genders: ['women'] },
-  't-shirts': { name: 'T-shirtlər', genders: ['men'] },
-  'shirts':   { name: 'Köynəklər', genders: ['men', 'women'] },
-  'trousers': { name: 'Şalvarlar', genders: ['men', 'women'] },
-  'jeans':    { name: 'Cinslər', genders: ['men', 'women'] },
-  'jackets':  { name: 'Gödəkçə və paltolar', genders: ['men', 'women'] },
-  'hoodies':  { name: 'Hudilər', genders: ['men'] }
-};
-
-Fashion.colors = {
-  black: { name: 'Qara', hex: '#161616' },
-  white: { name: 'Ağ', hex: '#ffffff' },
-  cream: { name: 'Krem', hex: '#ece4d4' },
-  beige: { name: 'Bej', hex: '#cdb99c' },
-  camel: { name: 'Dəvətükü', hex: '#b07d4b' },
-  grey:  { name: 'Boz', hex: '#8f8f8d' },
-  navy:  { name: 'Tünd göy', hex: '#222b40' },
-  blue:  { name: 'Mavi', hex: '#7f9dbd' },
-  green: { name: 'Yaşıl', hex: '#4a5548' },
-  rose:  { name: 'Pudra', hex: '#c9aaa1' }
-};
-
-Fashion.sizeOrder = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '26', '28', '30', '32', '34', '36'];
 
 /* Çatdırılma üsulları. `cities: null` bütün şəhərlər deməkdir. */
 Fashion.deliveryMethods = [

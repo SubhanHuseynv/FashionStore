@@ -1,3 +1,4 @@
+@model HomeViewModel
 @{
     ViewData["FullTitle"] = "NARIN | Kişi və qadın geyimləri";
     ViewData["Description"] = "Kişi və qadın üçün minimalist geyimlər: palto, köynək, cins və trikotaj. Azərbaycan üzrə çatdırılma, qapıda ödəniş.";
@@ -26,7 +27,7 @@
 </section>
 
 <section class="women" aria-labelledby="womenTitle">
-  <a class="women__photo" asp-controller="Shop" asp-action="Index" asp-route-gender="women" asp-route-category="dresses" aria-label="Qadın donları">
+  <a class="women__photo" asp-controller="Shop" asp-action="Index" asp-route-gender="women" aria-label="Qadın kolleksiyasına bax">
     <img src="https://images.unsplash.com/photo-1764298493197-a1c1cce57800?auto=format&amp;q=75&amp;fit=crop&amp;w=1000&amp;h=1350"
         srcset="https://images.unsplash.com/photo-1764298493197-a1c1cce57800?auto=format&amp;q=75&amp;fit=crop&amp;w=600&amp;h=810 600w,
                 https://images.unsplash.com/photo-1764298493197-a1c1cce57800?auto=format&amp;q=75&amp;fit=crop&amp;w=1000&amp;h=1350 1000w,
@@ -37,18 +38,18 @@
     <div>
       <h2 id="womenTitle"><a asp-controller="Shop" asp-action="Index" asp-route-gender="women">Qadın kolleksiyası</a></h2>
       <ul class="category-list">
-        <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="women" asp-route-category="dresses">Donlar</a></li>
-        <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="women" asp-route-category="tops">Toplar və trikotaj</a></li>
-        <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="women" asp-route-category="shirts">Köynəklər</a></li>
-        <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="women" asp-route-category="trousers">Şalvarlar</a></li>
-        <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="women" asp-route-category="jeans">Cinslər</a></li>
-        <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="women" asp-route-category="jackets">Gödəkçə və paltolar</a></li>
+        @foreach (var category in Model.Navigation.Women)
+        {
+          <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="women" asp-route-category="@category.Slug">@category.Name</a></li>
+        }
       </ul>
     </div>
-    <div class="product-grid product-grid--2" id="womenProducts"></div>
+    <div class="product-grid product-grid--2" id="womenProducts"><partial name="_ProductCards" model="Model.Women" /></div>
   </div>
 </section>
 
+@if (Model.New.Count > 0)
+{
 <section class="section" aria-labelledby="newTitle">
   <div class="container section-head">
     <h2 id="newTitle">Yeni gələnlər</h2>
@@ -62,23 +63,22 @@
       </button>
     </div>
   </div>
-  <div class="rail" id="newArrivals"></div>
+  <div class="rail" id="newArrivals"><partial name="_ProductCards" model="Model.New" /></div>
 </section>
+}
 
 <section class="container" aria-labelledby="menTitle">
   <div class="section-head">
     <h2 id="menTitle"><a asp-controller="Shop" asp-action="Index" asp-route-gender="men">Kişi kolleksiyası</a></h2>
     <div class="men__links">
-      <a class="link-btn" asp-controller="Shop" asp-action="Index" asp-route-gender="men" asp-route-category="t-shirts">T-shirtlər</a>
-      <a class="link-btn" asp-controller="Shop" asp-action="Index" asp-route-gender="men" asp-route-category="shirts">Köynəklər</a>
-      <a class="link-btn" asp-controller="Shop" asp-action="Index" asp-route-gender="men" asp-route-category="trousers">Şalvarlar</a>
-      <a class="link-btn" asp-controller="Shop" asp-action="Index" asp-route-gender="men" asp-route-category="jeans">Cinslər</a>
-      <a class="link-btn" asp-controller="Shop" asp-action="Index" asp-route-gender="men" asp-route-category="jackets">Gödəkçə və paltolar</a>
-      <a class="link-btn" asp-controller="Shop" asp-action="Index" asp-route-gender="men" asp-route-category="hoodies">Hudilər</a>
+      @foreach (var category in Model.Navigation.Men)
+      {
+        <a class="link-btn" asp-controller="Shop" asp-action="Index" asp-route-gender="men" asp-route-category="@category.Slug">@category.Name</a>
+      }
     </div>
   </div>
   <div class="men__grid">
-    <div class="product-grid product-grid--2" id="menProducts"></div>
+    <div class="product-grid product-grid--2" id="menProducts"><partial name="_ProductCards" model="Model.Men" /></div>
     <a class="men__photo" asp-controller="Shop" asp-action="Index" asp-route-gender="men" aria-label="Kişi kolleksiyasına bax">
       <img src="https://images.unsplash.com/photo-1763293203909-47fc323a9ac9?auto=format&amp;q=75&amp;fit=crop&amp;w=1000&amp;h=1400"
         srcset="https://images.unsplash.com/photo-1763293203909-47fc323a9ac9?auto=format&amp;q=75&amp;fit=crop&amp;w=600&amp;h=840 600w,
@@ -104,10 +104,10 @@
 
 <section class="container best" aria-labelledby="bestTitle">
   <div class="section-head">
-    <h2 id="bestTitle">Ən çox satılanlar</h2>
+    <h2 id="bestTitle">@(Model.HasSales ? "Ən çox satılanlar" : "Seçilmiş məhsullar")</h2>
     <a class="link-btn" asp-controller="Shop" asp-action="Index">Bütün məhsullar</a>
   </div>
-  <div class="product-grid" id="bestSellers"></div>
+  <div class="product-grid" id="bestSellers"><partial name="_ProductCards" model="Model.BestSellers" /></div>
 </section>
 
 @section AfterMain {

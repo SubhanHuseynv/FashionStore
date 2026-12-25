@@ -73,7 +73,7 @@ Sxem, trigger və məhdudiyyətlər hazırdır (mərhələ 4). Servis mərhələ
 | 5 | Identity, rollar, ilk admin, SMTP və şifrə bərpası | Hazır |
 | 6 | Admin panel karkası və dashboard | Hazır |
 | 7 | Məhsul, kateqoriya, rəng, ölçü və stok idarəetməsi, şəkil servisi | Hazır |
-| 8 | Mağaza və məhsul səhifələri serverdən. `products.js` silinir | |
+| 8 | Mağaza və məhsul səhifələri serverdən. `products.js` silinir | Hazır |
 | 9 | Səbət və istək siyahısı | |
 | 10 | Checkout, sifarişlər, status servisi və admin ekranı, təsdiq e-poçtu | |
 | 11 | Müştəri hesabı, rəylər | |

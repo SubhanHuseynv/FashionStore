@@ -3,6 +3,7 @@ using FashionStore.Data;
 using FashionStore.Extensions;
 using FashionStore.Models.Entities;
 using FashionStore.Models.Enums;
+using FashionStore.Models.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace FashionStore.Services.Catalog;

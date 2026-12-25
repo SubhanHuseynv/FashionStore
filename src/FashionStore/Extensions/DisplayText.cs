@@ -14,6 +14,9 @@ public static class DisplayText
     /// <summary>1234.5 -> "1 234,50 AZN"</summary>
     public static string Money(decimal amount, string currency) => amount.ToString("N2", Format) + "\u00a0" + currency;
 
+    /// <summary>Mağaza səhifələri üçün. Valyuta ayarı mərhələ 12-də buraya qoşulur.</summary>
+    public static string Money(decimal amount) => Money(amount, "AZN");
+
     public static string Count(decimal value) => value.ToString("#,0.##", Format);
 
     public static string Name(this Gender gender) => gender == Gender.Women ? "Qadın" : "Kişi";

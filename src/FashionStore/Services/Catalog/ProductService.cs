@@ -6,6 +6,7 @@ using FashionStore.Data;
 using FashionStore.Extensions;
 using FashionStore.Models.Entities;
 using FashionStore.Models.Enums;
+using FashionStore.Models.ViewModels;
 using FashionStore.Services.Images;
 using Microsoft.EntityFrameworkCore;
 

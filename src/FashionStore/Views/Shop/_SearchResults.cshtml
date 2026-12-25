@@ -1,0 +1,10 @@
+@model SearchViewModel
+@if (Model.Total > 0)
+{
+  <div class="product-grid product-grid--4"><partial name="_ProductCards" model="Model.Items" /></div>
+  <a class="link-btn" asp-controller="Shop" asp-action="Index" asp-route-q="@Model.Q">Bütün nəticələr (@Model.Total)</a>
+}
+else if (Model.Q.Length > 0)
+{
+  <p>“@Model.Q” üzrə məhsul tapılmadı.</p>
+}

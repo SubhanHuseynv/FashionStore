@@ -16,6 +16,7 @@ public static class CatalogExtensions
             return useLocal ? ActivatorUtilities.CreateInstance<LocalImageStorage>(provider) : ActivatorUtilities.CreateInstance<CloudinaryImageStorage>(provider);
         });
         services.AddSingleton<ImageUploader>();
+        services.AddScoped<CatalogService>();
         services.AddScoped<CategoryService>();
         services.AddScoped<AttributeService>();
         services.AddScoped<ProductService>();

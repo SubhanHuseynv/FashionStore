@@ -1,16 +1,4 @@
-@{
-    // Mərhələ 8-də bu siyahılar bazadan oxunan NavigationViewComponent ilə əvəz olunur.
-    var women = new (string Slug, string Name)[]
-    {
-        ("dresses", "Donlar"), ("tops", "Toplar və trikotaj"), ("shirts", "Köynəklər"),
-        ("trousers", "Şalvarlar"), ("jeans", "Cinslər"), ("jackets", "Gödəkçə və paltolar")
-    };
-    var men = new (string Slug, string Name)[]
-    {
-        ("t-shirts", "T-shirtlər"), ("shirts", "Köynəklər"), ("trousers", "Şalvarlar"),
-        ("jeans", "Cinslər"), ("jackets", "Gödəkçə və paltolar"), ("hoodies", "Hudilər")
-    };
-}
+@model Navigation
 <a class="skip-link" href="#main">Əsas məzmuna keç</a>
 <header class="site-header" id="siteHeader">
   <div class="site-header__inner">
@@ -25,9 +13,9 @@
           <div class="mega">
             <ul>
               <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="women">Hamısına bax</a></li>
-              @foreach (var (slug, name) in women)
+              @foreach (var category in Model.Women)
               {
-                <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="women" asp-route-category="@slug">@name</a></li>
+                <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="women" asp-route-category="@category.Slug">@category.Name</a></li>
               }
             </ul>
           </div>
@@ -37,9 +25,9 @@
           <div class="mega">
             <ul>
               <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="men">Hamısına bax</a></li>
-              @foreach (var (slug, name) in men)
+              @foreach (var category in Model.Men)
               {
-                <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="men" asp-route-category="@slug">@name</a></li>
+                <li><a asp-controller="Shop" asp-action="Index" asp-route-gender="men" asp-route-category="@category.Slug">@category.Name</a></li>
               }
             </ul>
           </div>
@@ -81,17 +69,17 @@
     <details>
       <summary>Qadın</summary>
       <a asp-controller="Shop" asp-action="Index" asp-route-gender="women">Hamısına bax</a>
-      @foreach (var (slug, name) in women)
+      @foreach (var category in Model.Women)
       {
-        <a asp-controller="Shop" asp-action="Index" asp-route-gender="women" asp-route-category="@slug">@name</a>
+        <a asp-controller="Shop" asp-action="Index" asp-route-gender="women" asp-route-category="@category.Slug">@category.Name</a>
       }
     </details>
     <details>
       <summary>Kişi</summary>
       <a asp-controller="Shop" asp-action="Index" asp-route-gender="men">Hamısına bax</a>
-      @foreach (var (slug, name) in men)
+      @foreach (var category in Model.Men)
       {
-        <a asp-controller="Shop" asp-action="Index" asp-route-gender="men" asp-route-category="@slug">@name</a>
+        <a asp-controller="Shop" asp-action="Index" asp-route-gender="men" asp-route-category="@category.Slug">@category.Name</a>
       }
     </details>
     <a class="mobile-nav__top" asp-controller="Shop" asp-action="Index" asp-route-new="true">Yenilər</a>
@@ -107,11 +95,11 @@
 
 <dialog class="search-dialog" id="searchDialog" aria-label="Məhsul axtarışı">
   <form class="search-dialog__form" asp-controller="Shop" asp-action="Index" method="get" role="search">
-    <input type="search" name="q" placeholder="Nə axtarırsınız?" aria-label="Məhsul axtarışı" autocomplete="off" required>
+    <input type="search" name="q" maxlength="100" placeholder="Nə axtarırsınız?" aria-label="Məhsul axtarışı" autocomplete="off" required>
     <button class="link-btn" type="submit">Axtar</button>
     <button class="icon-btn" type="button" data-close-dialog aria-label="Axtarışı bağla">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
     </button>
   </form>
-  <div class="search-dialog__results" id="searchResults" aria-live="polite"></div>
+  <div class="search-dialog__results" id="searchResults" data-url="@Url.Action("Suggest", "Shop")" aria-live="polite"></div>
 </dialog>

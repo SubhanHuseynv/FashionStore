@@ -1,49 +1,60 @@
-/* Səbət. localStorage-də yalnız {productId, size, color, quantity} saxlanır,
-   qiymət həmişə kataloqdan oxunur. Dəyişiklikdə `cart:changed` hadisəsi göndərilir. */
+/* Səbət. localStorage-də yalnız {variantId, quantity} saxlanır; ad, qiymət və stok hər dəfə serverdən oxunur.
+   Dəyişiklikdə `cart:changed` hadisəsi göndərilir. */
 Fashion.CartService = (function () {
-  const KEY = Fashion.config.storageKeys.cart;
-  const read = () => Fashion.storage.read(KEY, []);
-  const lineKey = (l) => `${l.productId}|${l.size}|${l.color}`;
-  const clamp = (n) => Math.min(Math.max(1, Math.floor(n) || 1), Fashion.config.maxQuantity);
+  const { config, storage } = Fashion;
+  const KEY = config.storageKeys.cart;
+  const read = () => storage.read(KEY, []);
+  const clamp = (n, stock = config.maxQuantity) => Math.min(Math.max(1, Math.floor(n) || 1), config.maxQuantity, stock);
 
   function save(lines) {
-    Fashion.storage.write(KEY, lines);
+    storage.write(KEY, lines);
     document.dispatchEvent(new CustomEvent('cart:changed'));
   }
 
   return {
-    add(productId, size, color, quantity = 1) {
+    add(variantId, quantity, stock) {
       const lines = read();
-      const item = { productId, size, color, quantity: clamp(quantity) };
-      const existing = lines.find((l) => lineKey(l) === lineKey(item));
-      if (existing) existing.quantity = clamp(existing.quantity + item.quantity);
-      else lines.push(item);
+      const existing = lines.find((l) => l.variantId === variantId);
+      if (existing) existing.quantity = clamp(existing.quantity + quantity, stock);
+      else lines.push({ variantId, quantity: clamp(quantity, stock) });
       save(lines);
     },
 
-    setQuantity(key, quantity) {
-      save(read().map((l) => (lineKey(l) === key ? { ...l, quantity: clamp(quantity) } : l)));
+    setQuantity(variantId, quantity) {
+      save(read().map((l) => (l.variantId === variantId ? { ...l, quantity: clamp(quantity) } : l)));
     },
 
-    remove(key) {
-      save(read().filter((l) => lineKey(l) !== key));
+    remove(variantId) {
+      save(read().filter((l) => l.variantId !== variantId));
     },
 
     clear() { save([]); },
 
     count() { return read().reduce((sum, l) => sum + l.quantity, 0); },
 
-    /** Məhsul məlumatı ilə birləşdirilmiş sətirlər və yekunlar. */
+    /** Sətirlər və yekunlar. Satışdan çıxan sətir silinir, miqdar stoka endirilir (`changed`). Server cavab vermirsə xəta atır. */
     async getDetails(deliveryPrice = 0) {
-      const lines = read();
-      const products = await Fashion.ProductService.getByIds(lines.map((l) => l.productId));
+      const ids = read().slice(0, 200).map((l) => l.variantId); // serverin bir sorğuda qəbul etdiyi say
+      let variants = [];
+      if (ids.length) {
+        const response = await fetch(`${config.routes.cartVariants}?${ids.map((id) => `id=${id}`).join('&')}`);
+        if (!response.ok) throw new Error(response.status);
+        variants = await response.json();
+      }
+      const lines = read(); // sorğu gedərkən səbət dəyişə bilər
       const items = lines.flatMap((line) => {
-        const product = products.find((p) => p.id === line.productId);
-        return product ? [{ ...line, key: lineKey(line), product, lineTotal: product.price * line.quantity }] : [];
+        const variant = variants.find((v) => v.variantId === line.variantId);
+        if (!variant) return ids.includes(line.variantId) ? [] : [line];
+        const quantity = clamp(line.quantity, variant.stock);
+        return [{ ...variant, quantity, lineTotal: variant.price * quantity }];
       });
-      const subtotal = items.reduce((sum, i) => sum + i.lineTotal, 0);
-      const shipping = subtotal === 0 || subtotal >= Fashion.config.freeShippingFrom ? 0 : deliveryPrice;
-      return { items, subtotal, shipping, total: subtotal + shipping };
+      const changed = items.length !== lines.length || items.some((item, i) => item.quantity !== lines[i].quantity);
+      if (changed) save(items.map(({ variantId, quantity }) => ({ variantId, quantity })));
+
+      const known = items.filter((item) => item.name);
+      const subtotal = known.reduce((sum, i) => sum + i.lineTotal, 0);
+      const shipping = subtotal === 0 || subtotal >= config.freeShippingFrom ? 0 : deliveryPrice;
+      return { items: known, subtotal, shipping, total: subtotal + shipping, changed };
     }
   };
 })();

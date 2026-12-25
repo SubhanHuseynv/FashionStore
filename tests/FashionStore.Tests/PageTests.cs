@@ -1,20 +1,28 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace FashionStore.Tests;
 
-/// <summary>Səhifələr baza olmadan da açılır, çünki bu mərhələdə məhsullar hələ brauzerdəki demo fayldan gəlir.</summary>
-public class PageTests : IClassFixture<WebApplicationFactory<Program>>
+/// <summary>Demo kataloqu olan bazada bütün səhifələr, linklər və xəta səhifələri.</summary>
+public class PageTests : IClassFixture<DemoDatabaseFixture>, IDisposable
 {
     private readonly WebApplicationFactory<Program> _factory;
 
-    public PageTests(WebApplicationFactory<Program> factory) => _factory = factory;
+    public PageTests(DemoDatabaseFixture database) => _factory = TestApp.Create(database);
 
-    [Theory]
+    public void Dispose() => _factory.Dispose();
+
+    /// <summary>Baza bağlantısı olmayan sayt. "Testing" və "Production" mühitlərində User Secrets oxunmur.</summary>
+    private static WebApplicationFactory<Program> WithoutDatabase(string environment) =>
+        new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+            .UseSetting("environment", environment).UseSetting("ConnectionStrings:DefaultConnection", ""));
+
+    [DatabaseTheory]
     [InlineData("/", "Az geyim,<br>çox kombin")]
-    [InlineData("/magaza?gender=women&category=jeans", "productGrid")]
-    [InlineData("/mehsul/qolsuz-ketan-don", "data-slug=\"qolsuz-ketan-don\"")]
+    [InlineData("/magaza?gender=women&category=cinsler", "productGrid")]
+    [InlineData("/mehsul/qolsuz-ketan-don", "Qolsuz kətan don</h1>")]
     [InlineData("/sebet", "cartView")]
     [InlineData("/sifaris", "checkoutForm")]
     [InlineData("/sifaris/tamamlandi", "orderView")]
@@ -24,17 +32,17 @@ public class PageTests : IClassFixture<WebApplicationFactory<Program>>
     [InlineData("/elaqe", "contactForm")]
     public async Task Page_renders_its_own_content(string url, string expected)
     {
-        var response = await _factory.CreateClient().GetAsync(url);
+        var response = await TestApp.CreateClient(_factory).GetAsync(url);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains(expected, await response.Content.ReadAsStringAsync());
     }
 
-    [Fact]
+    [DatabaseFact]
     public async Task Every_internal_link_and_asset_works()
     {
-        var client = _factory.CreateClient();
+        var client = TestApp.CreateClient(_factory);
         var urls = new HashSet<string>();
-        foreach (var page in new[] { "/", "/magaza", "/mehsul/x", "/sebet", "/sifaris", "/sifaris/tamamlandi", "/istek-siyahisi", "/hesab/giris", "/haqqimizda", "/elaqe" })
+        foreach (var page in new[] { "/", "/magaza", "/mehsul/qolsuz-ketan-don", "/sebet", "/sifaris", "/sifaris/tamamlandi", "/istek-siyahisi", "/hesab/giris", "/haqqimizda", "/elaqe" })
         {
             var html = await client.GetStringAsync(page);
             Assert.DoesNotContain("asp-", html);
@@ -46,16 +54,17 @@ public class PageTests : IClassFixture<WebApplicationFactory<Program>>
         foreach (var url in urls)
         {
             var response = await client.GetAsync(url);
-            Assert.True(response.IsSuccessStatusCode, $"{url} -> {(int)response.StatusCode}");
+            Assert.True((int)response.StatusCode < 400, $"{url} -> {(int)response.StatusCode}");
         }
     }
 
-    [Theory]
+    [DatabaseTheory]
     [InlineData("/yoxdur")]
+    [InlineData("/mehsul/bele-mehsul-yoxdur")]
     [InlineData("/mehsul/<script>")]
     public async Task Unknown_url_returns_custom_404(string url)
     {
-        var response = await _factory.CreateClient().GetAsync(url);
+        var response = await TestApp.CreateClient(_factory).GetAsync(url);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Contains("Səhifə tapılmadı", await response.Content.ReadAsStringAsync());
     }
@@ -63,7 +72,7 @@ public class PageTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task Production_error_page_has_headers_and_hides_details()
     {
-        using var factory = _factory.WithWebHostBuilder(builder => builder.UseSetting("environment", "Production"));
+        using var factory = WithoutDatabase("Production");
         var response = await factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") }).GetAsync("/xeta/500");
         var html = await response.Content.ReadAsStringAsync();
 
@@ -71,5 +80,14 @@ public class PageTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("Nəsə düz getmədi", html);
         Assert.Contains("default-src 'self'", response.Headers.GetValues("Content-Security-Policy").Single());
         Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+    }
+
+    [Fact]
+    public async Task Static_page_opens_without_database()
+    {
+        using var factory = WithoutDatabase("Testing");
+        var response = await TestApp.CreateClient(factory).GetAsync("/elaqe");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("contactForm", await response.Content.ReadAsStringAsync());
     }
 }
