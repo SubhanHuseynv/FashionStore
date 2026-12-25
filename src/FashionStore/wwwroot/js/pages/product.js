@@ -42,7 +42,8 @@ document.addEventListener('DOMContentLoaded', () => {
   render();
 
   // ----- Səbət və istək siyahısı -----
-  form.addEventListener('submit', (event) => {
+  const submit = form.querySelector('[type="submit"]');
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const variant = render();
     if (!variant) {
@@ -50,8 +51,15 @@ document.addEventListener('DOMContentLoaded', () => {
       form.querySelector('[name="Size"]:not(:disabled)')?.focus();
       return;
     }
-    CartService.add(variant.id, quantity, variant.stock);
-    components.toast('Səbətə əlavə olundu.', { href: config.routes.cart, text: 'Səbətə bax' });
+    submit.disabled = true;
+    try {
+      const { succeeded, message } = await CartService.add(variant.id, quantity);
+      components.toast(message || 'Səbətə əlavə olundu.', succeeded || CartService.count() ? { href: config.routes.cart, text: 'Səbətə bax' } : null);
+    } catch {
+      components.toast('Səbətə əlavə olunmadı. Səhifəni yeniləyib təkrar cəhd edin.');
+    } finally {
+      submit.disabled = false;
+    }
   });
 
   const wish = el('wishlistButton');

@@ -22,6 +22,7 @@ builder.Services.AddStoreDatabase();
 builder.Services.AddStoreIdentity(cookieSecurity);
 builder.Services.AddStoreEmail(builder.Configuration);
 builder.Services.AddStoreCatalog(builder.Configuration);
+builder.Services.AddStoreShopping(cookieSecurity);
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddControllersWithViews(options =>
 {

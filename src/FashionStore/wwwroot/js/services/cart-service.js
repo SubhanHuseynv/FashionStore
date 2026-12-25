@@ -1,60 +1,53 @@
-/* Səbət. localStorage-də yalnız {variantId, quantity} saxlanır; ad, qiymət və stok hər dəfə serverdən oxunur.
-   Dəyişiklikdə `cart:changed` hadisəsi göndərilir. */
-Fashion.CartService = (function () {
-  const { config, storage } = Fashion;
-  const KEY = config.storageKeys.cart;
-  const read = () => storage.read(KEY, []);
-  const clamp = (n, stock = config.maxQuantity) => Math.min(Math.max(1, Math.floor(n) || 1), config.maxQuantity, stock);
+/* Serverə yazan sorğular. CSRF tokeni header elementindədir.
+   Növbə ilə gedirlər: yeni qonağın ilk iki kliki paralel getsə, hərəsi ayrıca qonaq cookie-si alardı. */
+Fashion.post = (function () {
+  let last = Promise.resolve();
+  return (url, data) => (last = last.catch(() => {}).then(() => Fashion.send(url, data)));
+})();
 
-  function save(lines) {
-    storage.write(KEY, lines);
+Fashion.send = async function (url, data) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'RequestVerificationToken': document.getElementById('siteHeader').dataset.token, 'X-Requested-With': 'fetch' },
+    body: new URLSearchParams(data)
+  });
+  if (!response.ok) throw new Error(response.status);
+  return response;
+};
+
+/* Başqa tablara yeni sayğacları bildirir. */
+Fashion.tabs = 'BroadcastChannel' in window ? new BroadcastChannel('fs.shopping') : { postMessage() {} };
+
+/* Səbət serverdədir; burada yalnız sayğac üçün ümumi say saxlanır. Say dəyişəndə `cart:changed` göndərilir. */
+Fashion.CartService = (function () {
+  let count = Number(document.getElementById('siteHeader').dataset.cartTotal);
+
+  function setCount(value, broadcast = true) {
+    count = value;
     document.dispatchEvent(new CustomEvent('cart:changed'));
+    if (broadcast) Fashion.tabs.postMessage({ cart: value });
   }
 
   return {
-    add(variantId, quantity, stock) {
-      const lines = read();
-      const existing = lines.find((l) => l.variantId === variantId);
-      if (existing) existing.quantity = clamp(existing.quantity + quantity, stock);
-      else lines.push({ variantId, quantity: clamp(quantity, stock) });
-      save(lines);
+    count: () => count,
+    setCount,
+
+    /** { succeeded, message, count } */
+    async add(variantId, quantity) {
+      const result = await (await Fashion.post(Fashion.config.routes.cartAdd, { variantId, quantity })).json();
+      setCount(result.count);
+      return result;
     },
 
-    setQuantity(variantId, quantity) {
-      save(read().map((l) => (l.variantId === variantId ? { ...l, quantity: clamp(quantity) } : l)));
-    },
-
-    remove(variantId) {
-      save(read().filter((l) => l.variantId !== variantId));
-    },
-
-    clear() { save([]); },
-
-    count() { return read().reduce((sum, l) => sum + l.quantity, 0); },
-
-    /** Sətirlər və yekunlar. Satışdan çıxan sətir silinir, miqdar stoka endirilir (`changed`). Server cavab vermirsə xəta atır. */
+    /** Sifariş səhifəsi üçün sətirlər və yekunlar. */
     async getDetails(deliveryPrice = 0) {
-      const ids = read().slice(0, 200).map((l) => l.variantId); // serverin bir sorğuda qəbul etdiyi say
-      let variants = [];
-      if (ids.length) {
-        const response = await fetch(`${config.routes.cartVariants}?${ids.map((id) => `id=${id}`).join('&')}`);
-        if (!response.ok) throw new Error(response.status);
-        variants = await response.json();
-      }
-      const lines = read(); // sorğu gedərkən səbət dəyişə bilər
-      const items = lines.flatMap((line) => {
-        const variant = variants.find((v) => v.variantId === line.variantId);
-        if (!variant) return ids.includes(line.variantId) ? [] : [line];
-        const quantity = clamp(line.quantity, variant.stock);
-        return [{ ...variant, quantity, lineTotal: variant.price * quantity }];
-      });
-      const changed = items.length !== lines.length || items.some((item, i) => item.quantity !== lines[i].quantity);
-      if (changed) save(items.map(({ variantId, quantity }) => ({ variantId, quantity })));
-
-      const known = items.filter((item) => item.name);
-      const subtotal = known.reduce((sum, i) => sum + i.lineTotal, 0);
-      const shipping = subtotal === 0 || subtotal >= config.freeShippingFrom ? 0 : deliveryPrice;
-      return { items: known, subtotal, shipping, total: subtotal + shipping, changed };
+      const response = await fetch(Fashion.config.routes.cartData);
+      if (!response.ok) throw new Error(response.status);
+      const { lines, subtotal, freeDeliveryFrom } = await response.json();
+      const items = lines.filter((line) => line.isAvailable);
+      const isFree = freeDeliveryFrom !== null && subtotal >= freeDeliveryFrom;
+      const shipping = !items.length || isFree ? 0 : deliveryPrice;
+      return { items, subtotal, isFree, shipping, total: subtotal + shipping };
     }
   };
 })();

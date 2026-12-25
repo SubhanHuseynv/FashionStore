@@ -1,0 +1,75 @@
+@model CartViewModel
+@{
+    var left = Model.FreeDeliveryFrom - Model.Subtotal;
+    var hasAvailable = Model.Count > 0;
+}
+<div data-cart data-count="@Model.Count" data-message="@ViewData["Message"]">
+  @if (ViewData["Message"] is string message)
+  {
+    <noscript><p class="cart-notice">@message</p></noscript>
+  }
+  @if (Model.Lines.Count == 0)
+  {
+    <div class="empty">
+      <h2>Səbətiniz boşdur</h2>
+      <p>Bəyəndiyiniz məhsulun ölçüsünü seçib səbətə əlavə edin, burada görünəcək.</p>
+      <a class="btn" asp-controller="Shop" asp-action="Index">Mağazaya keç</a>
+    </div>
+  }
+  else
+  {
+    <div class="cart-layout">
+      <div id="cartLines">
+        @foreach (var line in Model.Lines)
+        {
+          var url = line.Slug == null ? null : Url.Action("Details", "Product", new { slug = line.Slug });
+          <article class="cart-line@(line.IsAvailable ? "" : " cart-line--off")">
+            <a href="@url" tabindex="-1" aria-hidden="true"><img src="@(line.Image ?? Url.Content("~/images/placeholder.svg"))" width="320" height="426" alt="" decoding="async"></a>
+            <div>
+              <h2><a href="@url">@line.Name</a></h2>
+              <p class="cart-line__meta">@line.Color, ölçü @line.Size<br>@DisplayText.Money(line.Price)</p>
+              @if (line.Notice != null)
+              {
+                <p class="cart-notice">@line.Notice</p>
+              }
+              <div class="cart-line__actions">
+                @if (line.IsAvailable)
+                {
+                  <form asp-action="SetQuantity" method="post" data-cart-form>
+                    <input type="hidden" name="variantId" value="@line.VariantId">
+                    <div class="quantity" role="group" aria-label="Miqdar: @line.Name">
+                      <button type="submit" name="quantity" value="@(line.Quantity - 1)" data-focus="minus-@line.VariantId" aria-label="Azalt" disabled="@(line.Quantity <= 1)">−</button>
+                      <output>@line.Quantity</output>
+                      <button type="submit" name="quantity" value="@(line.Quantity + 1)" data-focus="plus-@line.VariantId" aria-label="Artır" disabled="@(line.Quantity >= line.MaxQuantity)">+</button>
+                    </div>
+                  </form>
+                }
+                <form asp-action="Remove" method="post" data-cart-form>
+                  <input type="hidden" name="variantId" value="@line.VariantId">
+                  <button class="link-btn" type="submit" aria-label="Səbətdən sil: @line.Name">Sil</button>
+                </form>
+              </div>
+            </div>
+            <p class="cart-line__total">@(line.IsAvailable ? DisplayText.Money(line.LineTotal) : "")</p>
+          </article>
+        }
+      </div>
+      <aside class="summary" aria-labelledby="summaryTitle">
+        <h2 id="summaryTitle">Sifarişin məbləği</h2>
+        <dl class="totals">
+          <div><dt>Ara cəm</dt><dd>@DisplayText.Money(Model.Subtotal)</dd></div>
+          <div><dt>Çatdırılma</dt><dd>@(hasAvailable && left <= 0 ? "Pulsuz" : "Növbəti addımda")</dd></div>
+          <div class="totals__sum"><dt>Yekun</dt><dd>@DisplayText.Money(Model.Subtotal)</dd></div>
+        </dl>
+        @if (hasAvailable)
+        {
+          <a class="btn btn--block" asp-controller="Checkout" asp-action="Index">Sifarişi rəsmiləşdir</a>
+          @if (left != null)
+          {
+            <p class="summary__note">@(left > 0 ? $"Pulsuz çatdırılma üçün {DisplayText.Money(left.Value)} qalıb." : "Çatdırılma pulsuzdur.")</p>
+          }
+        }
+      </aside>
+    </div>
+  }
+</div>

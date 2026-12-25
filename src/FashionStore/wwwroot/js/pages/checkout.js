@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
       components.toast('Səbət yüklənmədi. Səhifəni yeniləyin.');
       return;
     }
-    const { items, subtotal, shipping, total } = cart;
+    const { items, subtotal, isFree, shipping, total } = cart;
     form.hidden = !items.length;
     el('checkoutEmpty').hidden = Boolean(items.length);
 
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <label class="radio-card">
         <input type="radio" name="DeliveryMethod" value="${m.id}"${m === method ? ' checked' : ' disabled'}>
         <span>${m.name}<small>${m.note}</small></span>
-        <span>${subtotal >= config.freeShippingFrom ? 'Pulsuz' : utils.price(m.price)}</span>
+        <span>${isFree ? 'Pulsuz' : utils.price(m.price)}</span>
       </label>`).join('');
 
     el('orderLines').innerHTML = items.map((line) => `
@@ -45,9 +45,9 @@ document.addEventListener('DOMContentLoaded', () => {
   forms.bind(form, {
     FirstName: 'name', LastName: 'name', PhoneNumber: 'phone', City: 'required', Address: 'address'
   }, async (data) => {
-    // Backend-də: POST /Checkout. Demo rejimində şəxsi məlumatlar yadda saxlanmır.
-    const { items, total, changed } = await CartService.getDetails(method.price);
-    if (!items.length || changed) return; // dəyişən məbləği alıcı əvvəlcə görməlidir
+    // Mərhələ 10-a qədər demo: sifariş yaradılmır, ona görə səbət də boşaldılmır, şəxsi məlumatlar saxlanmır.
+    const { items, total } = await CartService.getDetails(method.price);
+    if (!items.length) return;
     storage.write(config.storageKeys.lastOrder, {
       number: `N-${String(Date.now()).slice(-6)}`,
       firstName: data.FirstName.trim(),
@@ -56,7 +56,6 @@ document.addEventListener('DOMContentLoaded', () => {
       itemCount: items.reduce((sum, i) => sum + i.quantity, 0),
       total
     });
-    CartService.clear();
     location.href = config.routes.checkoutSuccess;
   });
 

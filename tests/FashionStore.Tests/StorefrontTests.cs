@@ -99,7 +99,6 @@ public class StorefrontTests : IAsyncLifetime
         await using var db = await SeedAsync();
         var products = await db.Products.Include(p => p.Variants).ToListAsync();
         var ids = products.Select(p => p.Id).ToArray();
-        var variantIds = products.SelectMany(p => p.Variants).Select(v => v.Id).ToArray();
         products.Single(p => p.Name == "Yay donu").IsActive = false;
         products.Single(p => p.Name == "Cins gödəkçə").IsDeleted = true;
         await db.SaveChangesAsync();
@@ -111,26 +110,9 @@ public class StorefrontTests : IAsyncLifetime
         Assert.Equal("", await NamesAsync(db, new()));
         foreach (var product in products) Assert.Null(await catalog.GetProductAsync(product.Slug, default));
         Assert.Empty(await catalog.GetCardsAsync(ids, default));
-        Assert.Empty(await catalog.GetCartVariantsAsync(variantIds, default));
         var home = await catalog.GetHomeAsync(default);
         Assert.Empty(home.Women.Concat(home.Men).Concat(home.New).Concat(home.BestSellers));
         Assert.Empty(home.Navigation.Women.Concat(home.Navigation.Men));
-    }
-
-    [DatabaseFact]
-    public async Task Cart_data_has_current_price_and_only_sellable_variants()
-    {
-        await using var db = await SeedAsync();
-        var shirt = await db.Products.Include(p => p.Variants).SingleAsync(p => p.Name == "Pambıq köynək");
-        shirt.Price = 45.5m;
-        shirt.Variants.Single(v => v.StockQuantity == 2).IsActive = false;
-        await db.SaveChangesAsync();
-        var ids = await db.ProductVariants.Select(v => v.Id).ToArrayAsync();
-        var variants = await new CatalogService(db).GetCartVariantsAsync(ids.Append(999_999).ToArray(), default);
-
-        Assert.Equal(3, variants.Count); // passiv və stoku bitmiş variantlar yoxdur
-        var line = variants.Single(v => v.Name == "Pambıq köynək");
-        Assert.Equal((45.5m, 3, "Ağ", "M"), (line.Price, line.Stock, line.Color, line.Size));
     }
 
     [DatabaseFact]

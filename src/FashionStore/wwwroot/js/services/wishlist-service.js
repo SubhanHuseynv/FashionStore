@@ -1,20 +1,24 @@
-/* İstək siyahısı: localStorage-də məhsul id-ləri. */
+/* İstək siyahısı serverdədir; səhifə açılanda məhsul id-ləri header elementində gəlir. */
 Fashion.WishlistService = (function () {
-  const KEY = Fashion.config.storageKeys.wishlist;
-  const read = () => Fashion.storage.read(KEY, []);
+  let ids = JSON.parse(document.getElementById('siteHeader').dataset.wishlist);
+
+  function setIds(value, broadcast = true) {
+    ids = value;
+    document.dispatchEvent(new CustomEvent('wishlist:changed'));
+    if (broadcast) Fashion.tabs.postMessage({ wishlist: value });
+  }
 
   return {
-    ids: read,
-    has: (id) => read().includes(id),
-    count: () => read().length,
+    has: (id) => ids.includes(id),
+    count: () => ids.length,
+    setIds,
 
-    /** Əlavə edir və ya silir; yeni vəziyyəti qaytarır. */
-    toggle(id) {
-      const ids = read();
+    /** Əlavə edir və ya silir: { added, message }. */
+    async toggle(id) {
       const added = !ids.includes(id);
-      Fashion.storage.write(KEY, added ? [...ids, id] : ids.filter((x) => x !== id));
-      document.dispatchEvent(new CustomEvent('wishlist:changed'));
-      return added;
+      const result = await (await Fashion.post(Fashion.config.routes.wishlist, { productId: id, added })).json();
+      setIds(result.ids);
+      return { added, message: result.message };
     }
   };
 })();

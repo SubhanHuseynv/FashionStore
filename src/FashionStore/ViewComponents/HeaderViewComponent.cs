@@ -1,5 +1,7 @@
 using FashionStore.Models.ViewModels;
 using FashionStore.Services.Catalog;
+using FashionStore.Services.Shopping;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FashionStore.ViewComponents;
@@ -15,17 +17,28 @@ public class HeaderViewComponent : ViewComponent
         _logger = logger;
     }
 
-    /// <summary>Header 500 səhifəsində də var: baza işləməyəndə menyu kateqoriyasız göstərilir, səhifə isə açılır.</summary>
+    /// <summary>Header 500 səhifəsində də var: baza işləməyəndə menyu və sayğaclar boş göstərilir, səhifə isə açılır.</summary>
     public async Task<IViewComponentResult> InvokeAsync()
     {
+        var model = new HeaderViewModel(Navigation.Empty, 0, Array.Empty<int>(), null);
         try
         {
-            return View(await _services.GetRequiredService<CatalogService>().GetNavigationAsync(HttpContext.RequestAborted));
+            var cancellationToken = HttpContext.RequestAborted;
+            model = model with { RequestToken = _services.GetRequiredService<IAntiforgery>().GetAndStoreTokens(HttpContext).RequestToken };
+            model = model with { Navigation = await _services.GetRequiredService<CatalogService>().GetNavigationAsync(cancellationToken) };
+            if (_services.GetRequiredService<ShopperIdentity>().Current is { } shopper)
+            {
+                model = model with
+                {
+                    CartCount = await _services.GetRequiredService<CartService>().CountAsync(shopper, cancellationToken),
+                    WishlistIds = await _services.GetRequiredService<WishlistService>().GetIdsAsync(shopper, cancellationToken)
+                };
+            }
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            _logger.LogError(exception, "Menyu kateqoriyaları oxunmadı");
-            return View(Navigation.Empty);
+            _logger.LogError(exception, "Header məlumatı oxunmadı");
         }
+        return View(model);
     }
 }

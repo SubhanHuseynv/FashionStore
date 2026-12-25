@@ -23,7 +23,7 @@ public class PageTests : IClassFixture<DemoDatabaseFixture>, IDisposable
     [InlineData("/", "Az geyim,<br>çox kombin")]
     [InlineData("/magaza?gender=women&category=cinsler", "productGrid")]
     [InlineData("/mehsul/qolsuz-ketan-don", "Qolsuz kətan don</h1>")]
-    [InlineData("/sebet", "cartView")]
+    [InlineData("/sebet", "Səbətiniz boşdur")]
     [InlineData("/sifaris", "checkoutForm")]
     [InlineData("/sifaris/tamamlandi", "orderView")]
     [InlineData("/istek-siyahisi", "wishlistGrid")]

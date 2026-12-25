@@ -5,6 +5,7 @@ using FashionStore.Extensions;
 using FashionStore.Models.Entities;
 using FashionStore.Models.ViewModels;
 using FashionStore.Services.Email;
+using FashionStore.Services.Shopping;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
@@ -19,17 +20,19 @@ public class AccountService
     private readonly SignInManager<ApplicationUser> _signIn;
     private readonly IdentityErrorDescriber _errors;
     private readonly EmailQueue _emails;
+    private readonly GuestDataService _guestData;
     private readonly IConfiguration _configuration;
     private readonly ILogger<AccountService> _logger;
 
     public AccountService(ApplicationDbContext db, UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn,
-        IdentityErrorDescriber errors, EmailQueue emails, IConfiguration configuration, ILogger<AccountService> logger)
+        IdentityErrorDescriber errors, EmailQueue emails, GuestDataService guestData, IConfiguration configuration, ILogger<AccountService> logger)
     {
         _db = db;
         _users = users;
         _signIn = signIn;
         _errors = errors;
         _emails = emails;
+        _guestData = guestData;
         _configuration = configuration;
         _logger = logger;
     }
@@ -45,6 +48,7 @@ public class AccountService
             return false;
         }
         var result = await _signIn.PasswordSignInAsync(user, model.Password!, isPersistent: true, lockoutOnFailure: true);
+        if (result.Succeeded) await _guestData.MoveToAccountAsync(user.Id);
         return result.Succeeded;
     }
 
@@ -78,6 +82,7 @@ public class AccountService
         }
 
         await _signIn.SignInAsync(user, isPersistent: true);
+        await _guestData.MoveToAccountAsync(user.Id);
         return IdentityResult.Success;
     }
 

@@ -35,11 +35,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('cart:changed', renderCounts);
   document.addEventListener('wishlist:changed', renderCounts);
   // Başqa tabda edilən dəyişikliklər
-  window.addEventListener('storage', ({ key }) => {
-    if (key === config.storageKeys.cart) document.dispatchEvent(new CustomEvent('cart:changed'));
-    if (key === config.storageKeys.wishlist) document.dispatchEvent(new CustomEvent('wishlist:changed'));
-  });
-  renderCounts();
+  Fashion.tabs.onmessage = ({ data }) => {
+    if ('cart' in data) CartService.setCount(data.cart, false);
+    if ('wishlist' in data) WishlistService.setIds(data.wishlist, false);
+  };
+  // "Geri" düyməsi yaddaşdakı köhnə səhifəni göstərməsin
+  window.addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
 
   // ----- İstək düymələri (kartlar və məhsul səhifəsi) -----
   /** Serverdən gələn kartlarda seçilmiş məhsulları işarələyir. */
@@ -48,13 +49,21 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.addEventListener('wishlist:changed', components.syncWishlist);
   components.syncWishlist();
-  document.addEventListener('click', (event) => {
+  document.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-wishlist-toggle]');
-    if (!button) return;
+    if (!button || button.dataset.busy) return;
+    button.dataset.busy = 'true';
     const id = Number(button.dataset.wishlistToggle);
-    const added = WishlistService.toggle(id);
-    if (added) components.toast('İstək siyahısına əlavə olundu.', { href: config.routes.wishlist, text: 'Siyahıya bax' });
-    else components.toast('İstək siyahısından silindi.');
+    try {
+      const { added, message } = await WishlistService.toggle(id);
+      if (message) components.toast(message);
+      else if (added) components.toast('İstək siyahısına əlavə olundu.', { href: config.routes.wishlist, text: 'Siyahıya bax' });
+      else components.toast('İstək siyahısından silindi.');
+    } catch {
+      components.toast('Siyahı yenilənmədi. Səhifəni yeniləyib təkrar cəhd edin.');
+    } finally {
+      delete button.dataset.busy;
+    }
   });
 
   // ----- Canlı axtarış -----

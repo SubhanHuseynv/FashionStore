@@ -6,21 +6,18 @@ Fashion.config = {
   currency: 'AZN',
   maxQuantity: 10,
   lowStock: 5,
-  freeShippingFrom: 100,
   assetRoot: '/',
   routes: {
     home: '/',
     shop: '/magaza',
     cart: '/sebet',
-    cartVariants: '/sebet/variantlar',
+    cartAdd: '/sebet/elave',
+    cartData: '/sebet/melumat',
     checkout: '/sifaris',
     checkoutSuccess: '/sifaris/tamamlandi',
-    wishlist: '/istek-siyahisi',
-    wishlistItems: '/istek-siyahisi/mehsullar'
+    wishlist: '/istek-siyahisi'
   },
   storageKeys: {
-    cart: 'fs.cart.v2',
-    wishlist: 'fs.wishlist.v2',
     lastOrder: 'fs.lastOrder',
     newsletter: 'fs.newsletter'
   }

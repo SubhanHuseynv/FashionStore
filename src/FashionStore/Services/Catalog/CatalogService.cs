@@ -20,8 +20,7 @@ public class CatalogService
 
     public CatalogService(ApplicationDbContext db) => _db = db;
 
-    private IQueryable<Product> Visible => _db.Products.Where(p => p.IsActive && !p.IsDeleted
-        && p.Category.IsActive && (p.Category.ParentCategory == null || p.Category.ParentCategory.IsActive));
+    private IQueryable<Product> Visible => _db.Products.Visible();
 
     private Expression<Func<Product, ProductCard>> ToCard => p => new ProductCard(p.Id, p.Name, p.Slug, p.Price, p.OldPrice, p.IsNew,
         p.Variants.Any(v => v.IsActive && v.StockQuantity > 0),
@@ -148,14 +147,6 @@ public class CatalogService
     {
         var cards = await CardsAsync(Visible.Where(p => ids.Contains(p.Id)).OrderBy(p => p.Id), ids.Length, cancellationToken);
         return cards.OrderBy(c => Array.IndexOf(ids, c.Id)).ToList();
-    }
-
-    public async Task<IReadOnlyList<CartVariant>> GetCartVariantsAsync(int[] ids, CancellationToken cancellationToken)
-    {
-        var rows = await Visible.SelectMany(p => p.Variants).Where(v => ids.Contains(v.Id) && v.IsActive && v.StockQuantity > 0)
-            .Select(v => new CartVariant(v.Id, v.Product.Name, v.Product.Slug, v.Color.Name, v.Size.Name, v.Product.Price, v.StockQuantity,
-                v.Product.Images.Where(i => i.IsMain).Select(i => i.ImageUrl).FirstOrDefault())).ToListAsync(cancellationToken);
-        return rows.Select(r => r with { Image = r.Image == null ? null : ImageUrls.Sized(r.Image, 320) }).ToList();
     }
 
     private static ShopQuery Normalize(ShopQuery query)

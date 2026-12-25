@@ -75,6 +75,19 @@ internal static class TestApp
         return await client.PostAsync(url, new FormUrlEncodedContent(values));
     }
 
+    /// <summary>Saytın skripti kimi: token header elementindən oxunur, sorğu başlığında göndərilir.</summary>
+    public static async Task<HttpResponseMessage> FetchPostAsync(HttpClient client, string url, params (string Key, object Value)[] fields)
+    {
+        var token = Regex.Match(await client.GetStringAsync("/elaqe"), "data-token=\"([^\"]+)\"").Groups[1].Value;
+        var request = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = new FormUrlEncodedContent(fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value.ToString()!)))
+        };
+        request.Headers.Add("RequestVerificationToken", token);
+        request.Headers.Add("X-Requested-With", "fetch");
+        return await client.SendAsync(request);
+    }
+
     public static string NewEmail() => $"{Guid.NewGuid():N}@mail.az";
 
     public static Task<HttpResponseMessage> RegisterAsync(HttpClient client, string email, string returnUrl = "") => PostAsync(client, "/hesab/qeydiyyat", new

@@ -87,6 +87,3 @@ public record VariantOption(int Id, string ColorSlug, string ColorName, string C
 public record ProductPageViewModel(ProductDetails Product, IReadOnlyList<ProductCard> Related);
 
 public record SearchViewModel(string Q, int Total, IReadOnlyList<ProductCard> Items);
-
-/// <summary>Səbətdəki variantın hazırkı adı, qiyməti və stoku.</summary>
-public record CartVariant(int VariantId, string Name, string Slug, string Color, string Size, decimal Price, int Stock, string? Image);
