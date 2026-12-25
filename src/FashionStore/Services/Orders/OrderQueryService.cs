@@ -1,15 +1,20 @@
+using System.Linq.Expressions;
 using FashionStore.Areas.Admin.Models;
 using FashionStore.Data;
 using FashionStore.Extensions;
+using FashionStore.Models.Entities;
+using FashionStore.Models.Enums;
 using FashionStore.Models.ViewModels;
+using FashionStore.Services.Catalog;
 using Microsoft.EntityFrameworkCore;
 
 namespace FashionStore.Services.Orders;
 
-/// <summary>Admin panelin sifariş siyahısı və səhifəsi; yalnız oxuyur.</summary>
+/// <summary>Sifarişlərin oxunması: admin hamısını, müştəri isə yalnız öz hesabındakıları görür.</summary>
 public class OrderQueryService
 {
     private const int PageSize = 25;
+    private const int CustomerPageSize = 10;
 
     private readonly ApplicationDbContext _db;
 
@@ -55,5 +60,35 @@ public class OrderQueryService
             .AsSingleQuery().Where(o => o.Id == id).Select(o => new { Order = o, AccountEmail = o.User!.Email, Version = EF.Property<uint>(o, "xmin") })
             .SingleOrDefaultAsync(cancellationToken);
         return row == null ? null : new OrderDetailsViewModel(row.Order, row.AccountEmail, row.Version);
+    }
+
+    /// <summary>Müştəriyə göstərilən surət: link və hesab səhifələri üçün eynidir.</summary>
+    internal static readonly Expression<Func<Order, OrderViewModel>> ToView = o => new OrderViewModel(
+        o.OrderNumber, o.FirstName, o.Status, o.PaymentStatus, o.CreatedAt, o.City, o.DeliveryMethodName, o.Subtotal, o.DeliveryFee, o.TotalAmount,
+        o.Items.OrderBy(i => i.Id).Select(i => new OrderLine(i.ProductName, i.Color, i.Size, i.Quantity, i.UnitPrice, i.TotalPrice, i.ImageUrl)).ToList());
+
+    public Task<PagedList<CustomerOrderRow>> GetCustomerListAsync(Guid userId, int page, CancellationToken cancellationToken) =>
+        PagedList<CustomerOrderRow>.CreateAsync(_db.Orders.Where(o => o.UserId == userId).OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id)
+            .Select(o => new CustomerOrderRow(o.OrderNumber, o.CreatedAt, o.Status, o.TotalAmount, o.Items.Sum(i => i.Quantity),
+                o.Items.OrderBy(i => i.Id).Select(i => i.ImageUrl).Take(4).ToList())), page, CustomerPageSize, cancellationToken);
+
+    /// <summary>Sahiblik sorğunun içindədir: başqasının sifarişi mövcud olmayan sifariş kimi null qaytarır.</summary>
+    public async Task<CustomerOrderViewModel?> GetCustomerOrderAsync(Guid userId, string orderNumber, CancellationToken cancellationToken)
+    {
+        var own = _db.Orders.Where(o => o.UserId == userId && o.OrderNumber == orderNumber);
+        var order = await own.Select(ToView).SingleOrDefaultAsync(cancellationToken);
+        if (order == null) return null;
+        var contact = await own.Select(o => new { o.LastName, o.PhoneNumber, o.Address, o.PostalCode, o.Note }).SingleAsync(cancellationToken);
+        var history = await own.SelectMany(o => o.StatusHistory).Where(h => h.FromStatus != h.ToStatus).OrderBy(h => h.Id)
+            .Select(h => new { h.ToStatus, h.CreatedAt }).ToListAsync(cancellationToken);
+        // Düzəlişlərin səbəbi və admini müştəriyə göstərilmir: yalnız keçilmiş mərhələlər və son tarixləri
+        var steps = Enum.GetValues<OrderStatus>()
+            .Where(s => order.Status == OrderStatus.Cancelled ? s is OrderStatus.Pending or OrderStatus.Cancelled : s <= order.Status)
+            .Select(s => (Status: s, At: history.LastOrDefault(h => h.ToStatus == s)?.CreatedAt)).Where(s => s.At != null)
+            .Select(s => new OrderStep(s.Status, s.At!.Value)).ToList();
+        var reviewable = order.Status != OrderStatus.Delivered ? new List<ReviewableProduct>() : await _db.Products.Visible()
+            .Where(p => own.SelectMany(o => o.Items).Any(i => i.ProductId == p.Id)).OrderBy(p => p.Name)
+            .Select(p => new ReviewableProduct(p.Name, p.Slug, _db.Reviews.Any(r => r.UserId == userId && r.ProductId == p.Id))).ToListAsync(cancellationToken);
+        return new CustomerOrderViewModel(order, $"{order.FirstName} {contact.LastName}", contact.PhoneNumber, contact.Address, contact.PostalCode, contact.Note, steps, reviewable);
     }
 }

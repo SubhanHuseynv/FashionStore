@@ -86,6 +86,49 @@ public class AccountService
         return IdentityResult.Success;
     }
 
+    /// <summary>form boşdursa (səhifə ilk dəfə açılır), hesabdakı məlumatlar yazılır.</summary>
+    public async Task<ProfilePageViewModel> GetProfileAsync(Guid userId, ProfileViewModel? form, CancellationToken cancellationToken)
+    {
+        var user = await _db.Users.AsNoTracking().SingleAsync(u => u.Id == userId, cancellationToken);
+        if (form == null)
+        {
+            var (first, last) = user.SplitName();
+            form = new ProfileViewModel { FirstName = first, LastName = last, PhoneNumber = user.PhoneNumber, City = user.City, Address = user.Address };
+        }
+        return new ProfilePageViewModel(form, user.Email!, await Cities.OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name).Select(c => c.Name).ToListAsync(cancellationToken));
+    }
+
+    public async Task<OperationResult> UpdateProfileAsync(Guid userId, ProfileViewModel form)
+    {
+        if (!string.IsNullOrEmpty(form.City) && !await Cities.AnyAsync(c => c.Name == form.City)) return OperationResult.Fail("Şəhəri siyahıdan seçin.", nameof(form.City));
+        var user = await _users.FindByIdAsync(userId.ToString());
+        user.FullName = $"{form.FirstName!.Trim()} {form.LastName!.Trim()}";
+        user.PhoneNumber = PhoneNumbers.Normalize(form.PhoneNumber);
+        user.City = string.IsNullOrEmpty(form.City) ? null : form.City;
+        user.Address = string.IsNullOrWhiteSpace(form.Address) ? null : form.Address.Trim();
+        var result = await _users.UpdateAsync(user);
+        return result.Succeeded ? OperationResult.Success : OperationResult.Fail(result.Errors.First().Description);
+    }
+
+    private IQueryable<DeliveryCity> Cities => _db.DeliveryCities.Where(c => c.IsActive && c.DeliveryMethod.IsActive);
+
+    /// <summary>Cari şifrənin səhv cəhdləri girişdəki kimi sayılır: açıq qalmış sessiyadan şifrəni tapmaq olmur. Digər sessiyalar bağlanır.</summary>
+    public async Task<OperationResult> ChangePasswordAsync(Guid userId, ChangePasswordViewModel model)
+    {
+        var user = await _users.FindByIdAsync(userId.ToString());
+        if (await _users.IsLockedOutAsync(user)) return OperationResult.Fail("Çox sayda səhv cəhd oldu. 15 dəqiqə sonra yenidən yoxlayın.", nameof(model.CurrentPassword));
+        if (!await _users.CheckPasswordAsync(user, model.CurrentPassword!))
+        {
+            await _users.AccessFailedAsync(user);
+            return OperationResult.Fail("Cari şifrə yanlışdır.", nameof(model.CurrentPassword));
+        }
+        var result = await _users.ChangePasswordAsync(user, model.CurrentPassword!, model.Password!);
+        if (!result.Succeeded) return OperationResult.Fail(result.Errors.First().Description, nameof(model.Password));
+        await _users.ResetAccessFailedCountAsync(user);
+        await _signIn.RefreshSignInAsync(user);
+        return OperationResult.Success;
+    }
+
     public Task LogoutAsync() => _signIn.SignOutAsync();
 
     /// <summary>Hesab yoxdursa da çağırana bildirilmir.</summary>

@@ -1,7 +1,9 @@
-@model FashionStore.Models.Entities.ApplicationUser
+@model ProfilePageViewModel
 @{
     ViewData["Title"] = "Hesabım";
     ViewData["Description"] = "Hesab məlumatlarınız.";
+    var form = Model.Form;
+    string? Error(string field) => ViewData.ModelState.FieldError(field);
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/pages/content.css" asp-append-version="true">
@@ -10,19 +12,47 @@
 <div class="account">
   <partial name="_Photo" />
   <div class="account__body">
-    <h1>@Model.FullName</h1>
-    <p>@Model.Email</p>
-    @if (Model.PhoneNumber != null)
-    {
-      <p>@Model.PhoneNumber</p>
-    }
-    @if (User.IsInRole(FashionStore.Models.Entities.Roles.Admin))
-    {
-      <p><a class="link-btn" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">İdarə paneli</a></p>
-    }
-    <p><a class="link-btn" asp-controller="Wishlist" asp-action="Index">İstək siyahısı</a></p>
-    <form asp-action="Logout" method="post">
-      <button class="btn" type="submit">Çıxış</button>
+    <partial name="_Nav" />
+    <h1>@form.FirstName @form.LastName</h1>
+    <p class="account__email">@Model.Email</p>
+    <form id="profileForm" asp-action="Index" method="post" novalidate>
+      @if (Error("") is { } error) { <p class="field__error" role="alert">@error</p> }
+      <div class="form-grid">
+        <div class="field">
+          <label for="FirstName">Ad</label>
+          <input id="FirstName" name="FirstName" type="text" value="@form.FirstName" autocomplete="given-name" maxlength="60" required>
+          <p class="field__error" data-error-for="FirstName">@Error("FirstName")</p>
+        </div>
+        <div class="field">
+          <label for="LastName">Soyad</label>
+          <input id="LastName" name="LastName" type="text" value="@form.LastName" autocomplete="family-name" maxlength="60" required>
+          <p class="field__error" data-error-for="LastName">@Error("LastName")</p>
+        </div>
+        <div class="field">
+          <label for="PhoneNumber">Mobil nömrə</label>
+          <input id="PhoneNumber" name="PhoneNumber" type="tel" value="@form.PhoneNumber" inputmode="tel" autocomplete="tel" placeholder="+994 50 123 45 67" required>
+          <p class="field__error" data-error-for="PhoneNumber">@Error("PhoneNumber")</p>
+        </div>
+        <div class="field">
+          <label for="City">Şəhər və ya rayon (istəyə bağlı)</label>
+          <select id="City" name="City" autocomplete="address-level2">
+            <option value="">Seçilməyib</option>
+            @foreach (var city in Model.Cities) { <option selected="@(city == form.City)">@city</option> }
+          </select>
+          <p class="field__error" data-error-for="City">@Error("City")</p>
+        </div>
+        <div class="field wide">
+          <label for="Address">Küçə, bina, mənzil (istəyə bağlı)</label>
+          <input id="Address" name="Address" type="text" value="@form.Address" autocomplete="street-address" maxlength="300">
+          <p class="field__error" data-error-for="Address">@Error("Address")</p>
+        </div>
+      </div>
+      <button class="btn" type="submit">Yadda saxla</button>
+      <p class="form-status" role="status">@TempData["Notice"]</p>
     </form>
   </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/pages/account.js" asp-append-version="true"></script>
+}

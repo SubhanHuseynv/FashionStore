@@ -42,6 +42,10 @@
     <div class="product__info">
       <h1>@product.Name</h1>
       <div><partial name="_Price" model="(product.Price, product.OldPrice)" /></div>
+      @if (Model.Reviews.Reviews.Total > 0)
+      {
+        <a class="product__rating" href="#reyler">@Model.Reviews.AverageText / 5, @Model.Reviews.Reviews.Total rəy</a>
+      }
       <p class="product__description">@product.Description</p>
 
       <form id="productForm">
@@ -133,6 +137,8 @@
     <p>İki ölçü arasında qalırsınızsa, sərbəst oturuş üçün böyüyünü seçin.</p>
   </dialog>
 </div>
+
+<partial name="_Reviews" />
 
 @if (Model.Related.Count > 0)
 {

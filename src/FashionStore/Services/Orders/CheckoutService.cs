@@ -38,8 +38,7 @@ public class CheckoutService
         var form = new CheckoutForm { Token = SecretToken.Create() };
         if (shopper?.UserId is not { } userId) return form;
         var user = await _db.Users.AsNoTracking().SingleAsync(u => u.Id == userId, cancellationToken);
-        var name = user.FullName.Split(' ', 2);
-        (form.FirstName, form.LastName) = (name[0], name.Length > 1 ? name[1] : null);
+        (form.FirstName, form.LastName) = user.SplitName();
         (form.PhoneNumber, form.Email, form.City, form.Address) = (user.PhoneNumber, user.Email, user.City, user.Address);
         return form;
     }
@@ -145,10 +144,7 @@ public class CheckoutService
     {
         if (!SecretToken.IsValid(token)) return null;
         var hash = SecretToken.Hash(token!);
-        return await _db.Orders.Where(o => o.AccessTokenHash == hash).Select(o => new OrderViewModel(
-                o.OrderNumber, o.FirstName, o.Status, o.PaymentStatus, o.CreatedAt, o.City, o.DeliveryMethodName, o.Subtotal, o.DeliveryFee, o.TotalAmount,
-                o.Items.OrderBy(i => i.Id).Select(i => new OrderLine(i.ProductName, i.Color, i.Size, i.Quantity, i.UnitPrice, i.TotalPrice, i.ImageUrl)).ToList()))
-            .SingleOrDefaultAsync(cancellationToken);
+        return await _db.Orders.Where(o => o.AccessTokenHash == hash).Select(OrderQueryService.ToView).SingleOrDefaultAsync(cancellationToken);
     }
 
     private EmailMessage CreateEmail(Order order, string token)

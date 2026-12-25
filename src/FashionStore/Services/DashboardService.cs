@@ -74,6 +74,7 @@ public class DashboardService
                 buckets.Select(b => new BarChartPoint(b.Label, b.Orders, DisplayText.Count(b.Orders))).ToList()),
             BestSellers = bestSellers.Select(x => new BestSellerRow(x.Name, x.Quantity, x.Amount)).ToList(),
             PendingCount = await _db.Orders.CountAsync(o => o.Status == OrderStatus.Pending, cancellationToken),
+            PendingReviewCount = await _db.Reviews.CountAsync(r => r.Status == ReviewStatus.Pending, cancellationToken),
             ActiveProductCount = await _db.Products.CountAsync(p => p.IsActive && !p.IsDeleted, cancellationToken),
             CustomerCount = await _db.UserRoles.CountAsync(ur => _db.Roles.Any(r => r.Id == ur.RoleId && r.Name == Roles.Customer), cancellationToken),
             LowStockThreshold = threshold,

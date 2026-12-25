@@ -1,0 +1,43 @@
+@model ReviewListViewModel
+@{ ViewData["Title"] = "Rəylər"; }
+<div class="content__head"><h1>Rəylər</h1><p class="muted">@DisplayText.Count(Model.Rows.Total)</p></div>
+<nav class="segments" aria-label="Vəziyyət">
+  @foreach (var status in Enum.GetValues<ReviewStatus>())
+  {
+    <a asp-action="Index" asp-route-status="@status" aria-current="@(status == Model.Status ? "true" : null)">@status.Name() (@Model.Counts.GetValueOrDefault(status))</a>
+  }
+</nav>
+<section class="panel" aria-label="Rəy siyahısı">
+  @if (Model.Rows.Items.Count == 0)
+  {
+    <p class="muted">@(Model.Status == ReviewStatus.Pending ? "Yoxlanılası rəy yoxdur." : "Rəy yoxdur.")</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Məhsul</th><th scope="col">Müştəri</th><th scope="col">Qiymət</th><th scope="col">Rəy</th><th scope="col">Tarix</th><th scope="col"><span class="visually-hidden">Əməliyyat</span></th></tr></thead>
+        <tbody>
+          @foreach (var row in Model.Rows.Items)
+          {
+            <tr>
+              <th scope="row"><a asp-area="" asp-controller="Product" asp-action="Details" asp-route-slug="@row.ProductSlug" asp-fragment="reyler">@row.ProductName</a></th>
+              <td>@row.Author<br><span class="muted">@row.Email</span></td>
+              <td class="nowrap">@row.Rating / 5</td>
+              <td class="review-text">@row.Comment</td>
+              <td class="nowrap">@StoreClock.ToLocal(row.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td>
+              <td>
+                <form class="actions actions--end" method="post" asp-action="Moderate" asp-route-id="@row.Id" asp-route-status="@Model.Status">
+                  <input type="hidden" name="Version" value="@row.CreatedAt.Ticks">
+                  @if (Model.Status != ReviewStatus.Approved) { <button class="button" type="submit" name="Approve" value="true">Təsdiqlə</button> }
+                  @if (Model.Status != ReviewStatus.Rejected) { <button class="button button--danger" type="submit" name="Approve" value="false">Rədd et</button> }
+                </form>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <partial name="_Pager" model="Model.Rows" />
+</section>

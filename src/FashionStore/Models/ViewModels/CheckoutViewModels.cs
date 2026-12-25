@@ -32,3 +32,9 @@ public record CheckoutViewModel(CheckoutForm Form, CartViewModel Cart, IReadOnly
 public record OrderViewModel(string OrderNumber, string FirstName, OrderStatus Status, PaymentStatus PaymentStatus, DateTime CreatedAt, string City,
     string DeliveryMethodName, decimal Subtotal, decimal DeliveryFee, decimal TotalAmount, IReadOnlyList<OrderLine> Lines);
 public record OrderLine(string Name, string Color, string Size, int Quantity, decimal UnitPrice, decimal TotalPrice, string? Image);
+
+public record CustomerOrderRow(string OrderNumber, DateTime CreatedAt, OrderStatus Status, decimal TotalAmount, int ItemCount, IReadOnlyList<string?> Images);
+public record CustomerOrderViewModel(OrderViewModel Order, string CustomerName, string PhoneNumber, string Address, string? PostalCode, string? Note,
+    IReadOnlyList<OrderStep> Steps, IReadOnlyList<ReviewableProduct> Reviewable);
+public record OrderStep(OrderStatus Status, DateTime At);
+public record ReviewableProduct(string Name, string Slug, bool HasReview);

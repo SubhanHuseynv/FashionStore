@@ -62,6 +62,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // ----- Rəy: yalnız qiymət məcburidir, qalan qaydalar serverdədir -----
+  const review = el('reviewForm');
+  review?.addEventListener('change', () => { review.querySelector('[data-error-for="Rating"]').textContent = ''; });
+  review?.addEventListener('submit', (event) => {
+    if (review.elements.Rating.value) {
+      review.querySelector('[type="submit"]').disabled = true;
+      return;
+    }
+    event.preventDefault();
+    review.querySelector('[data-error-for="Rating"]').textContent = 'Qiyməti seçin.';
+    review.elements.Rating[0].focus();
+  });
+
   const wish = el('wishlistButton');
   const renderWish = () => {
     wish.textContent = WishlistService.has(productId) ? 'İstək siyahısındadır, sil' : 'İstək siyahısına əlavə et';

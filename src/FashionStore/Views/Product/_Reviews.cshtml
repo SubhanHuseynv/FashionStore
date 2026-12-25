@@ -1,0 +1,83 @@
+@using FashionStore.Models.Enums
+@model ProductPageViewModel
+@{
+    var reviews = Model.Reviews;
+    var slug = Model.Product.Slug;
+    var notice = TempData["Notice"] as string;
+    string? Error(string field) => ViewData.ModelState.FieldError(field);
+    string Stars(int rating) => new string('★', rating) + new string('☆', 5 - rating);
+}
+<section class="container reviews" id="reyler" aria-labelledby="reviewsTitle">
+  <div>
+    <h2 id="reviewsTitle">Rəylər</h2>
+    @if (reviews.Reviews.Total > 0)
+    {
+      <p class="reviews__average"><strong>@reviews.AverageText</strong> / 5, @reviews.Reviews.Total rəy</p>
+    }
+    @if (notice != null) { <p class="reviews__notice" role="status">@notice</p> }
+    @if (reviews.Access == ReviewAccess.SignedOut)
+    {
+      <p>Rəyi bu məhsulu alıb təhvil götürmüş müştərilər yaza bilər.</p>
+      <p><a class="link-btn" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Review", "Product", new { slug })">Daxil olub rəy yazın</a></p>
+    }
+    else if (reviews.Access == ReviewAccess.NotBought)
+    {
+      <p>Rəyi bu məhsulu hesabı ilə alıb təhvil götürmüş müştərilər yaza bilər.</p>
+    }
+    else
+    {
+      @if (reviews.Own != null)
+      {
+        <p>@(reviews.Own.Status switch
+        {
+            ReviewStatus.Approved => "Rəyiniz saytda görünür. Dəyişsəniz, yenidən yoxlanacaq.",
+            ReviewStatus.Rejected => "Rəyiniz dərc olunmadı. Mətni dəyişib yenidən göndərə bilərsiniz.",
+            _ => "Rəyiniz yoxlanılır, təsdiqlənəndən sonra görünəcək."
+        })</p>
+      }
+      <form id="reviewForm" asp-action="Review" asp-route-slug="@slug" asp-fragment="reyler" method="post" novalidate>
+        @if (Error("") is { } error) { <p class="field__error" role="alert">@error</p> }
+        <fieldset class="field">
+          <legend>Qiymətiniz</legend>
+          <div class="rating">
+            @for (var i = 1; i <= 5; i++)
+            {
+              <label><input type="radio" name="Rating" value="@i" checked="@(reviews.Form.Rating == i)" required aria-label="@i ulduz"><span aria-hidden="true">★</span></label>
+            }
+          </div>
+          <p class="field__error" data-error-for="Rating" role="alert">@Error("Rating")</p>
+        </fieldset>
+        <div class="field">
+          <label for="Comment">Rəyiniz (istəyə bağlı)</label>
+          <textarea id="Comment" name="Comment" maxlength="2000">@reviews.Form.Comment</textarea>
+          <p class="field__error" data-error-for="Comment">@Error("Comment")</p>
+        </div>
+        <button class="btn" type="submit">@(reviews.Own == null ? "Rəyi göndər" : "Rəyi yenilə")</button>
+      </form>
+    }
+  </div>
+  <div>
+    @if (reviews.Reviews.Total == 0)
+    {
+      <p class="reviews__empty">Hələ rəy yoxdur.</p>
+    }
+    <ul class="review-list">
+      @foreach (var review in reviews.Reviews.Items)
+      {
+        <li>
+          <p><span class="stars" role="img" aria-label="5 ulduzdan @review.Rating">@Stars(review.Rating)</span></p>
+          @if (review.Comment != null) { <p class="review-list__text">@review.Comment</p> }
+          <p class="review-list__author">@review.Author, @StoreClock.ToLocal(review.CreatedAt).ToString("dd.MM.yyyy")</p>
+        </li>
+      }
+    </ul>
+    @if (reviews.Reviews.PageCount > 1)
+    {
+      <nav class="review-pager" aria-label="Rəy səhifələri">
+        @if (reviews.Reviews.Page > 1) { <a class="link-btn" asp-action="Details" asp-route-slug="@slug" asp-route-reviewPage="@(reviews.Reviews.Page - 1)" asp-fragment="reyler" rel="prev">Əvvəlki</a> }
+        <span>@reviews.Reviews.Page / @reviews.Reviews.PageCount</span>
+        @if (reviews.Reviews.Page < reviews.Reviews.PageCount) { <a class="link-btn" asp-action="Details" asp-route-slug="@slug" asp-route-reviewPage="@(reviews.Reviews.Page + 1)" asp-fragment="reyler" rel="next">Növbəti</a> }
+      </nav>
+    }
+  </div>
+</section>

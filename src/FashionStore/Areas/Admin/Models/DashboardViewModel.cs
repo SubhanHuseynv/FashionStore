@@ -18,6 +18,7 @@ public class DashboardViewModel
 
     // Hazırkı vəziyyət
     public int PendingCount { get; init; }
+    public int PendingReviewCount { get; init; }
     public int ActiveProductCount { get; init; }
     public int CustomerCount { get; init; }
     public int LowStockThreshold { get; init; }

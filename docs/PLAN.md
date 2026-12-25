@@ -41,6 +41,14 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 - Formanın təsadüfi tokeni həm təkrar göndərmənin qarşısını alır, həm də sifariş linkidir (`/sifaris/izle?token=`). Bazada yalnız hash var, sifariş nömrəsi giriş vermir. Link telefon və ünvanı göstərmir.
 - Təsdiq məktubu yalnız e-poçt yazılanda göndərilir, linki `Site:BaseUrl`-dən qurulur.
 
+## Müştəri hesabı və rəylər
+
+- Sifariş sorğusu həmişə `UserId` ilə süzülür: başqasının sifarişi 404 qaytarır. Müştəri düzəlişin səbəbini və adminin adını görmür.
+- Qonaq sifarişi eyni e-poçtla açılmış hesaba avtomatik bağlanmır, çünki e-poçtun sahibi təsdiqlənmir.
+- Şifrə dəyişmək üçün cari şifrə lazımdır, səhv cəhdlər girişdəki kimi sayılır. E-poçt ünvanı hesabdan dəyişdirilmir.
+- Rəyi yalnız məhsulu hesabı ilə alıb təhvil götürmüş müştəri yazır, hər məhsula bir dəfə. Yeni və dəyişdirilmiş rəy admin təsdiqləyənə qədər görünmür. Saytda ad və soyadın ilk hərfi göstərilir.
+- Müştəri mətni arada dəyişibsə, admin köhnə mətni təsdiqləyə bilmir.
+
 ## Dashboard hesablamaları
 
 - Dövr sifarişin verildiyi günə görədir (Bakı vaxtı), ən çoxu 366 gün.
@@ -85,8 +93,8 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 | 8 | Mağaza və məhsul səhifələri serverdən. `products.js` silinir | Hazır |
 | 9 | Səbət və istək siyahısı | Hazır |
 | 10 | Checkout, sifarişlər, status servisi və admin ekranı, təsdiq e-poçtu | Hazır |
-| 11 | Müştəri hesabı, rəylər | |
-| 12 | Bannerlər, kampaniyalar, ayarlar | |
+| 11 | Müştəri hesabı, rəylər | Hazır |
+| 12 | Bannerlər, kampaniyalar, ayarlar, admin paneldə müştərilər | |
 | 13 | Loglama və xəta emalının yekun yoxlaması | |
 | 14 | Test və təhlükəsizlik auditi | |
 | 15 | SEO, performans, README | |

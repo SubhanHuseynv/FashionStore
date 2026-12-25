@@ -197,3 +197,4 @@ input[type=checkbox] { width: 1.125rem; height: 1.125rem; accent-color: var(--ac
 .status-action .filters { margin-top: .75rem; }
 .status-action p { margin: .5rem 0 0; }
 .status--confirmed::before, .status--processing::before, .status--shipped::before { background: var(--accent); }
+.review-text { min-width: 16rem; max-width: 32rem; white-space: pre-line; overflow-wrap: anywhere; }

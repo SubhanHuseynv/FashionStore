@@ -1,0 +1,50 @@
+@model PagedList<CustomerOrderRow>
+@{
+    ViewData["Title"] = "Sifarişlərim";
+    ViewData["Description"] = "Hesabınızla verilmiş sifarişlər.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/content.css" asp-append-version="true">
+}
+
+<div class="container account-page">
+  <partial name="_Nav" />
+  <h1>Sifarişlərim</h1>
+  @if (Model.Total == 0)
+  {
+    <div class="empty">
+      <h2>Hələ sifariş yoxdur</h2>
+      <p>Hesabınıza daxil olub verdiyiniz sifarişlər burada görünür. Qonaq kimi verilmiş sifarişə isə təsdiq səhifəsinin linki ilə baxmaq olar.</p>
+      <a class="btn" asp-controller="Shop" asp-action="Index">Mağazaya keç</a>
+    </div>
+  }
+  else
+  {
+    <ul class="order-list">
+      @foreach (var order in Model.Items)
+      {
+        <li>
+          <a class="order-row" asp-action="Order" asp-route-number="@order.OrderNumber">
+            <span class="order-row__photos">
+              @foreach (var image in order.Images)
+              {
+                <img src="@(image == null ? Url.Content("~/images/placeholder.svg") : ImageUrls.Sized(image, 160))" width="160" height="213" alt="" loading="lazy" decoding="async">
+              }
+            </span>
+            <span>Sifariş @order.OrderNumber<small>@StoreClock.ToLocal(order.CreatedAt).ToString("dd.MM.yyyy"), @order.ItemCount ədəd</small></span>
+            <span>@order.Status.Name()</span>
+            <span class="order-row__sum">@DisplayText.Money(order.TotalAmount)</span>
+          </a>
+        </li>
+      }
+    </ul>
+    @if (Model.PageCount > 1)
+    {
+      <nav class="account-pager" aria-label="Səhifələr">
+        @if (Model.Page > 1) { <a class="link-btn" asp-action="Orders" asp-route-page="@(Model.Page - 1)" rel="prev">Əvvəlki</a> }
+        <span>@Model.Page / @Model.PageCount</span>
+        @if (Model.Page < Model.PageCount) { <a class="link-btn" asp-action="Orders" asp-route-page="@(Model.Page + 1)" rel="next">Növbəti</a> }
+      </nav>
+    }
+  }
+</div>

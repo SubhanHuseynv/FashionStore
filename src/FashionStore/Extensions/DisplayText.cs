@@ -32,6 +32,14 @@ public static class DisplayText
         _ => type.ToString()
     };
 
+    public static string Name(this ReviewStatus status) => status switch
+    {
+        ReviewStatus.Pending => "Gözləyir",
+        ReviewStatus.Approved => "Təsdiqlənib",
+        ReviewStatus.Rejected => "Rədd edilib",
+        _ => status.ToString()
+    };
+
     public static string Name(this PaymentStatus status) => status switch
     {
         PaymentStatus.Pending => "Ödənilməyib",

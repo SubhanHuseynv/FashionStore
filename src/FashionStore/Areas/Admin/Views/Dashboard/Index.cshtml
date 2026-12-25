@@ -58,7 +58,7 @@
 
 <h2 class="content__section">Hazırkı vəziyyət</h2>
 <dl class="stats">
-  <div><dt><a asp-controller="Orders" asp-action="Index" asp-route-status="Pending">Gözləyən sifariş</a></dt><dd>@DisplayText.Count(Model.PendingCount)</dd></div>
+  <div><dt><a asp-controller="Orders" asp-action="Index" asp-route-status="Pending">Gözləyən sifariş</a></dt><dd>@DisplayText.Count(Model.PendingCount)</dd><dd class="stats__note"><a asp-controller="Reviews" asp-action="Index">Gözləyən rəy: @DisplayText.Count(Model.PendingReviewCount)</a></dd></div>
   <div><dt>Aktiv məhsul</dt><dd>@DisplayText.Count(Model.ActiveProductCount)</dd></div>
   <div><dt>Müştəri</dt><dd>@DisplayText.Count(Model.CustomerCount)</dd></div>
   <div><dt>Azalan variant</dt><dd>@DisplayText.Count(Model.LowStockCount)</dd><dd class="stats__note">Bitib: @DisplayText.Count(Model.OutOfStockCount)</dd></div>

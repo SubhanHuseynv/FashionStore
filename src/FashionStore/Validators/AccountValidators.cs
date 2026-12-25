@@ -65,3 +65,38 @@ public class ResetPasswordValidator : AbstractValidator<ResetPasswordViewModel>
         RuleFor(m => m.ConfirmPassword).Equal(m => m.Password).WithMessage("Şifrələr eyni deyil.");
     }
 }
+
+public class ProfileValidator : AbstractValidator<ProfileViewModel>
+{
+    public ProfileValidator()
+    {
+        RuleLevelCascadeMode = CascadeMode.Stop;
+        RuleFor(m => m.FirstName).PersonName();
+        RuleFor(m => m.LastName).PersonName();
+        RuleFor(m => m.PhoneNumber).Must(p => PhoneNumbers.Normalize(p) != null).WithMessage("Nömrəni düzgün yazın, məsələn: +994 50 123 45 67");
+        RuleFor(m => m.Address).Must(a => a!.Trim().Length >= 8).When(m => !string.IsNullOrWhiteSpace(m.Address), ApplyConditionTo.CurrentValidator).WithMessage("Küçə, bina və mənzili yazın.")
+            .MaximumLength(300).WithMessage("Ən çoxu 300 simvol yazın.");
+    }
+}
+
+public class ChangePasswordValidator : AbstractValidator<ChangePasswordViewModel>
+{
+    public ChangePasswordValidator()
+    {
+        RuleLevelCascadeMode = CascadeMode.Stop;
+        RuleFor(m => m.CurrentPassword).NotEmpty().WithMessage("Bu sahəni doldurun.").MaximumLength(128).WithMessage("Şifrə ən çoxu 128 simvol ola bilər.");
+        RuleFor(m => m.Password).NewPassword().NotEqual(m => m.CurrentPassword).WithMessage("Yeni şifrə cari şifrədən fərqli olmalıdır.");
+        RuleFor(m => m.ConfirmPassword).Equal(m => m.Password).WithMessage("Şifrələr eyni deyil.");
+    }
+}
+
+public class ReviewFormValidator : AbstractValidator<ReviewForm>
+{
+    public ReviewFormValidator()
+    {
+        RuleLevelCascadeMode = CascadeMode.Stop;
+        RuleFor(m => m.Rating).NotNull().WithMessage("Qiyməti seçin.").InclusiveBetween(1, 5).WithMessage("Qiyməti seçin.");
+        RuleFor(m => m.Comment).MaximumLength(2000).WithMessage("Rəy ən çoxu 2000 simvol ola bilər.")
+            .Must(c => c == null || !c.Any(x => char.IsControl(x) && x is not ('\r' or '\n' or '\t'))).WithMessage("Rəydə icazəsiz simvol var.");
+    }
+}

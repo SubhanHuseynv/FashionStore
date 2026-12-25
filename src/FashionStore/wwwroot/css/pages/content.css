@@ -24,11 +24,36 @@
 .tabs { display: flex; gap: 1.75rem; margin-bottom: 2.25rem; }
 .tabs [role="tab"] { font-size: var(--text-xl); line-height: 1.3; color: #8d877d; letter-spacing: -.015em; }
 .tabs [aria-selected="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
-.account form { display: grid; gap: .6rem; }
+.account form[id] { display: grid; gap: .6rem; }
 .account .btn { margin-top: .75rem; }
 
 @media (max-width: 899px) {
   .about-text, .contact-layout, .help__inner, .account { grid-template-columns: 1fr; }
   .account { min-height: 0; }
   .account__photo { display: none; }
+}
+
+/* Hesab bölməsi */
+.account-nav { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-bottom: 2.25rem; font-size: var(--text-sm); color: var(--ink-soft); }
+.account-nav a, .account-nav button { padding: .4rem 0; }
+.account-nav a:hover, .account-nav button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .35em; }
+.account-nav [aria-current] { color: var(--ink); text-decoration: underline; text-underline-offset: .35em; }
+.account__email { margin-bottom: 1.5rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.account-page { padding-block: clamp(1.5rem, 3vw, 3rem) var(--section); }
+.account-page > h1 { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.order-list { border-top: 1px solid var(--line); }
+.order-row { display: grid; grid-template-columns: 14rem 1fr 1fr auto; align-items: center; gap: .5rem 1.5rem; padding-block: 1rem; border-bottom: 1px solid var(--line); }
+.order-row:hover { background: var(--cream); }
+.order-row small { display: block; font-size: var(--text-sm); color: var(--ink-soft); }
+.order-row__photos { display: flex; gap: .35rem; }
+.order-row__photos img { width: 3.25rem; aspect-ratio: 3 / 4; object-fit: cover; }
+.order-row__sum { font-variant-numeric: tabular-nums; }
+.account-pager { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.5rem; }
+.order-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; max-width: 28rem; }
+.order-steps li { display: flex; justify-content: space-between; gap: 1rem; }
+.order-steps time { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+@media (max-width: 699px) {
+  .order-row { grid-template-columns: 1fr auto; }
+  .order-row__photos { grid-column: 1 / -1; }
+  .order-row__sum { grid-column: 2; grid-row: 2; }
 }

@@ -1,0 +1,15 @@
+@{
+    var current = ViewContext.RouteData.Values["action"]?.ToString();
+    string? Mark(params string[] actions) => actions.Contains(current) ? "page" : null;
+}
+<nav class="account-nav" aria-label="Hesab">
+  <a asp-controller="Account" asp-action="Index" aria-current="@Mark("Index")">Məlumatlarım</a>
+  <a asp-controller="Account" asp-action="Orders" aria-current="@Mark("Orders", "Order")">Sifarişlərim</a>
+  <a asp-controller="Account" asp-action="ChangePassword" aria-current="@Mark("ChangePassword")">Şifrə</a>
+  <a asp-controller="Wishlist" asp-action="Index">İstək siyahısı</a>
+  @if (User.IsInRole(FashionStore.Models.Entities.Roles.Admin))
+  {
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">İdarə paneli</a>
+  }
+  <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit">Çıxış</button></form>
+</nav>

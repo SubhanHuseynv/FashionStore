@@ -1,9 +1,9 @@
+using System.Security.Claims;
 using FashionStore.Filters;
-using FashionStore.Models.Entities;
 using FashionStore.Models.ViewModels;
 using FashionStore.Services;
+using FashionStore.Services.Orders;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FashionStore.Controllers;
@@ -17,11 +17,43 @@ public class AccountController : Controller
 
     [Authorize]
     [HttpGet("/hesab")]
-    public async Task<IActionResult> Index([FromServices] UserManager<ApplicationUser> userManager)
+    public async Task<IActionResult> Index(CancellationToken cancellationToken) => View(await _accounts.GetProfileAsync(UserId, null, cancellationToken));
+
+    [Authorize]
+    [HttpPost("/hesab")]
+    public async Task<IActionResult> Index(ProfileViewModel form)
     {
-        var user = await userManager.GetUserAsync(User);
-        return user == null ? Challenge() : View(user);
+        if (ModelState.IsValid && Check(await _accounts.UpdateProfileAsync(UserId, form)))
+        {
+            TempData["Notice"] = "Məlumatlarınız yadda saxlanıldı.";
+            return RedirectToAction(nameof(Index));
+        }
+        return View(await _accounts.GetProfileAsync(UserId, form, default));
     }
+
+    [Authorize]
+    [HttpGet("/hesab/sifre")]
+    public IActionResult ChangePassword() => View();
+
+    [Authorize]
+    [LimitAttempts]
+    [HttpPost("/hesab/sifre")]
+    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+    {
+        if (!ModelState.IsValid || !Check(await _accounts.ChangePasswordAsync(UserId, model))) return View();
+        TempData["Notice"] = "Şifrəniz dəyişdi. Digər cihazlardakı sessiyalar bağlanır.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [Authorize]
+    [HttpGet("/hesab/sifarisler")]
+    public async Task<IActionResult> Orders([FromServices] OrderQueryService orders, int page = 1, CancellationToken cancellationToken = default) =>
+        View(await orders.GetCustomerListAsync(UserId, page, cancellationToken));
+
+    [Authorize]
+    [HttpGet("/hesab/sifarisler/{number}")]
+    public async Task<IActionResult> Order(string number, [FromServices] OrderQueryService orders, CancellationToken cancellationToken) =>
+        await orders.GetCustomerOrderAsync(UserId, number, cancellationToken) is { } order ? View(order) : NotFound();
 
     [HttpGet("/hesab/giris")]
     public IActionResult Login(string? returnUrl) =>
@@ -96,6 +128,14 @@ public class AccountController : Controller
                 ModelState.AddModelError(error.Code.StartsWith("Password") ? "Password" : "Token", error.Description);
         }
         return View(model);
+    }
+
+    private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+    private bool Check(OperationResult result)
+    {
+        if (!result.Succeeded) ModelState.AddModelError(result.Field, result.Error!);
+        return result.Succeeded;
     }
 
     private bool IsSignedIn => User.Identity?.IsAuthenticated == true;

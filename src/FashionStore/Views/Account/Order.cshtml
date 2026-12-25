@@ -1,0 +1,59 @@
+@using FashionStore.Models.Enums
+@model CustomerOrderViewModel
+@{
+    var order = Model.Order;
+    ViewData["Title"] = $"Sifariş {order.OrderNumber}";
+    ViewData["Description"] = "Sifarişin təfərrüatları.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/content.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/pages/cart.css" asp-append-version="true">
+}
+
+<div class="container account-page">
+  <partial name="_Nav" />
+  <h1>Sifariş @order.OrderNumber</h1>
+  <div class="cart-layout">
+    <div>
+      <section class="checkout-section" aria-labelledby="stepsTitle">
+        <h2 id="stepsTitle">Vəziyyət: @order.Status.Name()</h2>
+        <ol class="order-steps">
+          @foreach (var step in Model.Steps)
+          {
+            <li><span>@step.Status.Name()</span> <time datetime="@step.At.ToString("yyyy-MM-ddTHH:mm:ssZ")">@StoreClock.ToLocal(step.At).ToString("dd.MM.yyyy HH:mm")</time></li>
+          }
+        </ol>
+      </section>
+      <section class="checkout-section" aria-labelledby="deliveryTitle">
+        <h2 id="deliveryTitle">Çatdırılma</h2>
+        <p>@Model.CustomerName, @Model.PhoneNumber</p>
+        <p>@order.City, @Model.Address@(Model.PostalCode != null ? ", " + Model.PostalCode : null)</p>
+        <p>@order.DeliveryMethodName</p>
+        @if (Model.Note != null) { <p>Qeyd: @Model.Note</p> }
+      </section>
+      @if (Model.Reviewable.Count > 0)
+      {
+        <section class="checkout-section" aria-labelledby="reviewTitle">
+          <h2 id="reviewTitle">Məhsulları qiymətləndirin</h2>
+          @foreach (var product in Model.Reviewable)
+          {
+            <p><a class="link-btn" asp-controller="Product" asp-action="Details" asp-route-slug="@product.Slug" asp-fragment="reyler">@product.Name: @(product.HasReview ? "rəyimə bax" : "rəy yaz")</a></p>
+          }
+        </section>
+      }
+    </div>
+    <aside class="summary" aria-labelledby="summaryTitle">
+      <h2 id="summaryTitle">Məhsullar</h2>
+      @foreach (var line in order.Lines)
+      {
+        <partial name="~/Views/Checkout/_OrderLine.cshtml" model="line" />
+      }
+      <dl class="totals">
+        <div><dt>Ara cəm</dt><dd>@DisplayText.Money(order.Subtotal)</dd></div>
+        <div><dt>Çatdırılma</dt><dd>@(order.DeliveryFee == 0 ? "Pulsuz" : DisplayText.Money(order.DeliveryFee))</dd></div>
+        <div class="totals__sum"><dt>Yekun</dt><dd>@DisplayText.Money(order.TotalAmount)</dd></div>
+        <div><dt>Qapıda nağd ödəniş</dt><dd>@order.PaymentStatus.Name()</dd></div>
+      </dl>
+    </aside>
+  </div>
+</div>

@@ -53,3 +53,25 @@ legend.option__head { justify-content: flex-start; }
   .gallery__track img, .gallery__track img:nth-child(3):last-child { flex: 0 0 100%; aspect-ratio: 4 / 5; scroll-snap-align: start; }
   .gallery__counter { display: block; position: absolute; right: 1rem; bottom: 1rem; padding: .1rem .6rem; background: var(--paper); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 }
+
+/* Rəylər */
+.product__rating { display: inline-block; margin-top: .4rem; font-size: var(--text-sm); color: var(--ink-soft); text-decoration: underline; text-underline-offset: .3em; }
+.reviews { display: grid; grid-template-columns: 1fr 1.65fr; gap: 2rem clamp(1.5rem, 5vw, 5.5rem); padding-top: var(--section); }
+.reviews > div:first-child > p { margin-top: .75rem; color: var(--ink-soft); }
+.reviews .reviews__average strong { font-size: var(--text-xl); font-weight: 400; color: var(--ink); }
+.reviews > div:first-child > .reviews__notice { color: var(--ink); }
+.reviews__empty { color: var(--ink-soft); }
+.reviews form { display: grid; gap: .6rem; margin-top: 1.5rem; }
+.reviews legend { font-size: var(--text-xs); color: var(--ink-soft); }
+.rating { display: flex; margin-left: -.6rem; }
+.rating label { position: relative; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; font-size: 1.75rem; line-height: 1; color: #cfc7b9; }
+.rating input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.rating label:has(input:checked), .rating label:has(~ label input:checked) { color: var(--ink); }
+.rating input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 4px; }
+.stars { letter-spacing: .1em; }
+.review-list { display: grid; gap: 1.5rem; }
+.review-list li { padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.review-list__text { margin-top: .4rem; white-space: pre-line; overflow-wrap: anywhere; max-width: 65ch; }
+.review-list__author { margin-top: .4rem; font-size: var(--text-sm); color: var(--ink-soft); }
+.review-pager { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.25rem; }
+@media (max-width: 899px) { .reviews { grid-template-columns: 1fr; } }

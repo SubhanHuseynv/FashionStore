@@ -31,7 +31,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   bind('forgotForm', { Email: 'email' });
   bind('resetForm', { Password: 'password', ConfirmPassword: samePassword });
-  Fashion.forms.bindPhoneMask(document.querySelector('#registerForm [name="PhoneNumber"]'));
+  bind('profileForm', { FirstName: 'name', LastName: 'name', PhoneNumber: 'phone', Address: 'address?' });
+  bind('passwordForm', { CurrentPassword: 'required', Password: 'password', ConfirmPassword: samePassword });
+  document.querySelectorAll('#registerForm [name="PhoneNumber"], #profileForm [name="PhoneNumber"]').forEach(Fashion.forms.bindPhoneMask);
 
   // Geri düyməsi ilə qayıdanda düymə yenidən aktiv olsun
   window.addEventListener('pageshow', () => document.querySelectorAll('.account [type="submit"]').forEach((b) => { b.disabled = false; }));

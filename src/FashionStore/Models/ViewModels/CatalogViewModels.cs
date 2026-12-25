@@ -84,6 +84,9 @@ public record ProductDetails(int Id, string Name, string Slug, string Descriptio
     string CategoryName, string CategorySlug, IReadOnlyList<ProductPhoto> Images, IReadOnlyList<VariantOption> Variants);
 public record ProductPhoto(string Url, string? AltText);
 public record VariantOption(int Id, string ColorSlug, string ColorName, string ColorHex, string Size, int SizeOrder, int Stock);
-public record ProductPageViewModel(ProductDetails Product, IReadOnlyList<ProductCard> Related);
+public record ProductPageViewModel(ProductDetails Product, IReadOnlyList<ProductCard> Related)
+{
+    public ReviewSection Reviews { get; init; } = null!;
+}
 
 public record SearchViewModel(string Q, int Total, IReadOnlyList<ProductCard> Items);

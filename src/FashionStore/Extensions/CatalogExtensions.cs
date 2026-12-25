@@ -22,6 +22,7 @@ public static class CatalogExtensions
         services.AddScoped<ProductService>();
         services.AddScoped<ProductImageService>();
         services.AddScoped<StockService>();
+        services.AddScoped<ReviewService>();
         return services;
     }
 }
