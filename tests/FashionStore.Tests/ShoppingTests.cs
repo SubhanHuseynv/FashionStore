@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using FashionStore.Data;
 using FashionStore.Models.Entities;
 using FashionStore.Services.Shopping;
@@ -18,22 +19,10 @@ public class ShoppingTests : IClassFixture<DatabaseFixture>
 
     private static Shopper NewGuest() => new(null, Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"));
 
-    /// <summary>Hər stok dəyəri üçün bir ölçü.</summary>
     private async Task<(Product Product, int[] Variants)> AddProductAsync(decimal price, params int[] stocks)
     {
         await using var db = _database.CreateContext();
-        var key = Guid.NewGuid().ToString("N")[..10];
-        var color = new Color { Name = "Rəng " + key, Slug = key, HexCode = "#000000" };
-        var product = new Product
-        {
-            Name = "Məhsul " + key, Slug = key, Description = "d", Price = price, IsActive = true, CreatedAt = DateTime.UtcNow,
-            Category = new Category { Name = "Kateqoriya " + key, Slug = key }
-        };
-        for (var i = 0; i < stocks.Length; i++)
-            product.Variants.Add(new ProductVariant { Color = color, Size = new Size { Name = $"{key}{i}" }, Sku = key + i, StockQuantity = stocks[i] });
-        db.Products.Add(product);
-        await db.SaveChangesAsync();
-        return (product, product.Variants.OrderBy(v => v.Sku).Select(v => v.Id).ToArray());
+        return await TestData.AddProductAsync(db, price, stocks);
     }
 
     private async Task<T> CartAsync<T>(Func<CartService, Task<T>> action)
@@ -162,7 +151,7 @@ public class ShoppingTests : IClassFixture<DatabaseFixture>
     }
 
     private static async Task<int[]> CartIdsAsync(HttpClient client) =>
-        (await JsonAsync(await client.GetAsync("/sebet/melumat"))).GetProperty("lines").EnumerateArray().Select(l => l.GetProperty("variantId").GetInt32()).ToArray();
+        Regex.Matches(await client.GetStringAsync("/sebet"), "name=\"variantId\" value=\"(\\d+)\"").Select(m => int.Parse(m.Groups[1].Value)).Distinct().ToArray();
 
     [DatabaseFact]
     public async Task Guest_is_known_only_by_a_secret_cookie()

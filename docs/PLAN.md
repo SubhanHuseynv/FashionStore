@@ -30,7 +30,16 @@
 - Hər iki cədvəldə UPDATE, DELETE və TRUNCATE baza trigger-i ilə rədd edilir. Trigger-i yalnız cədvəlin sahibi söndürə bilər, ona görə production-da sayt migration-ı icra edən istifadəçidən fərqli, məhdud istifadəçi ilə qoşulmalıdır.
 - Eyni sifarişi iki admin eyni anda dəyişsə, ikincisi xəta alır (`xmin`).
 
-Sxem, trigger və məhdudiyyətlər hazırdır (mərhələ 4). Servis mərhələ 10-da, admin ekranı onunla birlikdə qurulur.
+Sxem, trigger və məhdudiyyətlər hazırdır (mərhələ 4). Qaydalar `OrderStatusRules`-da, dəyişiklik `OrderStatusService`-dədir.
+
+Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin bunu sifariş səhifəsində təsdiqləyir: stok bir dəfə qaytarılır, tarixçəyə və `AuditLogs`-a yazılır.
+
+## Checkout qaydaları
+
+- Səbət və variantlar kilidlənir, qiymət, stok, çatdırılma haqqı və yekun bazadan hesablanır. Sifariş, stok, tarixçə və səbətin boşalması bir transaction-dadır.
+- Alıcının gördüyü məbləğ dəyişibsə, sifariş yaranmır: yeni məbləğ göstərilir və təsdiq yenidən istənilir.
+- Formanın təsadüfi tokeni həm təkrar göndərmənin qarşısını alır, həm də sifariş linkidir (`/sifaris/izle?token=`). Bazada yalnız hash var, sifariş nömrəsi giriş vermir. Link telefon və ünvanı göstərmir.
+- Təsdiq məktubu yalnız e-poçt yazılanda göndərilir, linki `Site:BaseUrl`-dən qurulur.
 
 ## Dashboard hesablamaları
 
@@ -75,7 +84,7 @@ Sxem, trigger və məhdudiyyətlər hazırdır (mərhələ 4). Servis mərhələ
 | 7 | Məhsul, kateqoriya, rəng, ölçü və stok idarəetməsi, şəkil servisi | Hazır |
 | 8 | Mağaza və məhsul səhifələri serverdən. `products.js` silinir | Hazır |
 | 9 | Səbət və istək siyahısı | Hazır |
-| 10 | Checkout, sifarişlər, status servisi və admin ekranı, təsdiq e-poçtu | |
+| 10 | Checkout, sifarişlər, status servisi və admin ekranı, təsdiq e-poçtu | Hazır |
 | 11 | Müştəri hesabı, rəylər | |
 | 12 | Bannerlər, kampaniyalar, ayarlar | |
 | 13 | Loglama və xəta emalının yekun yoxlaması | |

@@ -31,6 +31,7 @@
 .success { max-width: 44rem; padding-block: clamp(3rem, 8vw, 7rem) var(--section); }
 .success h1 { font-size: clamp(2.25rem, 1.6rem + 2.8vw, 4rem); }
 .success > p { margin: 1rem 0 2rem; color: var(--ink-soft); }
+.success .mini-line:first-of-type { margin-top: 1rem; }
 .success .summary { margin-bottom: 2rem; }
 
 @media (max-width: 899px) {
@@ -39,7 +40,5 @@
 }
 @media (max-width: 520px) {
   .cart-line { grid-template-columns: 6rem minmax(0, 1fr); }
-  .cart-line--off img { opacity: .5; }
-.cart-notice { margin-bottom: .75rem; color: var(--sale); font-size: var(--text-sm); }
-.cart-line__total { grid-column: 2; }
+  .cart-line__total { grid-column: 2; }
 }

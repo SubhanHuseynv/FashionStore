@@ -20,10 +20,6 @@ public class CartController : Controller
     [HttpGet("/sebet")]
     public async Task<IActionResult> Index(CancellationToken cancellationToken) => View(await _cart.GetAsync(_identity.Current, cancellationToken));
 
-    /// <summary>Sifariş səhifəsinin yekun bloku üçün.</summary>
-    [HttpGet("/sebet/melumat")]
-    public async Task<IActionResult> Data(CancellationToken cancellationToken) => Json(await _cart.GetAsync(_identity.Current, cancellationToken));
-
     [HttpPost("/sebet/elave")]
     public async Task<IActionResult> Add(int variantId, int quantity)
     {

@@ -58,7 +58,7 @@
 
 <h2 class="content__section">Hazırkı vəziyyət</h2>
 <dl class="stats">
-  <div><dt>Gözləyən sifariş</dt><dd>@DisplayText.Count(Model.PendingCount)</dd></div>
+  <div><dt><a asp-controller="Orders" asp-action="Index" asp-route-status="Pending">Gözləyən sifariş</a></dt><dd>@DisplayText.Count(Model.PendingCount)</dd></div>
   <div><dt>Aktiv məhsul</dt><dd>@DisplayText.Count(Model.ActiveProductCount)</dd></div>
   <div><dt>Müştəri</dt><dd>@DisplayText.Count(Model.CustomerCount)</dd></div>
   <div><dt>Azalan variant</dt><dd>@DisplayText.Count(Model.LowStockCount)</dd><dd class="stats__note">Bitib: @DisplayText.Count(Model.OutOfStockCount)</dd></div>
@@ -80,7 +80,7 @@
             @foreach (var order in Model.RecentOrders)
             {
               <tr>
-                <th scope="row">@order.OrderNumber</th>
+                <th scope="row"><a asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">@order.OrderNumber</a></th>
                 <td>@order.CustomerName@if (order.IsGuest) { <span class="muted"> (qonaq)</span> }</td>
                 <td class="nowrap">@StoreClock.ToLocal(order.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td>
                 <td><span class="status status--@order.Status.ToString().ToLowerInvariant()">@order.Status.Name()</span></td>

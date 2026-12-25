@@ -137,7 +137,8 @@ public class CartService
     private async Task<int> GetSellableStockAsync(int variantId) => await _db.Products.Visible().SelectMany(p => p.Variants)
         .Where(v => v.Id == variantId && v.IsActive).Select(v => v.StockQuantity).SingleOrDefaultAsync();
 
-    private async Task<Cart?> LockAsync(Shopper shopper)
+    /// <summary>Çağıranın tranzaksiyası bitənə qədər səbəti başqa sorğular dəyişə bilmir.</summary>
+    public async Task<Cart?> LockAsync(Shopper shopper)
     {
         var cart = (await (shopper.UserId is { } userId
             ? _db.Carts.FromSqlInterpolated($"SELECT * FROM \"Carts\" WHERE \"UserId\" = {userId} FOR UPDATE")

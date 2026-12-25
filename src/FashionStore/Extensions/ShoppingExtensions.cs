@@ -1,3 +1,4 @@
+using FashionStore.Services.Orders;
 using FashionStore.Services.Shopping;
 
 namespace FashionStore.Extensions;
@@ -12,6 +13,9 @@ public static class ShoppingExtensions
         services.AddScoped<CartService>();
         services.AddScoped<WishlistService>();
         services.AddScoped<GuestDataService>();
+        services.AddScoped<CheckoutService>();
+        services.AddScoped<OrderStatusService>();
+        services.AddScoped<OrderQueryService>();
         services.AddHostedService<GuestDataCleaner>();
         return services;
     }

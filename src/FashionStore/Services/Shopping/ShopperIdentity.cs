@@ -1,7 +1,4 @@
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
-using Microsoft.AspNetCore.WebUtilities;
 
 namespace FashionStore.Services.Shopping;
 
@@ -16,7 +13,6 @@ public class ShopperIdentity
 {
     public const string CookieName = "fs.guest";
     public static readonly TimeSpan GuestLifetime = TimeSpan.FromDays(60);
-    private const int TokenBytes = 32;
 
     private readonly HttpContext _http;
     private readonly CookieSecurePolicy _security;
@@ -38,38 +34,24 @@ public class ShopperIdentity
         }
     }
 
-    public string? GuestTokenHash => ReadToken() is { } token ? Hash(token) : null;
+    public string? GuestTokenHash => ReadToken() is { } token ? SecretToken.Hash(token) : null;
 
     /// <summary>Yazma əməliyyatı üçün: qonağa token verir və ya mövcud cookie-nin müddətini uzadır.</summary>
     public Shopper GetOrCreate()
     {
         if (_http.User.Identity?.IsAuthenticated == true) return Current ?? throw new InvalidOperationException("Sessiyada istifadəçi id-si yoxdur.");
-        var token = ReadToken() ?? WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(TokenBytes));
+        var token = ReadToken() ?? SecretToken.Create();
         _http.Response.Cookies.Append(CookieName, token, Options(GuestLifetime));
-        return new Shopper(null, Hash(token));
+        return new Shopper(null, SecretToken.Hash(token));
     }
 
     public void ForgetGuest() => _http.Response.Cookies.Delete(CookieName, Options(null));
 
-    private string? ReadToken()
-    {
-        var token = _http.Request.Cookies[CookieName];
-        if (token is not { Length: 43 }) return null;
-        try
-        {
-            return WebEncoders.Base64UrlDecode(token).Length == TokenBytes ? token : null;
-        }
-        catch (FormatException)
-        {
-            return null;
-        }
-    }
+    private string? ReadToken() => _http.Request.Cookies[CookieName] is { } token && SecretToken.IsValid(token) ? token : null;
 
     private CookieOptions Options(TimeSpan? maxAge) => new()
     {
         HttpOnly = true, SameSite = SameSiteMode.Lax, IsEssential = true, MaxAge = maxAge,
         Secure = _security == CookieSecurePolicy.Always || _http.Request.IsHttps
     };
-
-    private static string Hash(string token) => Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(token)));
 }

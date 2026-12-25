@@ -1,6 +1,12 @@
+@model CheckoutViewModel
 @{
     ViewData["Title"] = "Sifariş";
     ViewData["Description"] = "Çatdırılma məlumatlarını daxil edin və sifarişi təsdiqləyin.";
+    var form = Model.Form;
+    var selected = Model.Selected;
+    var subtotal = Model.Cart.Subtotal;
+    string Fee(decimal fee) => fee == 0 ? "Pulsuz" : DisplayText.Money(fee);
+    string? Error(string field) => ViewData.ModelState.FieldError(field);
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/pages/cart.css" asp-append-version="true">
@@ -8,25 +14,39 @@
 
 <div class="container">
   <div class="page-head"><h1>Sifarişin rəsmiləşdirilməsi</h1></div>
-  <form class="cart-layout" id="checkoutForm" method="post" hidden novalidate>
+  @if (Model.Cart.Count > 0)
+  {
+  <form class="cart-layout" id="checkoutForm" asp-action="Index" method="post" novalidate>
+    <input type="hidden" name="Token" value="@form.Token">
+    <input type="hidden" name="SeenSubtotal" value="@subtotal.ToString("0.00")">
+    <input type="hidden" name="SeenDeliveryFee" id="seenDeliveryFee" value="@selected?.Fee.ToString("0.00")">
     <div>
+      @if ((Error("") ?? Error("Token")) is { } error)
+      {
+        <p class="cart-notice" role="alert">@error</p>
+      }
       <section class="checkout-section" aria-labelledby="contactTitle">
         <h2 id="contactTitle">Alıcı</h2>
         <div class="form-grid">
           <div class="field">
             <label for="FirstName">Ad</label>
-            <input id="FirstName" name="FirstName" type="text" autocomplete="given-name" required>
-            <p class="field__error" data-error-for="FirstName"></p>
+            <input id="FirstName" name="FirstName" type="text" value="@form.FirstName" autocomplete="given-name" required>
+            <p class="field__error" data-error-for="FirstName">@Error("FirstName")</p>
           </div>
           <div class="field">
             <label for="LastName">Soyad</label>
-            <input id="LastName" name="LastName" type="text" autocomplete="family-name" required>
-            <p class="field__error" data-error-for="LastName"></p>
+            <input id="LastName" name="LastName" type="text" value="@form.LastName" autocomplete="family-name" required>
+            <p class="field__error" data-error-for="LastName">@Error("LastName")</p>
           </div>
           <div class="field wide">
             <label for="PhoneNumber">Mobil nömrə</label>
-            <input id="PhoneNumber" name="PhoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+994 50 123 45 67" required>
-            <p class="field__error" data-error-for="PhoneNumber"></p>
+            <input id="PhoneNumber" name="PhoneNumber" type="tel" value="@form.PhoneNumber" inputmode="tel" autocomplete="tel" placeholder="+994 50 123 45 67" required>
+            <p class="field__error" data-error-for="PhoneNumber">@Error("PhoneNumber")</p>
+          </div>
+          <div class="field wide">
+            <label for="Email">E-poçt (istəyə bağlı, sifariş təsdiqi üçün)</label>
+            <input id="Email" name="Email" type="email" value="@form.Email" autocomplete="email" maxlength="256">
+            <p class="field__error" data-error-for="Email">@Error("Email")</p>
           </div>
         </div>
       </section>
@@ -37,27 +57,41 @@
             <label for="City">Şəhər və ya rayon</label>
             <select id="City" name="City" autocomplete="address-level2" required>
               <option value="">Seçin</option>
+              @foreach (var city in Model.Cities)
+              {
+                <option value="@city.Name" data-method="@city.MethodId" selected="@(city.Name == form.City)">@city.Name</option>
+              }
             </select>
-            <p class="field__error" data-error-for="City"></p>
+            <p class="field__error" data-error-for="City">@Error("City")</p>
           </div>
           <div class="field">
             <label for="PostalCode">Poçt indeksi (istəyə bağlı)</label>
-            <input id="PostalCode" name="PostalCode" type="text" autocomplete="postal-code" placeholder="AZ1000" maxlength="6">
+            <input id="PostalCode" name="PostalCode" type="text" value="@form.PostalCode" autocomplete="postal-code" placeholder="AZ1000" maxlength="7">
+            <p class="field__error" data-error-for="PostalCode">@Error("PostalCode")</p>
           </div>
           <div class="field wide">
             <label for="Address">Küçə, bina, mənzil</label>
-            <input id="Address" name="Address" type="text" autocomplete="street-address" placeholder="Nizami küçəsi 10, mənzil 5" required>
-            <p class="field__error" data-error-for="Address"></p>
+            <input id="Address" name="Address" type="text" value="@form.Address" autocomplete="street-address" maxlength="300" placeholder="Nizami küçəsi 10, mənzil 5" required>
+            <p class="field__error" data-error-for="Address">@Error("Address")</p>
           </div>
           <div class="field wide">
             <label for="Note">Kuryer üçün qeyd (istəyə bağlı)</label>
-            <input id="Note" name="Note" type="text" maxlength="200">
+            <input id="Note" name="Note" type="text" value="@form.Note" maxlength="200">
+            <p class="field__error" data-error-for="Note">@Error("Note")</p>
           </div>
         </div>
       </section>
       <fieldset class="checkout-section">
         <legend>Çatdırılma üsulu</legend>
-        <div id="deliveryOptions"></div>
+        @foreach (var method in Model.Methods)
+        {
+          <label class="radio-card">
+            <input type="radio" name="DeliveryMethod" value="@method.Id" checked="@(method == selected)" disabled="@(method != selected)"
+                   data-fee="@method.Fee.ToString("0.00")" data-fee-text="@Fee(method.Fee)" data-total-text="@DisplayText.Money(subtotal + method.Fee)">
+            <span>@method.Name<small>@method.Description</small></span>
+            <span>@Fee(method.Fee)</span>
+          </label>
+        }
         <p class="summary__note">Üsul seçdiyiniz şəhərə görə təyin olunur.</p>
       </fieldset>
       <fieldset class="checkout-section">
@@ -70,21 +104,29 @@
     </div>
     <aside class="summary" aria-labelledby="summaryTitle">
       <h2 id="summaryTitle">Sifarişiniz</h2>
-      <div id="orderLines"></div>
+      @foreach (var line in Model.Cart.Lines.Where(l => l.IsAvailable))
+      {
+        <partial name="_OrderLine" model="new OrderLine(line.Name, line.Color, line.Size, line.Quantity, line.Price, line.LineTotal, line.Image)" />
+      }
       <dl class="totals">
-        <div><dt>Ara cəm</dt><dd id="subtotal"></dd></div>
-        <div><dt>Çatdırılma</dt><dd id="shippingCost"></dd></div>
-        <div class="totals__sum"><dt>Yekun</dt><dd id="total"></dd></div>
+        <div><dt>Ara cəm</dt><dd>@DisplayText.Money(subtotal)</dd></div>
+        <div><dt>Çatdırılma</dt><dd id="shippingCost">@(selected != null ? Fee(selected.Fee) : Model.Cart.IsDeliveryFree ? "Pulsuz" : "Şəhəri seçin")</dd></div>
+        <div class="totals__sum"><dt>Yekun</dt><dd id="total">@DisplayText.Money(subtotal + (selected?.Fee ?? 0))</dd></div>
       </dl>
       <button class="btn btn--block" type="submit">Sifarişi təsdiqlə</button>
       <p class="summary__note"><a class="link-btn" asp-controller="Cart" asp-action="Index">Səbətə qayıt</a></p>
     </aside>
   </form>
-  <div class="empty" id="checkoutEmpty" hidden>
+  }
+  else
+  {
+  <div class="empty">
+    @if (Error("") is { } error) { <p class="cart-notice" role="alert">@error</p> }
     <h2>Səbətiniz boşdur</h2>
     <p>Bəyəndiyiniz məhsulun ölçüsünü seçib səbətə əlavə edin, burada görünəcək.</p>
     <a class="btn" asp-controller="Shop" asp-action="Index">Mağazaya keç</a>
   </div>
+  }
 </div>
 
 @section Scripts {

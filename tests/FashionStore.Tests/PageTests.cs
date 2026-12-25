@@ -24,8 +24,7 @@ public class PageTests : IClassFixture<DemoDatabaseFixture>, IDisposable
     [InlineData("/magaza?gender=women&category=cinsler", "productGrid")]
     [InlineData("/mehsul/qolsuz-ketan-don", "Qolsuz kətan don</h1>")]
     [InlineData("/sebet", "Səbətiniz boşdur")]
-    [InlineData("/sifaris", "checkoutForm")]
-    [InlineData("/sifaris/tamamlandi", "orderView")]
+    [InlineData("/sifaris", "Səbətiniz boşdur")]
     [InlineData("/istek-siyahisi", "wishlistGrid")]
     [InlineData("/hesab/giris", "registerForm")]
     [InlineData("/haqqimizda", "Haqqımızda")]
@@ -42,7 +41,7 @@ public class PageTests : IClassFixture<DemoDatabaseFixture>, IDisposable
     {
         var client = TestApp.CreateClient(_factory);
         var urls = new HashSet<string>();
-        foreach (var page in new[] { "/", "/magaza", "/mehsul/qolsuz-ketan-don", "/sebet", "/sifaris", "/sifaris/tamamlandi", "/istek-siyahisi", "/hesab/giris", "/haqqimizda", "/elaqe" })
+        foreach (var page in new[] { "/", "/magaza", "/mehsul/qolsuz-ketan-don", "/sebet", "/sifaris", "/istek-siyahisi", "/hesab/giris", "/haqqimizda", "/elaqe" })
         {
             var html = await client.GetStringAsync(page);
             Assert.DoesNotContain("asp-", html);

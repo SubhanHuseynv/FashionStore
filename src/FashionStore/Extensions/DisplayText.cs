@@ -32,6 +32,33 @@ public static class DisplayText
         _ => type.ToString()
     };
 
+    public static string Name(this PaymentStatus status) => status switch
+    {
+        PaymentStatus.Pending => "Ödənilməyib",
+        PaymentStatus.Paid => "Ödənilib",
+        PaymentStatus.Refunded => "Geri qaytarılıb",
+        _ => status.ToString()
+    };
+
+    public static string Name(this PaymentMethod method) => method == PaymentMethod.CashOnDelivery ? "Qapıda nağd" : method.ToString();
+
+    public static string Name(this OrderStatusChangeType type) => type switch
+    {
+        OrderStatusChangeType.Created => "Sifariş yaradıldı",
+        OrderStatusChangeType.Transition => "İrəli keçid",
+        OrderStatusChangeType.Correction => "Düzəliş",
+        OrderStatusChangeType.Cancellation => "Ləğv",
+        OrderStatusChangeType.Reopened => "Bərpa",
+        _ => type.ToString()
+    };
+
+    public static string Name(this StockEffect effect) => effect switch
+    {
+        StockEffect.Deducted => "Stokdan çıxıldı",
+        StockEffect.Restored => "Stoka qaytarıldı",
+        _ => "Dəyişmədi"
+    };
+
     public static string Name(this OrderStatus status) => status switch
     {
         OrderStatus.Pending => "Gözləyir",

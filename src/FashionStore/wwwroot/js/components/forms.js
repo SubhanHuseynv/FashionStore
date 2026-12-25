@@ -30,15 +30,16 @@ Fashion.forms = (function () {
   }
 
   /**
-   * schema: { FieldName: 'ruleName' | (value, form) => true | 'xəta mətni' }
+   * schema: { FieldName: 'ruleName' (boş ola bilərsə 'ruleName?') | (value, form) => true | 'xəta mətni' }
    * onValid(data, form) yalnız bütün sahələr düzgün olanda çağırılır.
    */
   function bind(form, schema, onValid) {
     if (!form) return;
     const check = (name) => {
-      const rule = typeof schema[name] === 'string' ? rules[schema[name]] : schema[name];
+      const optional = String(schema[name]).endsWith('?');
+      const rule = typeof schema[name] === 'string' ? rules[schema[name].replace('?', '')] : schema[name];
       const value = form.elements[name].value;
-      const result = value.trim() === '' ? rules.required(value) : rule(value, form);
+      const result = value.trim() === '' ? optional || rules.required(value) : rule(value, form);
       showError(form, name, result === true ? '' : result);
       return result === true;
     };

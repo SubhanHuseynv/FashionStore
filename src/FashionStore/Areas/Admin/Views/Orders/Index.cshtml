@@ -1,0 +1,59 @@
+@model OrderListViewModel
+@{
+    ViewData["Title"] = "Sifarişlər";
+    var filter = Model.Filter;
+    var tabs = Enum.GetValues<OrderStatus>().Select(s => (Value: (OrderStatus?)s, Text: s.Name(), Count: Model.Counts.GetValueOrDefault(s)))
+        .Prepend((Value: null, Text: "Hamısı", Count: Model.Counts.Values.Sum()));
+}
+<div class="content__head"><h1>Sifarişlər</h1><p class="muted">@DisplayText.Count(Model.Rows.Total)</p></div>
+<nav class="segments" aria-label="Status">
+  @foreach (var tab in tabs)
+  {
+    <a asp-action="Index" asp-route-status="@tab.Value" asp-route-q="@filter.Q" asp-route-customer="@filter.Customer" asp-route-from="@filter.From?.ToString("yyyy-MM-dd")" asp-route-to="@filter.To?.ToString("yyyy-MM-dd")"
+       aria-current="@(filter.Status == tab.Value ? "true" : null)">@tab.Text (@tab.Count)</a>
+  }
+</nav>
+<form class="filters" method="get" asp-action="Index" role="search">
+  @if (filter.Status != null) { <input type="hidden" name="status" value="@filter.Status"> }
+  <label class="field">Nömrə, ad və ya telefon <input type="search" name="q" value="@filter.Q" maxlength="100"></label>
+  <label class="field">Müştəri
+    <select name="customer">
+      <option value="">Hamısı</option>
+      <option value="@OrderFilter.Guest" selected="@(filter.Customer == OrderFilter.Guest)">Qonaq</option>
+      <option value="@OrderFilter.Registered" selected="@(filter.Customer == OrderFilter.Registered)">Qeydiyyatlı</option>
+    </select>
+  </label>
+  <label class="field">Başlanğıc <input type="date" name="from" value="@filter.From?.ToString("yyyy-MM-dd")"></label>
+  <label class="field">Son <input type="date" name="to" value="@filter.To?.ToString("yyyy-MM-dd")"></label>
+  <button class="button button--plain" type="submit">Axtar</button>
+</form>
+<section class="panel" aria-label="Sifariş siyahısı">
+  @if (Model.Rows.Items.Count == 0)
+  {
+    <p class="muted">Sifariş tapılmadı.</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Nömrə</th><th scope="col">Müştəri</th><th scope="col">Telefon</th><th scope="col">Şəhər</th><th scope="col">Tarix</th><th scope="col">Status</th><th scope="col" class="num">Ədəd</th><th scope="col" class="num">Məbləğ</th></tr></thead>
+        <tbody>
+          @foreach (var row in Model.Rows.Items)
+          {
+            <tr>
+              <th scope="row"><a asp-action="Details" asp-route-id="@row.Id">@row.OrderNumber</a></th>
+              <td>@row.CustomerName@if (row.IsGuest) { <span class="muted"> (qonaq)</span> }</td>
+              <td class="nowrap">@row.PhoneNumber</td>
+              <td>@row.City</td>
+              <td class="nowrap">@StoreClock.ToLocal(row.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td>
+              <td><span class="status status--@row.Status.ToString().ToLowerInvariant()">@row.Status.Name()</span></td>
+              <td class="num">@row.ItemCount</td>
+              <td class="num">@DisplayText.Money(row.TotalAmount)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <partial name="_Pager" model="Model.Rows" />
+</section>

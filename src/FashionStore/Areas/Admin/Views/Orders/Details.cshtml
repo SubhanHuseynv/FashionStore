@@ -1,0 +1,143 @@
+@using FashionStore.Services.Orders
+@model OrderDetailsViewModel
+@{
+    var order = Model.Order;
+    ViewData["Title"] = "Sifariş " + order.OrderNumber;
+    var next = OrderStatusRules.Next(order.Status);
+    var corrections = OrderStatusRules.Corrections(order.Status).ToList();
+    var canCancel = OrderStatusRules.Classify(order.Status, OrderStatus.Cancelled) != null;
+    var goodsAway = order.Status == OrderStatus.Cancelled && order.IsStockDeducted;
+}
+<div class="content__head">
+  <h1>Sifariş @order.OrderNumber</h1>
+  <p><span class="status status--@order.Status.ToString().ToLowerInvariant()">@order.Status.Name()</span></p>
+  <p class="muted">@StoreClock.ToLocal(order.CreatedAt).ToString("dd.MM.yyyy HH:mm")</p>
+</div>
+
+<div class="columns columns--wide-first">
+  <section class="panel" aria-labelledby="itemsTitle">
+    <h2 id="itemsTitle">Məhsullar</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Məhsul</th><th scope="col">Rəng, ölçü</th><th scope="col">SKU</th><th scope="col" class="num">Qiymət</th><th scope="col" class="num">Say</th><th scope="col" class="num">Cəm</th></tr></thead>
+        <tbody>
+          @foreach (var item in order.Items)
+          {
+            <tr>
+              <th scope="row"><a asp-controller="Products" asp-action="Edit" asp-route-id="@item.ProductId">@item.ProductName</a></th>
+              <td>@item.Color, @item.Size</td>
+              <td class="muted">@item.Sku</td>
+              <td class="num">@DisplayText.Money(item.UnitPrice)</td>
+              <td class="num">@item.Quantity</td>
+              <td class="num">@DisplayText.Money(item.TotalPrice)</td>
+            </tr>
+          }
+          <tr><td colspan="5">Ara cəm</td><td class="num">@DisplayText.Money(order.Subtotal)</td></tr>
+          <tr><td colspan="5">Çatdırılma</td><td class="num">@(order.DeliveryFee == 0 ? "Pulsuz" : DisplayText.Money(order.DeliveryFee))</td></tr>
+          <tr><th scope="row" colspan="5">Yekun</th><td class="num"><strong>@DisplayText.Money(order.TotalAmount)</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="customerTitle">
+    <h2 id="customerTitle">Alıcı və çatdırılma</h2>
+    <dl class="details">
+      <div><dt>Ad</dt><dd>@order.CustomerName</dd></div>
+      <div><dt>Müştəri</dt><dd>@(order.UserId == null ? "Qonaq" : $"Qeydiyyatlı, {Model.AccountEmail}")</dd></div>
+      <div><dt>Telefon</dt><dd><a href="tel:@order.PhoneNumber">@order.PhoneNumber</a></dd></div>
+      <div><dt>E-poçt</dt><dd>@(order.Email ?? "Yazılmayıb")</dd></div>
+      <div><dt>Ünvan</dt><dd>@order.City, @order.Address@(order.PostalCode != null ? ", " + order.PostalCode : null)</dd></div>
+      <div><dt>Çatdırılma</dt><dd>@order.DeliveryMethodName</dd></div>
+      <div><dt>Ödəniş</dt><dd>@order.PaymentMethod.Name(), @order.PaymentStatus.Name()</dd></div>
+      @if (order.Note != null) { <div><dt>Qeyd</dt><dd>@order.Note</dd></div> }
+    </dl>
+  </section>
+</div>
+
+<section class="panel" aria-labelledby="statusTitle">
+  <h2 id="statusTitle">Statusu dəyiş</h2>
+  @if (goodsAway)
+  {
+    <p>Bu sifariş göndəriləndən sonra ləğv olunub və mal hələ stoka qaytarılmayıb.</p>
+    <form class="filters" method="post" asp-action="ConfirmReturn" asp-route-id="@order.Id" data-confirm="Mal anbara çatıb? Saylar stoka qaytarılacaq.">
+      <input type="hidden" name="Version" value="@Model.Version">
+      <label class="field field--grow">Qeyd <input name="Reason" maxlength="500" required></label>
+      <button class="button" type="submit">Mal qayıdıb, stoka əlavə et</button>
+    </form>
+  }
+  @if (next != null)
+  {
+    <form class="filters" method="post" asp-action="ChangeStatus" asp-route-id="@order.Id">
+      <input type="hidden" name="Version" value="@Model.Version"><input type="hidden" name="Target" value="@next">
+      <label class="field field--grow">Qeyd (istəyə bağlı) <input name="Reason" maxlength="500"></label>
+      <button class="button" type="submit">Növbəti status: @next.Value.Name()</button>
+    </form>
+  }
+  @if (corrections.Count > 0)
+  {
+    <details class="status-action">
+      <summary>Səhv statusu düzəlt</summary>
+      <form class="filters" method="post" asp-action="ChangeStatus" asp-route-id="@order.Id" data-confirm="Status geri qaytarılsın? Dəyişiklik audit jurnalına yazılacaq.">
+        <input type="hidden" name="Version" value="@Model.Version">
+        <label class="field">Düzgün status
+          <select name="Target">@foreach (var status in corrections) { <option value="@status">@status.Name()</option> }</select>
+        </label>
+        <label class="field field--grow">Səbəb <input name="Reason" maxlength="500" required></label>
+        <button class="button button--plain" type="submit">Düzəlt</button>
+      </form>
+      @if (order.Status == OrderStatus.Delivered) { <p class="muted">Ödəniş də "@PaymentStatus.Pending.Name()" vəziyyətinə qayıdacaq. Təhvil verilmiş sifarişi ləğv etmək üçün əvvəlcə statusu düzəldin.</p> }
+    </details>
+  }
+  @if (canCancel)
+  {
+    <details class="status-action">
+      <summary>Sifarişi ləğv et</summary>
+      <form class="filters" method="post" asp-action="ChangeStatus" asp-route-id="@order.Id" data-confirm="Sifariş ləğv olunsun?">
+        <input type="hidden" name="Version" value="@Model.Version"><input type="hidden" name="Target" value="@OrderStatus.Cancelled">
+        <label class="field field--grow">Səbəb <input name="Reason" maxlength="500" required></label>
+        @if (order.Status == OrderStatus.Shipped)
+        {
+          <label class="check"><input type="checkbox" name="GoodsReturned" value="true"> Mal artıq anbara qayıdıb</label>
+        }
+        <button class="button button--danger" type="submit">Ləğv et</button>
+      </form>
+      <p class="muted">@(order.Status == OrderStatus.Shipped ? "Mal hələ yoldadırsa, işarələməyin: qayıdanda stoka bu səhifədən əlavə edəcəksiniz." : "Mallar avtomatik stoka qayıdacaq.")</p>
+    </details>
+  }
+  @if (order.Status == OrderStatus.Cancelled)
+  {
+    <details class="status-action">
+      <summary>Sifarişi bərpa et</summary>
+      <form class="filters" method="post" asp-action="ChangeStatus" asp-route-id="@order.Id" data-confirm="Sifariş bərpa olunsun?">
+        <input type="hidden" name="Version" value="@Model.Version"><input type="hidden" name="Target" value="@OrderStatus.Pending">
+        <label class="field field--grow">Səbəb <input name="Reason" maxlength="500" required></label>
+        <button class="button button--plain" type="submit">Bərpa et</button>
+      </form>
+      <p class="muted">Sifariş "@OrderStatus.Pending.Name()" statusuna qayıdır@(goodsAway ? "." : " və mallar yenidən stokdan çıxılır. Stok çatmırsa, bərpa olunmur.")</p>
+    </details>
+  }
+</section>
+
+<section class="panel" aria-labelledby="historyTitle">
+  <h2 id="historyTitle">Tarixçə</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">Tarix</th><th scope="col">Əməliyyat</th><th scope="col">Status</th><th scope="col">Ödəniş</th><th scope="col">Stok</th><th scope="col">Kim</th><th scope="col">Səbəb</th></tr></thead>
+      <tbody>
+        @foreach (var row in order.StatusHistory)
+        {
+          <tr>
+            <td class="nowrap">@StoreClock.ToLocal(row.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td>
+            <td>@row.ChangeType.Name()</td>
+            <td>@(row.FromStatus != null && row.FromStatus != row.ToStatus ? row.FromStatus.Value.Name() + " → " : null)@row.ToStatus.Name()</td>
+            <td>@row.ToPaymentStatus.Name()</td>
+            <td>@row.StockEffect.Name()</td>
+            <td>@row.ChangedByName</td>
+            <td>@row.Reason</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,47 @@
+@using FashionStore.Models.Enums
+@model OrderViewModel
+@{
+    var isNew = Model.Status == OrderStatus.Pending;
+    ViewData["Title"] = $"Sifariş {Model.OrderNumber}";
+    ViewData["Description"] = "Sifarişinizin vəziyyəti.";
+    ViewData["NoIndex"] = true;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/cart.css" asp-append-version="true">
+}
+
+<div class="container">
+  <div class="success">
+    <h1>@(isNew ? $"Təşəkkür edirik, {Model.FirstName}" : $"Sifariş {Model.OrderNumber}")</h1>
+    <p>@(Model.Status switch
+    {
+        OrderStatus.Pending => "Sifarişiniz qəbul olundu. Ödənişi məhsulları təhvil alarkən nağd edəcəksiniz.",
+        OrderStatus.Cancelled => "Bu sifariş ləğv olunub.",
+        OrderStatus.Delivered => "Sifariş təhvil verilib.",
+        _ => "Sifarişiniz üzərində işləyirik. Ödənişi məhsulları təhvil alarkən nağd edəcəksiniz."
+    })</p>
+    <div class="summary">
+      <dl class="totals">
+        <div><dt>Sifariş nömrəsi</dt><dd>@Model.OrderNumber</dd></div>
+        <div><dt>Status</dt><dd>@Model.Status.Name()</dd></div>
+        <div><dt>Tarix</dt><dd>@StoreClock.ToLocal(Model.CreatedAt).ToString("dd.MM.yyyy HH:mm")</dd></div>
+        <div><dt>Şəhər</dt><dd>@Model.City</dd></div>
+        <div><dt>Çatdırılma üsulu</dt><dd>@Model.DeliveryMethodName</dd></div>
+      </dl>
+      @foreach (var line in Model.Lines)
+      {
+        <partial name="_OrderLine" model="line" />
+      }
+      <dl class="totals">
+        <div><dt>Ara cəm</dt><dd>@DisplayText.Money(Model.Subtotal)</dd></div>
+        <div><dt>Çatdırılma</dt><dd>@(Model.DeliveryFee == 0 ? "Pulsuz" : DisplayText.Money(Model.DeliveryFee))</dd></div>
+        <div class="totals__sum"><dt>@(Model.PaymentStatus == PaymentStatus.Paid ? "Ödənilib" : Model.Status == OrderStatus.Cancelled ? "Yekun" : "Ödəniləcək")</dt><dd>@DisplayText.Money(Model.TotalAmount)</dd></div>
+      </dl>
+      @if (isNew)
+      {
+        <p class="summary__note">Sifarişin vəziyyətinə sonra da baxmaq üçün bu səhifəni yadda saxlayın.</p>
+      }
+    </div>
+    <a class="btn" asp-controller="Shop" asp-action="Index">Alış-verişə davam et</a>
+  </div>
+</div>

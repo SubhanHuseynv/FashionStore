@@ -48,8 +48,8 @@ button, input { font: inherit; color: inherit; }
 .filters__range { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
 .filters__range label { display: grid; font-size: .8125rem; color: var(--muted); }
 .filters__range input { min-height: 2.5rem; padding: .25rem .5rem; border: 1px solid #a9b4af; border-radius: .375rem; background: var(--surface); color: var(--ink); }
-.segments { display: inline-flex; border: 1px solid #a9b4af; border-radius: .375rem; background: var(--surface); overflow: hidden; }
-.segments a { min-height: 2.5rem; display: flex; align-items: center; padding: 0 .875rem; text-decoration: none; }
+.segments { display: flex; width: fit-content; max-width: 100%; border: 1px solid #a9b4af; border-radius: .375rem; background: var(--surface); overflow-x: auto; }
+.segments a { white-space: nowrap; min-height: 2.5rem; display: flex; align-items: center; padding: 0 .875rem; text-decoration: none; }
 .segments a + a { border-left: 1px solid var(--line); }
 .segments a:hover { background: var(--bg); }
 .segments a[aria-current] { background: var(--side); color: #fff; }
@@ -186,3 +186,14 @@ input[type=checkbox] { width: 1.125rem; height: 1.125rem; accent-color: var(--ac
 .row-form input.input--order:not([type=color]) { flex: none; width: 5rem; }
 
 @media (max-width: 800px) { .form-grid { grid-template-columns: minmax(0, 1fr); } .filters > .field { flex: 1 1 9rem; } }
+
+/* Sifariş səhifəsi */
+.details { display: grid; gap: .6rem; margin: 0; }
+.details > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .75rem; }
+.details dt { color: var(--muted); }
+.details dd { margin: 0; overflow-wrap: anywhere; }
+.status-action { margin-top: 1rem; }
+.status-action summary { cursor: pointer; }
+.status-action .filters { margin-top: .75rem; }
+.status-action p { margin: .5rem 0 0; }
+.status--confirmed::before, .status--processing::before, .status--shipped::before { background: var(--accent); }

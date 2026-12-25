@@ -1,64 +1,33 @@
+/* Çatdırılma üsulu şəhərdən asılıdır. Məbləğləri server hesablayıb data atributlarına yazır, burada yalnız göstərilir. */
 document.addEventListener('DOMContentLoaded', () => {
-  const { CartService, components, cities, config, deliveryMethods, forms, storage, utils } = Fashion;
+  const { forms } = Fashion;
   const el = (id) => document.getElementById(id);
   const form = el('checkoutForm');
-  const { City: city } = form.elements;
+  if (!form) return;
+  const city = form.elements.City;
+  const submit = form.querySelector('[type="submit"]');
 
-  city.insertAdjacentHTML('beforeend', cities.map((c) => `<option>${c}</option>`).join(''));
-
-  // Şəhərə uyğun çatdırılma üsulu: Bakı və ətrafı kuryer, qalanları poçt
-  const methodFor = (name) => deliveryMethods.find((m) => !m.cities || m.cities.includes(name));
-  let method = deliveryMethods[0];
-
-  async function render() {
-    let cart;
-    try {
-      cart = await CartService.getDetails(method.price);
-    } catch {
-      components.toast('Səbət yüklənmədi. Səhifəni yeniləyin.');
-      return;
-    }
-    const { items, subtotal, isFree, shipping, total } = cart;
-    form.hidden = !items.length;
-    el('checkoutEmpty').hidden = Boolean(items.length);
-
-    el('deliveryOptions').innerHTML = deliveryMethods.map((m) => `
-      <label class="radio-card">
-        <input type="radio" name="DeliveryMethod" value="${m.id}"${m === method ? ' checked' : ' disabled'}>
-        <span>${m.name}<small>${m.note}</small></span>
-        <span>${isFree ? 'Pulsuz' : utils.price(m.price)}</span>
-      </label>`).join('');
-
-    el('orderLines').innerHTML = items.map((line) => `
-      <div class="mini-line">
-        ${utils.thumbnail(line.image)}
-        <span>${utils.escape(line.name)}<small>${utils.escape(line.color)}, ölçü ${utils.escape(line.size)}, ${line.quantity} ədəd</small></span>
-        <span>${utils.price(line.lineTotal)}</span>
-      </div>`).join('');
-    el('subtotal').textContent = utils.price(subtotal);
-    el('shippingCost').textContent = shipping ? utils.price(shipping) : 'Pulsuz';
-    el('total').textContent = utils.price(total);
-  }
-
-  city.addEventListener('change', () => { method = methodFor(city.value); render(); });
-  forms.bindPhoneMask(form.elements.PhoneNumber);
-  forms.bind(form, {
-    FirstName: 'name', LastName: 'name', PhoneNumber: 'phone', City: 'required', Address: 'address'
-  }, async (data) => {
-    // Mərhələ 10-a qədər demo: sifariş yaradılmır, ona görə səbət də boşaldılmır, şəxsi məlumatlar saxlanmır.
-    const { items, total } = await CartService.getDetails(method.price);
-    if (!items.length) return;
-    storage.write(config.storageKeys.lastOrder, {
-      number: `N-${String(Date.now()).slice(-6)}`,
-      firstName: data.FirstName.trim(),
-      city: data.City,
-      delivery: `${method.name}, ${method.note}`,
-      itemCount: items.reduce((sum, i) => sum + i.quantity, 0),
-      total
+  function showDelivery() {
+    const { method } = city.selectedOptions[0].dataset;
+    form.querySelectorAll('[name="DeliveryMethod"]').forEach((option) => {
+      option.checked = option.value === method;
+      option.disabled = !option.checked;
+      if (!option.checked) return;
+      el('shippingCost').textContent = option.dataset.feeText;
+      el('total').textContent = option.dataset.totalText;
+      el('seenDeliveryFee').value = option.dataset.fee;
     });
-    location.href = config.routes.checkoutSuccess;
-  });
+  }
+  city.addEventListener('change', showDelivery);
+  if (city.value) showDelivery();
 
-  document.addEventListener('cart:changed', render);
-  render();
+  forms.bindPhoneMask(form.elements.PhoneNumber);
+  // Eyni qaydalar serverdə təkrar yoxlanır
+  forms.bind(form, {
+    FirstName: 'name', LastName: 'name', PhoneNumber: 'phone', Email: 'email?', City: 'required', Address: 'address'
+  }, () => {
+    submit.disabled = true;
+    form.submit();
+  });
+  window.addEventListener('pageshow', () => { submit.disabled = false; });
 });

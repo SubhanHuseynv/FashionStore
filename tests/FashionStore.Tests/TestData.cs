@@ -45,4 +45,21 @@ internal static class TestData
         await db.SaveChangesAsync();
         return product;
     }
+
+    /// <summary>Hər stok dəyəri üçün bir ölçü.</summary>
+    public static async Task<(Product Product, int[] Variants)> AddProductAsync(ApplicationDbContext db, decimal price, params int[] stocks)
+    {
+        var key = Guid.NewGuid().ToString("N")[..10];
+        var color = new Color { Name = "Rəng " + key, Slug = key, HexCode = "#000000" };
+        var product = new Product
+        {
+            Name = "Məhsul " + key, Slug = key, Description = "d", Price = price, IsActive = true, CreatedAt = DateTime.UtcNow,
+            Category = new Category { Name = "Kateqoriya " + key, Slug = key }
+        };
+        for (var i = 0; i < stocks.Length; i++)
+            product.Variants.Add(new ProductVariant { Color = color, Size = new Size { Name = $"{key}{i}" }, Sku = key + i, StockQuantity = stocks[i] });
+        db.Products.Add(product);
+        await db.SaveChangesAsync();
+        return (product, product.Variants.OrderBy(v => v.Sku).Select(v => v.Id).ToArray());
+    }
 }

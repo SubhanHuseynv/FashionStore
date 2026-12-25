@@ -57,7 +57,7 @@ public class DashboardService
         var recentOrders = await _db.Orders
             .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id)
             .Take(ListSize)
-            .Select(o => new RecentOrderRow(o.OrderNumber, o.FirstName + " " + o.LastName, o.UserId == null, o.CreatedAt, o.TotalAmount, o.Status))
+            .Select(o => new RecentOrderRow(o.Id, o.OrderNumber, o.FirstName + " " + o.LastName, o.UserId == null, o.CreatedAt, o.TotalAmount, o.Status))
             .ToListAsync(cancellationToken);
 
         return new DashboardViewModel

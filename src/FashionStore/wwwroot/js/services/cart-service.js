@@ -37,17 +37,6 @@ Fashion.CartService = (function () {
       const result = await (await Fashion.post(Fashion.config.routes.cartAdd, { variantId, quantity })).json();
       setCount(result.count);
       return result;
-    },
-
-    /** Sifariş səhifəsi üçün sətirlər və yekunlar. */
-    async getDetails(deliveryPrice = 0) {
-      const response = await fetch(Fashion.config.routes.cartData);
-      if (!response.ok) throw new Error(response.status);
-      const { lines, subtotal, freeDeliveryFrom } = await response.json();
-      const items = lines.filter((line) => line.isAvailable);
-      const isFree = freeDeliveryFrom !== null && subtotal >= freeDeliveryFrom;
-      const shipping = !items.length || isFree ? 0 : deliveryPrice;
-      return { items, subtotal, isFree, shipping, total: subtotal + shipping };
     }
   };
 })();

@@ -12,6 +12,7 @@ public record CartViewModel(IReadOnlyList<CartLine> Lines, decimal? FreeDelivery
 {
     public int Count => Lines.Sum(l => l.Quantity);
     public decimal Subtotal => Lines.Sum(l => l.LineTotal);
+    public bool IsDeliveryFree => Subtotal >= FreeDeliveryFrom;
 }
 
 /// <summary>Message müştəriyə göstərilir: niyə alınmadı və ya say niyə azaldıldı.</summary>
