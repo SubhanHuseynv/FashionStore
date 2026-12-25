@@ -1,0 +1,52 @@
+@using System.Globalization
+@model BarChart
+@{
+    var top = Model.Top;
+    string Percent(decimal value) => (value / top * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+    var labelEvery = Math.Max(1, (int)Math.Ceiling(Model.Points.Count / 8.0));
+    var peak = Model.Points.MaxBy(p => p.Value)!;
+}
+<section class="panel" aria-labelledby="@(Model.Id)Title">
+  <h2 id="@(Model.Id)Title">@Model.Title</h2>
+  @if (peak.Value == 0)
+  {
+    <p class="muted">Bu dövr üçün məlumat yoxdur.</p>
+  }
+  else
+  {
+    <div class="chart" data-chart tabindex="0" role="img" aria-label="@Model.Title. Ən yüksək: @peak.Label, @peak.Text. Bütün dəyərlər aşağıdakı cədvəldədir.">
+      <div class="chart__plot">
+        @for (var tick = 0m; tick <= top; tick += Model.TickStep)
+        {
+          <span class="chart__tick" style="bottom:@Percent(tick)"><span>@DisplayText.Count(tick)</span></span>
+        }
+        <div class="chart__bars">
+          @foreach (var point in Model.Points)
+          {
+            <div class="chart__slot" data-label="@point.Label" data-value="@point.Text"><i style="height:@Percent(point.Value)"></i></div>
+          }
+        </div>
+      </div>
+      <div class="chart__labels" aria-hidden="true">
+        @for (var i = 0; i < Model.Points.Count; i++)
+        {
+          <span>@(i % labelEvery == 0 ? Model.Points[i].Label : null)</span>
+        }
+      </div>
+    </div>
+    <details class="chart-data">
+      <summary>Cədvəl kimi göstər</summary>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Tarix</th><th scope="col" class="num">@Model.ValueHeader</th></tr></thead>
+          <tbody>
+            @foreach (var point in Model.Points)
+            {
+              <tr><th scope="row">@point.Label</th><td class="num">@point.Text</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+  }
+</section>

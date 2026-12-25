@@ -16,6 +16,10 @@
     {
       <p>@Model.PhoneNumber</p>
     }
+    @if (User.IsInRole(FashionStore.Models.Entities.Roles.Admin))
+    {
+      <p><a class="link-btn" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">İdarə paneli</a></p>
+    }
     <p><a class="link-btn" asp-controller="Wishlist" asp-action="Index">İstək siyahısı</a></p>
     <form asp-action="Logout" method="post">
       <button class="btn" type="submit">Çıxış</button>

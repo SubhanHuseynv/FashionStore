@@ -1,0 +1,120 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "İcmal";
+    var period = Model.Period;
+}
+<div class="content__head">
+  <h1>İcmal</h1>
+  <p class="muted">@period.From.ToString("dd.MM.yyyy") – @period.To.ToString("dd.MM.yyyy")</p>
+</div>
+
+<div class="filters">
+  <nav class="segments" aria-label="Dövr">
+    @foreach (var days in ReportPeriod.Presets)
+    {
+      <a asp-action="Index" asp-route-days="@days" aria-current="@(period.PresetDays == days ? "true" : null)">Son @days gün</a>
+    }
+  </nav>
+  <form class="filters__range" asp-action="Index" method="get">
+    <label>Başlanğıc <input type="date" name="from" value="@period.From.ToString("yyyy-MM-dd")" max="@StoreClock.Today.ToString("yyyy-MM-dd")" required></label>
+    <label>Son <input type="date" name="to" value="@period.To.ToString("yyyy-MM-dd")" max="@StoreClock.Today.ToString("yyyy-MM-dd")" required></label>
+    <button class="button" type="submit">Göstər</button>
+  </form>
+</div>
+
+<dl class="stats stats--period">
+  <div class="stats__lead"><dt>Gəlir</dt><dd>@DisplayText.Money(Model.Revenue, Model.Currency)</dd><dd class="stats__note">Təhvil verilmiş və ödənilmiş sifarişlər</dd></div>
+  <div><dt>Sifarişlər</dt><dd>@DisplayText.Count(Model.OrderCount)</dd></div>
+  <div><dt>Təhvil verilib</dt><dd>@DisplayText.Count(Model.DeliveredCount)</dd></div>
+  <div><dt>Ləğv olunub</dt><dd>@DisplayText.Count(Model.CancelledCount)</dd></div>
+</dl>
+
+<div class="columns">
+  <partial name="_BarChart" model="Model.RevenueChart" />
+  <partial name="_BarChart" model="Model.OrdersChart" />
+</div>
+
+<section class="panel" aria-labelledby="bestTitle">
+  <h2 id="bestTitle">Ən çox satılanlar</h2>
+  @if (Model.BestSellers.Count == 0)
+  {
+    <p class="muted">Bu dövrdə satış yoxdur.</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Məhsul</th><th scope="col" class="num">Ədəd</th><th scope="col" class="num">Məbləğ</th></tr></thead>
+        <tbody>
+          @foreach (var row in Model.BestSellers)
+          {
+            <tr><th scope="row">@row.Name</th><td class="num">@DisplayText.Count(row.Quantity)</td><td class="num">@DisplayText.Money(row.Amount, Model.Currency)</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<h2 class="content__section">Hazırkı vəziyyət</h2>
+<dl class="stats">
+  <div><dt>Gözləyən sifariş</dt><dd>@DisplayText.Count(Model.PendingCount)</dd></div>
+  <div><dt>Aktiv məhsul</dt><dd>@DisplayText.Count(Model.ActiveProductCount)</dd></div>
+  <div><dt>Müştəri</dt><dd>@DisplayText.Count(Model.CustomerCount)</dd></div>
+  <div><dt>Azalan variant</dt><dd>@DisplayText.Count(Model.LowStockCount)</dd><dd class="stats__note">Bitib: @DisplayText.Count(Model.OutOfStockCount)</dd></div>
+</dl>
+
+<div class="columns columns--wide-first">
+  <section class="panel" aria-labelledby="recentTitle">
+    <h2 id="recentTitle">Son sifarişlər</h2>
+    @if (Model.RecentOrders.Count == 0)
+    {
+      <p class="muted">Hələ sifariş yoxdur.</p>
+    }
+    else
+    {
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Nömrə</th><th scope="col">Müştəri</th><th scope="col">Tarix</th><th scope="col">Status</th><th scope="col" class="num">Məbləğ</th></tr></thead>
+          <tbody>
+            @foreach (var order in Model.RecentOrders)
+            {
+              <tr>
+                <th scope="row">@order.OrderNumber</th>
+                <td>@order.CustomerName@if (order.IsGuest) { <span class="muted"> (qonaq)</span> }</td>
+                <td class="nowrap">@StoreClock.ToLocal(order.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td>
+                <td><span class="status status--@order.Status.ToString().ToLowerInvariant()">@order.Status.Name()</span></td>
+                <td class="num">@DisplayText.Money(order.TotalAmount, Model.Currency)</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="panel" aria-labelledby="stockTitle">
+    <h2 id="stockTitle">Azalan stok</h2>
+    @if (Model.LowStock.Count == 0)
+    {
+      <p class="muted">Bütün variantların stoku @Model.LowStockThreshold ədəddən çoxdur.</p>
+    }
+    else
+    {
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Məhsul</th><th scope="col" class="num">Qalıq</th></tr></thead>
+          <tbody>
+            @foreach (var row in Model.LowStock)
+            {
+              <tr>
+                <th scope="row">@row.ProductName<small>@row.Color, @row.Size · @row.Sku</small></th>
+                <td class="num">@(row.StockQuantity == 0 ? "Bitib" : row.StockQuantity)</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

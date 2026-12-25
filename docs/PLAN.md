@@ -32,6 +32,13 @@
 
 Sxem, trigger və məhdudiyyətlər hazırdır (mərhələ 4). Servis mərhələ 10-da, admin ekranı onunla birlikdə qurulur.
 
+## Dashboard hesablamaları
+
+- Dövr sifarişin verildiyi günə görədir (Bakı vaxtı), ən çoxu 366 gün.
+- Gəlir təhvil verilmiş və ödənilmiş sifarişlərin yekun məbləğidir, çatdırılma haqqı daxildir. Geri qaytarılmış ödəniş sayılmır.
+- "Ən çox satılanlar" ləğv edilməmiş bütün sifarişləri sayır.
+- Yeni admin controller-ləri `AdminController`-dən törəməlidir. Test icazə yoxlamasını hamısı üçün tələb edir.
+
 ## Hesab təhlükəsizliyi
 
 - Giriş xətası səbəbi bildirmir. 5 səhv cəhddən sonra hesab 15 dəqiqə bağlanır, bir IP-dən dəqiqədə ən çoxu 10 form qəbul olunur.
@@ -55,7 +62,7 @@ Sxem, trigger və məhdudiyyətlər hazırdır (mərhələ 4). Servis mərhələ
 | 3 | PostgreSQL və EF Core | Hazır |
 | 4 | Entity, əlaqələr, audit qorunması, demo seed | Hazır |
 | 5 | Identity, rollar, ilk admin, SMTP və şifrə bərpası | Hazır |
-| 6 | Admin panel karkası və dashboard | |
+| 6 | Admin panel karkası və dashboard | Hazır |
 | 7 | Məhsul və kateqoriya idarəetməsi, şəkil servisi | |
 | 8 | Mağaza və məhsul səhifələri serverdən. `products.js` silinir | |
 | 9 | Səbət və istək siyahısı | |

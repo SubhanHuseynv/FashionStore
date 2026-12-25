@@ -43,6 +43,8 @@ dotnet run --project src/FashionStore -- create-admin
 
 Əmr təkrar icra olunanda mövcud admini dəyişmir. Bu e-poçtla müştəri hesabı varsa, ona admin hüququ vermir. Hesab yarandıqdan sonra şifrəni silin: `dotnet user-secrets remove "Admin:Password" --project src/FashionStore`
 
+Admin paneli `/admin` ünvanındadır. Admin hesabı ilə giriş etdikdən sonra "Hesabım" səhifəsində də linki görünür.
+
 ### E-poçt
 
 Development-də SMTP təyin edilməyibsə, məktublar `src/FashionStore/mail/` qovluğuna `.eml` faylı kimi yazılır. Real göndərmə üçün `Smtp:Host`, `Smtp:Port` (587 və ya 465), `Smtp:UserName`, `Smtp:Password`, `Smtp:FromAddress` və `Smtp:FromName` dəyərlərini User Secrets və ya environment variable ilə verin.

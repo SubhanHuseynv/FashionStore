@@ -1,0 +1,38 @@
+@{
+    // Hər mərhələ öz bölməsini hazır olanda bura əlavə edir
+    var menu = new[] { (Controller: "Dashboard", Text: "İcmal") };
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>@ViewData["Title"] | İdarə paneli</title>
+  <link rel="icon" href="~/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true">
+</head>
+<body>
+  <a class="skip-link" href="#main">Əsas məzmuna keç</a>
+  <header class="sidebar">
+    <a class="sidebar__brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">NARIN <span>İdarə paneli</span></a>
+    <nav class="sidebar__nav" aria-label="İdarə paneli">
+      @foreach (var item in menu)
+      {
+        <a asp-area="Admin" asp-controller="@item.Controller" asp-action="Index" aria-current="@(item.Controller == current ? "page" : null)">@item.Text</a>
+      }
+    </nav>
+    <div class="sidebar__foot">
+      <span class="sidebar__user">@User.Identity?.Name</span>
+      <a asp-area="" asp-controller="Home" asp-action="Index">Mağazaya bax</a>
+      <form asp-area="" asp-controller="Account" asp-action="Logout" method="post"><button type="submit">Çıxış</button></form>
+    </div>
+  </header>
+  <main id="main" class="content">
+    @RenderBody()
+  </main>
+  <script src="~/js/admin.js" asp-append-version="true"></script>
+  @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

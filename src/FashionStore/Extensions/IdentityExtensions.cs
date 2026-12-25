@@ -48,6 +48,7 @@ public static class IdentityExtensions
         });
 
         services.AddScoped<AccountService>();
+        services.AddScoped<DashboardService>();
         services.AddSingleton<AttemptLimiter>();
         return services;
     }
