@@ -13,6 +13,7 @@ public static class ShoppingExtensions
         services.AddScoped<CartService>();
         services.AddScoped<WishlistService>();
         services.AddScoped<GuestDataService>();
+        services.AddScoped<OrderEmails>();
         services.AddScoped<CheckoutService>();
         services.AddScoped<OrderStatusService>();
         services.AddScoped<OrderQueryService>();

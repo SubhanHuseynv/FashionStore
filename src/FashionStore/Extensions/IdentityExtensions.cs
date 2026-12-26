@@ -3,6 +3,7 @@ using FashionStore.Filters;
 using FashionStore.Models.Entities;
 using FashionStore.Services;
 using FashionStore.Services.Email;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -17,6 +18,7 @@ public static class IdentityExtensions
         services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
             {
                 options.User.RequireUniqueEmail = true;
+                options.SignIn.RequireConfirmedEmail = true;
                 options.User.AllowedUserNameCharacters = ""; // istifadəçi adı e-poçtdur, onu validator yoxlayır
                 // Uzunluq simvol növü tələbindən daha faydalıdır
                 options.Password.RequiredLength = 8;
@@ -50,6 +52,11 @@ public static class IdentityExtensions
             options.AccessDeniedPath = "/xeta/403";
             options.ReturnUrlParameter = "returnUrl";
             options.Events.OnValidatePrincipal = ValidateSessionAsync;
+            options.Events.OnSigningIn = context =>
+            {
+                AdminSession.Shorten(context.Principal, context.Properties, Now(context.HttpContext));
+                return Task.CompletedTask;
+            };
         });
 
         services.AddScoped<AccountService>();
@@ -63,6 +70,12 @@ public static class IdentityExtensions
     /// <summary>Baza işləməyəndə sessiya yoxlanmır: sorğu qonaq kimi davam edir və xəta səhifəsi açılır. Cookie qalır, baza qayıdanda istifadəçi yenə daxildir.</summary>
     private static async Task ValidateSessionAsync(CookieValidatePrincipalContext context)
     {
+        if (AdminSession.IsOver(context.Principal, context.Properties, Now(context.HttpContext)))
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+            return;
+        }
         try
         {
             await SecurityStampValidator.ValidatePrincipalAsync(context);
@@ -73,6 +86,8 @@ public static class IdentityExtensions
             context.RejectPrincipal();
         }
     }
+
+    private static DateTimeOffset Now(HttpContext context) => context.RequestServices.GetRequiredService<ISystemClock>().UtcNow;
 
     /// <summary>
     /// Giriş cookie-ləri və növbədəki məktublar bu açarlarla şifrələnir. "DataProtection:KeysPath" verilməyibsə, .NET-in standart qovluğu işlənir

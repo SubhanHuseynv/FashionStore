@@ -9,7 +9,7 @@
 }
 <div class="content__head">
   <h1>@customer.FullName</h1>
-  <p><span class="status status--@(customer.IsActive ? "delivered" : "cancelled")">@(customer.IsActive ? "Aktiv" : "Deaktiv")</span></p>
+  <p><span class="status status--@customer.StatusStyle">@customer.StatusName</span></p>
   <p class="muted">Qeydiyyat: @StoreClock.ToLocal(customer.CreatedAt).ToString("dd.MM.yyyy")</p>
 </div>
 

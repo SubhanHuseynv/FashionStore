@@ -59,8 +59,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (message) components.toast(message);
       else if (added) components.toast('İstək siyahısına əlavə olundu.', { href: config.routes.wishlist, text: 'Siyahıya bax' });
       else components.toast('İstək siyahısından silindi.');
-    } catch {
-      components.toast('Siyahı yenilənmədi. Səhifəni yeniləyib təkrar cəhd edin.');
+    } catch (error) {
+      components.toast(Fashion.errorText(error, 'Siyahı yenilənmədi. Səhifəni yeniləyib təkrar cəhd edin.'));
     } finally {
       delete button.dataset.busy;
     }
@@ -74,14 +74,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const search = ++lastSearch;
     const q = searchInput.value.trim();
     let html = '';
+    let message = '';
     if (q.length > 1) {
       try {
-        const response = await fetch(`${searchResults.dataset.url}?q=${encodeURIComponent(q)}`);
-        if (response.ok) html = await response.text();
-      } catch { /* şəbəkə yoxdur: Enter düyməsi mağaza səhifəsini açır */ }
+        html = await Fashion.request(`${searchResults.dataset.url}?q=${encodeURIComponent(q)}`);
+      } catch (error) {
+        message = Fashion.errorText(error, ''); // başqa xətada Enter düyməsi mağaza səhifəsini açır
+      }
     }
     if (search !== lastSearch) return; // daha yeni axtarış var
     searchResults.innerHTML = html;
+    if (message) searchResults.textContent = message;
     components.syncWishlist();
   }, 250));
 
@@ -91,11 +94,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const status = form.querySelector('.form-status');
     button.disabled = true;
     try {
-      const { succeeded, message } = await (await Fashion.send(config.routes.newsletter, data)).json();
+      const { succeeded, message } = JSON.parse(await Fashion.send(config.routes.newsletter, data));
       if (succeeded) form.reset();
       status.textContent = message;
-    } catch {
-      status.textContent = 'Abunəlik qeydə alınmadı. Bir dəqiqə sonra təkrar cəhd edin.';
+    } catch (error) {
+      status.textContent = Fashion.errorText(error, 'Abunəlik qeydə alınmadı. Bir dəqiqə sonra təkrar cəhd edin.');
     } finally {
       button.disabled = false;
     }

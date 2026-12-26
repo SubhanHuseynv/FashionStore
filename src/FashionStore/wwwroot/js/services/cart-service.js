@@ -5,15 +5,11 @@ Fashion.post = (function () {
   return (url, data) => (last = last.catch(() => {}).then(() => Fashion.send(url, data)));
 })();
 
-Fashion.send = async function (url, data) {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'RequestVerificationToken': document.getElementById('siteHeader').dataset.token, 'X-Requested-With': 'fetch' },
-    body: new URLSearchParams(data)
-  });
-  if (!response.ok) throw new Error(response.status);
-  return response;
-};
+Fashion.send = (url, data) => Fashion.request(url, {
+  method: 'POST',
+  headers: { 'RequestVerificationToken': document.getElementById('siteHeader').dataset.token, 'X-Requested-With': 'fetch' },
+  body: new URLSearchParams(data)
+});
 
 /* Başqa tablara yeni sayğacları bildirir. */
 Fashion.tabs = 'BroadcastChannel' in window ? new BroadcastChannel('fs.shopping') : { postMessage() {} };
@@ -34,7 +30,7 @@ Fashion.CartService = (function () {
 
     /** { succeeded, message, count } */
     async add(variantId, quantity) {
-      const result = await (await Fashion.post(Fashion.config.routes.cartAdd, { variantId, quantity })).json();
+      const result = JSON.parse(await Fashion.post(Fashion.config.routes.cartAdd, { variantId, quantity }));
       setCount(result.count);
       return result;
     }

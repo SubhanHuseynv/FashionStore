@@ -9,6 +9,7 @@ public static class SettingsExtensions
         services.AddSingleton<StoreContext>();
         services.AddScoped<SettingsService>();
         services.AddScoped<DeliveryService>();
+        services.AddScoped<AboutService>();
         return services;
     }
 }

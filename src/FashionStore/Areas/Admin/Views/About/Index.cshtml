@@ -1,0 +1,52 @@
+@using FashionStore.Services.Images
+@model AboutForm
+@{
+    ViewData["Title"] = "Haqqımızda";
+    var photos = new (string Name, string Title, string Hint, AboutImageForm Image)[]
+    {
+        ("MainImage", "Böyük şəkil", "Üfüqi, 2000×1200 yaxşı görünür.", Model.MainImage),
+        ("LeftImage", "Aşağıda, sol şəkil", "Şaquli, 1200×1500 yaxşı görünür.", Model.LeftImage),
+        ("RightImage", "Aşağıda, sağ şəkil", "Üfüqi, 1600×1150 yaxşı görünür.", Model.RightImage)
+    };
+}
+<div class="content__head"><h1>Haqqımızda</h1><a class="content__action" asp-area="" asp-controller="Home" asp-action="About">Səhifəyə bax</a></div>
+<form class="settings" method="post" enctype="multipart/form-data" asp-action="Index">
+  <div asp-validation-summary="ModelOnly" class="form-error"></div>
+  <section class="panel" aria-labelledby="textTitle">
+    <h2 id="textTitle">Mətn</h2>
+    <div class="form-grid">
+      <div class="field field--wide"><label asp-for="Lead">Əsas mətn</label><textarea asp-for="Lead" rows="4" maxlength="600" required></textarea><small>Əvvəli axtarış sistemlərində təsvir kimi də görünür.</small><span asp-validation-for="Lead"></span></div>
+      <div class="field"><label asp-for="Title1">1-ci bölmə, başlıq</label><input asp-for="Title1" maxlength="80"><span asp-validation-for="Title1"></span></div>
+      <div class="field"><label asp-for="Text1">1-ci bölmə, mətn</label><textarea asp-for="Text1" rows="4" maxlength="1000"></textarea><span asp-validation-for="Text1"></span></div>
+      <div class="field"><label asp-for="Title2">2-ci bölmə, başlıq</label><input asp-for="Title2" maxlength="80"><span asp-validation-for="Title2"></span></div>
+      <div class="field"><label asp-for="Text2">2-ci bölmə, mətn</label><textarea asp-for="Text2" rows="4" maxlength="1000"></textarea><span asp-validation-for="Text2"></span></div>
+      <div class="field"><label asp-for="Title3">3-cü bölmə, başlıq</label><input asp-for="Title3" maxlength="80"><span asp-validation-for="Title3"></span></div>
+      <div class="field"><label asp-for="Text3">3-cü bölmə, mətn</label><textarea asp-for="Text3" rows="4" maxlength="1000"></textarea><span asp-validation-for="Text3"></span></div>
+    </div>
+    <p class="muted">Başlığı və mətni boş bölmə saytda göstərilmir. Burada yazdığınız qaytarma müddəti Ayarlar dəyişəndə özü yenilənmir.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="photosTitle">
+    <h2 id="photosTitle">Şəkillər</h2>
+    <p class="muted">JPG, PNG və ya WebP, hər biri @ImageUploader.MaxFileMegabytes MB-a qədər.</p>
+    <div class="form-grid form-grid--3">
+      @foreach (var (name, title, hint, image) in photos)
+      {
+        <div class="field">
+          <img class="form-banner" src="@ImageUrls.Sized(image.Url!, 800, .6m)" alt="Hazırkı şəkil: @title">
+          <label for="@(name)_File">@title</label>
+          <input id="@(name)_File" name="@(name).File" type="file" accept="@ImageUploader.Accept" data-max-mb="@ImageUploader.MaxFileMegabytes">
+          <small>@hint</small>
+          @if (!image.IsOriginal)
+          {
+            <label class="check"><input type="checkbox" name="@(name).Restore" value="true"> Hazır şəklə qayıt</label>
+          }
+          <label for="@(name)_Alt">Öz şəklinizin təsviri</label>
+          <input id="@(name)_Alt" name="@(name).Alt" value="@image.Alt" maxlength="300">
+          <span class="field-validation-error">@ViewData.ModelState.FieldError(name + ".Alt")</span>
+        </div>
+      }
+    </div>
+  </section>
+  <div class="actions"><button class="button" type="submit">Yadda saxla</button></div>
+</form>

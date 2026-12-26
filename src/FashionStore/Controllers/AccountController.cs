@@ -66,7 +66,7 @@ public class AccountController : Controller
         if (ModelState.IsValid)
         {
             if (await _accounts.LoginAsync(model)) return RedirectBack(model.ReturnUrl);
-            ModelState.AddModelError("Password", "E-poçt və ya şifrə yanlışdır. 5 uğursuz cəhddən sonra giriş 15 dəqiqə bağlanır.");
+            ModelState.AddModelError("Password", "E-poçt və ya şifrə yanlışdır, ya da e-poçt hələ təsdiqlənməyib. Yeni qeydiyyatdan keçmisinizsə, məktubdakı linki açın. 5 uğursuz cəhddən sonra giriş 15 dəqiqə bağlanır.");
         }
         return View(new AuthPageViewModel { ReturnUrl = model.ReturnUrl, LoginEmail = model.Email });
     }
@@ -82,12 +82,21 @@ public class AccountController : Controller
         if (ModelState.IsValid)
         {
             var result = await _accounts.RegisterAsync(model);
-            if (result.Succeeded) return RedirectBack(model.ReturnUrl);
+            if (result.Succeeded) return View("RegisterSent", model.Email!.Trim());
             foreach (var error in result.Errors)
                 ModelState.AddModelError(error.Code.StartsWith("Password") ? "Password" : "Email", error.Description);
         }
         return View("Login", new AuthPageViewModel { IsRegister = true, ReturnUrl = model.ReturnUrl, Register = model });
     }
+
+    [HttpGet("/hesab/tesdiq")]
+    public IActionResult ConfirmEmail(Guid userId, string? token, string? returnUrl) =>
+        View(new ConfirmEmailViewModel { UserId = userId, Token = token, ReturnUrl = returnUrl });
+
+    [LimitAttempts]
+    [HttpPost("/hesab/tesdiq")]
+    public async Task<IActionResult> ConfirmEmail(ConfirmEmailViewModel model) =>
+        ModelState.IsValid && Check(await _accounts.ConfirmEmailAsync(model)) ? RedirectBack(model.ReturnUrl) : View(model);
 
     [HttpPost("/hesab/cixis")]
     public async Task<IActionResult> Logout()

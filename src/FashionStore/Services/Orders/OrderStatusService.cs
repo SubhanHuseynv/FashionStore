@@ -18,7 +18,13 @@ public class OrderStatusService
 
     private readonly ApplicationDbContext _db;
 
-    public OrderStatusService(ApplicationDbContext db) => _db = db;
+    private readonly OrderEmails _emails;
+
+    public OrderStatusService(ApplicationDbContext db, OrderEmails emails)
+    {
+        _db = db;
+        _emails = emails;
+    }
 
     public Task<OperationResult> ChangeAsync(int orderId, OrderStatusForm form, Guid adminId) => RunAsync(orderId, form.Version, adminId, async (order, admin) =>
     {
@@ -49,6 +55,7 @@ public class OrderStatusService
 
         var isCritical = type is OrderStatusChangeType.Correction or OrderStatusChangeType.Reopened || (type == OrderStatusChangeType.Cancellation && from == OrderStatus.Shipped);
         Record(order, admin, type, from, payment, stock, reason, isCritical ? "OrderStatus" + type : null);
+        _emails.AddStatusChanged(order);
         return OperationResult.Success;
     });
 
@@ -79,6 +86,7 @@ public class OrderStatusService
         order.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
         await transaction.CommitAsync();
+        _emails.Wake();
         return result;
     }
 

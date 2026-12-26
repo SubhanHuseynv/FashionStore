@@ -50,7 +50,7 @@ public class GuestDataService
     }
 }
 
-/// <summary>Gündə bir dəfə köhnə qonaq səbətlərini silir.</summary>
+/// <summary>Gündə bir dəfə köhnə qonaq səbətlərini və təsdiqlənməmiş qeydiyyatları silir.</summary>
 public class GuestDataCleaner : BackgroundService
 {
     private readonly IServiceScopeFactory _scopes;
@@ -74,6 +74,8 @@ public class GuestDataCleaner : BackgroundService
                 await using var scope = _scopes.CreateAsyncScope();
                 var count = await GuestDataService.DeleteExpiredAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(), stoppingToken);
                 if (count > 0) _logger.LogInformation("Müddəti bitmiş {Count} qonaq səbəti və istək siyahısı silindi", count);
+                var accounts = await AccountService.DeleteUnconfirmedAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(), stoppingToken);
+                if (accounts > 0) _logger.LogInformation("Təsdiqlənməmiş {Count} qeydiyyat silindi", accounts);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

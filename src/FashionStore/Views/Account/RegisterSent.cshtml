@@ -1,0 +1,18 @@
+@model string
+@{
+    ViewData["Title"] = "E-poçtunuzu yoxlayın";
+    ViewData["Description"] = "Qeydiyyatı tamamlamaq üçün linki açın.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/content.css" asp-append-version="true">
+}
+
+<div class="account">
+  <partial name="_Photo" />
+  <div class="account__body">
+    <h1>E-poçtunuzu yoxlayın</h1>
+    <p role="status">@Model ünvanına məktub göndərdik. Qeydiyyatı tamamlamaq üçün məktubdakı linki 2 saat ərzində açın.</p>
+    <p>Məktub gəlməyibsə, spam qovluğuna baxın və ya bir az sonra yenidən qeydiyyatdan keçin.</p>
+    <p><a class="link-btn" asp-action="Login">Girişə qayıt</a></p>
+  </div>
+</div>

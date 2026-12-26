@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   bind('registerForm', {
     FirstName: 'name', LastName: 'name', Email: 'email', PhoneNumber: 'phone', Password: 'password', ConfirmPassword: samePassword
   });
+  bind('confirmForm', { Password: 'required' });
   bind('forgotForm', { Email: 'email' });
   bind('resetForm', { Password: 'password', ConfirmPassword: samePassword });
   bind('profileForm', { FirstName: 'name', LastName: 'name', PhoneNumber: 'phone', Address: 'address?' });

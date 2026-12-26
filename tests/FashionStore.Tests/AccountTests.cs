@@ -68,13 +68,12 @@ public class AccountTests : IClassFixture<DatabaseFixture>
     }
 
     [DatabaseFact]
-    public async Task Duplicate_email_is_rejected_even_in_parallel()
+    public async Task Parallel_registrations_make_one_account()
     {
         using var app = CreateApp();
         var email = NewEmail();
-        var responses = await Task.WhenAll(Enumerable.Range(0, 4).Select(i => RegisterAsync(CreateClient(app), i % 2 == 0 ? email : email.ToUpperInvariant())));
-        Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.Redirect));
-        Assert.Equal(3, responses.Count(r => r.StatusCode == HttpStatusCode.OK));
+        var responses = await Task.WhenAll(Enumerable.Range(0, 4).Select(i => SubmitRegistrationAsync(CreateClient(app), i % 2 == 0 ? email : email.ToUpperInvariant())));
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
         await using var db = _database.CreateContext();
         Assert.Equal(1, await db.Users.CountAsync(u => u.NormalizedEmail == email.ToUpperInvariant()));
     }
@@ -124,7 +123,7 @@ public class AccountTests : IClassFixture<DatabaseFixture>
     {
         using var app = CreateApp();
         var client = CreateClient(app);
-        foreach (var url in new[] { "/hesab/giris", "/hesab/qeydiyyat", "/hesab/cixis", "/hesab/sifre-berpasi", "/hesab/yeni-sifre" })
+        foreach (var url in new[] { "/hesab/giris", "/hesab/qeydiyyat", "/hesab/cixis", "/hesab/sifre-berpasi", "/hesab/yeni-sifre", "/hesab/tesdiq" })
             Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync(url, new FormUrlEncodedContent(new Dictionary<string, string> { ["Email"] = "a@b.az" }))).StatusCode);
     }
 

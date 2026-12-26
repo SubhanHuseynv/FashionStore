@@ -47,6 +47,15 @@ public class RegisterValidator : AbstractValidator<RegisterViewModel>
     }
 }
 
+public class ConfirmEmailValidator : AbstractValidator<ConfirmEmailViewModel>
+{
+    public ConfirmEmailValidator()
+    {
+        RuleLevelCascadeMode = CascadeMode.Stop;
+        RuleFor(m => m.Password).NotEmpty().WithMessage("Bu sahəni doldurun.").MaximumLength(128).WithMessage("Şifrə ən çoxu 128 simvol ola bilər.");
+    }
+}
+
 public class ForgotPasswordValidator : AbstractValidator<ForgotPasswordViewModel>
 {
     public ForgotPasswordValidator()

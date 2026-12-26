@@ -40,11 +40,13 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 - Alıcının gördüyü məbləğ dəyişibsə, sifariş yaranmır: yeni məbləğ göstərilir və təsdiq yenidən istənilir.
 - Formanın təsadüfi tokeni həm təkrar göndərmənin qarşısını alır, həm də sifariş linkidir (`/sifaris/izle?token=`). Bazada yalnız hash var, sifariş nömrəsi giriş vermir. Link telefon və ünvanı göstərmir.
 - Təsdiq məktubu yalnız e-poçt yazılanda göndərilir, linki `Site:BaseUrl`-dən qurulur.
+- Hər yeni sifarişdə ayarlardakı əlaqə e-poçtuna bildiriş gedir. Ünvan boşdursa, bildiriş yoxdur və bu, loga yazılır.
+- Status dəyişəndə müştəriyə məktub gedir (sifarişdə e-poçt varsa). Adminin yazdığı səbəb daxili qeyddir, məktuba düşmür. Qonağın izləmə linki yalnız təsdiq məktubundadır, çünki bazada onun yalnız hash-i var.
 
 ## Müştəri hesabı və rəylər
 
 - Sifariş sorğusu həmişə `UserId` ilə süzülür: başqasının sifarişi 404 qaytarır. Müştəri düzəlişin səbəbini və adminin adını görmür.
-- Qonaq sifarişi eyni e-poçtla açılmış hesaba avtomatik bağlanmır, çünki e-poçtun sahibi təsdiqlənmir.
+- Qonaq sifarişi eyni e-poçtla açılmış hesaba avtomatik bağlanmır, çünki checkout-da yazılan e-poçt təsdiqlənmir.
 - Şifrə dəyişmək üçün cari şifrə lazımdır, səhv cəhdlər girişdəki kimi sayılır. E-poçt ünvanı hesabdan dəyişdirilmir.
 - Rəyi yalnız məhsulu hesabı ilə alıb təhvil götürmüş müştəri yazır, hər məhsula bir dəfə. Yeni və dəyişdirilmiş rəy admin təsdiqləyənə qədər görünmür. Saytda ad və soyadın ilk hərfi göstərilir.
 - Müştəri mətni arada dəyişibsə, admin köhnə mətni təsdiqləyə bilmir.
@@ -64,6 +66,7 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 - Yazı və fon rənglərinin kontrastı ən azı 4,5 olmalıdır.
 - Bir şəhər yalnız bir çatdırılma üsuluna aiddir. Şəhəri olan ən azı bir aktiv üsul həmişə qalır.
 - Dəyişikliklər `AuditLogs`-a yazılır.
+- "Haqqımızda" səhifəsinin mətni və üç şəkli `/admin/haqqimizda` bölməsindən dəyişir. Admin saxlayana qədər və baza işləməyəndə dizaynın hazır məzmunu göstərilir.
 
 ## Admin paneldə müştərilər
 
@@ -97,6 +100,10 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 
 ## Hesab təhlükəsizliyi
 
+- Hesab yalnız e-poçtdakı link açılıb qeydiyyat şifrəsi yazılandan sonra işləyir. Şifrə ona görə istənilir ki, başqasının ünvanı ilə qeydiyyatdan keçən şəxs ünvan sahibinin bir kliki ilə işlək hesab almasın.
+- Qeydiyyat ünvanla hesabın olub-olmadığını bildirmir: cavab eynidir, hesab varsa sahibinə "hesabınız artıq var" məktubu gedir. Bir ünvana saatda ən çoxu 3 məktub (`RateLimit:RegistrationsPerHour`).
+- Təsdiqlənməmiş hesabı yeni qeydiyyat əvəz edir, 7 gündən sonra isə silinir. Bərpa linki də ünvanı təsdiqləyir.
+- Admin sessiyası brauzer bağlananda, 2 saat istifadə olunmayanda və istənilən halda 12 saatdan sonra bitir. Müştəri sessiyası 14 gündür.
 - Giriş xətası səbəbi bildirmir. 5 səhv cəhddən sonra hesab 15 dəqiqə bağlanır, bir IP-dən dəqiqədə ən çoxu 10 form qəbul olunur.
 - Şifrə dəyişəndə və ya hesab deaktiv olanda digər sessiyalar bir dəqiqəyə qədər bağlanır.
 - Bərpa linki 2 saat etibarlıdır və bir dəfə işləyir. E-poçt ünvanı və link loga yazılmır.
@@ -105,7 +112,8 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 - Bir hesaba saatda ən çoxu 3 bərpa məktubu gedir (`RateLimit:PasswordResetsPerHour`), hədd istifadəçiyə bildirilmir. Bir IP-dən saatda ən çoxu 20 sifariş qəbul olunur (`RateLimit:OrdersPerHour`).
 - Production-da yalnız `Site:BaseUrl` domeni (www ilə və onsuz) cavab alır. Əlavə domenlər `AllowedHosts` ilə verilir.
 - `SecurityTests` bütün admin ünvanlarını və POST sorğularını routing-dən götürüb yoxlayır: yeni səhifə icazəsiz və ya CSRF-siz qala bilməz.
-- Səbət və istək siyahısı üçün ayrıca limit var: bir IP-dən dəqiqədə 120 dəyişiklik (`RateLimit:CartChangesPerMinute`). IPv6-da limit /64 şəbəkəyə görədir.
+- Səbət və istək siyahısı üçün ayrıca limit var: bir IP-dən dəqiqədə 120 dəyişiklik (`RateLimit:CartChangesPerMinute`). Axtarış və ölçü, rəng, qiymət filterləri üçün də: dəqiqədə 120 (`RateLimit:SearchesPerMinute`). IPv6-da limit /64 şəbəkəyə görədir.
+- Brauzerdəki sorğular 15 saniyədən sonra dayandırılır, düymələr bağlı qalmır. Limit keçiləndə mesaj "bir dəqiqə gözləyin" deyir.
 
 ## Məktub növbəsi
 

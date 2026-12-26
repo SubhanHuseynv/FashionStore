@@ -33,7 +33,7 @@
               <td>@row.Email</td>
               <td class="nowrap">@row.PhoneNumber</td>
               <td class="nowrap">@StoreClock.ToLocal(row.CreatedAt).ToString("dd.MM.yyyy")</td>
-              <td><span class="status status--@(row.IsActive ? "delivered" : "cancelled")">@(row.IsActive ? "Aktiv" : "Deaktiv")</span></td>
+              <td><span class="status status--@row.StatusStyle">@row.StatusName</span></td>
               <td class="num">@row.OrderCount</td>
               <td class="num">@Store.Money(row.Spent)</td>
             </tr>

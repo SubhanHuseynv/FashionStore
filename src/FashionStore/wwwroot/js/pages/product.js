@@ -55,8 +55,8 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const { succeeded, message } = await CartService.add(variant.id, quantity);
       components.toast(message || 'Səbətə əlavə olundu.', succeeded || CartService.count() ? { href: config.routes.cart, text: 'Səbətə bax' } : null);
-    } catch {
-      components.toast('Səbətə əlavə olunmadı. Səhifəni yeniləyib təkrar cəhd edin.');
+    } catch (error) {
+      components.toast(Fashion.errorText(error, 'Səbətə əlavə olunmadı. Səhifəni yeniləyib təkrar cəhd edin.'));
     } finally {
       submit.disabled = false;
     }

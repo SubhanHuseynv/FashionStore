@@ -3,13 +3,11 @@
 window.Fashion = window.Fashion || {};
 
 Fashion.config = {
-  currency: 'AZN',
   maxQuantity: 10,
   lowStock: 5,
+  requestTimeout: 15000,
   assetRoot: '/',
   routes: {
-    home: '/',
-    shop: '/magaza',
     cart: '/sebet',
     cartAdd: '/sebet/elave',
     wishlist: '/istek-siyahisi',

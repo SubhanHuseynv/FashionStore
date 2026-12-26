@@ -1,7 +1,9 @@
+@model AboutViewModel
 @{
     ViewData["Title"] = "Haqqımızda";
-    ViewData["Description"] = $"{Store.Name}: Bakıda qurulmuş kişi və qadın geyimləri brendi.";
+    ViewData["Description"] = Seo.Shorten(Model.Lead);
     ViewData["Canonical"] = "/haqqimizda";
+    ViewData["Image"] = Model.Main.Url;
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/pages/content.css" asp-append-version="true">
@@ -9,40 +11,29 @@
 
 <div class="container">
   <div class="page-head"><h1>Haqqımızda</h1></div>
-  <p class="about-lead">@Store.Name Bakıda qurulub. Biz çox yox, yerində geyim hazırlayırıq: hər mövsüm bir-biri ilə uyğunlaşan kiçik kolleksiya, neytral rənglər, uzun ömürlü parçalar.</p>
+  <p class="about-lead">@Model.Lead</p>
 </div>
 <div class="about-photo">
-  <img src="https://images.unsplash.com/photo-1763152750611-fea3ec4b914c?auto=format&amp;q=75&amp;fit=crop&amp;w=1500&amp;h=900"
-        srcset="https://images.unsplash.com/photo-1763152750611-fea3ec4b914c?auto=format&amp;q=75&amp;fit=crop&amp;w=900&amp;h=540 900w,
-                https://images.unsplash.com/photo-1763152750611-fea3ec4b914c?auto=format&amp;q=75&amp;fit=crop&amp;w=1500&amp;h=900 1500w,
-                https://images.unsplash.com/photo-1763152750611-fea3ec4b914c?auto=format&amp;q=75&amp;fit=crop&amp;w=2200&amp;h=1320 2200w"
-        sizes="100vw" width="1500" height="900" alt="Açıq rəngli palto geyinmiş qadın, dağ mənzərəsi, ağ-qara foto" loading="lazy">
+  <img src="@ImageUrls.Sized(Model.Main.Url, 1500, .6m)" srcset="@ImageUrls.SrcSet(Model.Main.Url, .6m, 900, 1500, 2200)"
+        sizes="100vw" width="1500" height="900" alt="@Model.Main.Alt" loading="lazy">
 </div>
-<div class="container section about-text">
-  <div>
-    <h2>Parça</h2>
-    <p>Əsas materiallarımız pambıq, kətan, yun və sıx denimdir. Parçanı əvvəlcə toxunuşuna, sonra yuyulandan sonrakı görünüşünə görə seçirik.</p>
+@if (Model.Sections.Count > 0)
+{
+  <div class="container section about-text">
+    @foreach (var part in Model.Sections)
+    {
+      <div>
+        @if (part.Title != null) { <h2>@part.Title</h2> }
+        @if (part.Text != null) { <p>@part.Text</p> }
+      </div>
+    }
   </div>
-  <div>
-    <h2>Biçim</h2>
-    <p>Qəlibləri mövsümdən mövsümə dəyişmirik, təkmilləşdiririk. Bu il aldığınız şalvar gələn ilin pencəyi ilə də geyiniləcək.</p>
-  </div>
-  <div>
-    <h2>Xidmət</h2>
-    <p>@(Store.Settings.ReturnPeriodDays > 0 ? $"Ölçü uyğun gəlməsə, {Store.Settings.ReturnPeriodDays} gün ərzində dəyişirik." : "") Sifarişi qapıda, məhsulu gördükdən sonra ödəyirsiniz.</p>
-  </div>
-</div>
-<div class="container about-pair">
-  <img src="https://images.unsplash.com/photo-1606707951429-5dbb61ab34c2?auto=format&amp;q=75&amp;fit=crop&amp;w=900&amp;h=1125"
-        srcset="https://images.unsplash.com/photo-1606707951429-5dbb61ab34c2?auto=format&amp;q=75&amp;fit=crop&amp;w=500&amp;h=625 500w,
-                https://images.unsplash.com/photo-1606707951429-5dbb61ab34c2?auto=format&amp;q=75&amp;fit=crop&amp;w=900&amp;h=1125 900w,
-                https://images.unsplash.com/photo-1606707951429-5dbb61ab34c2?auto=format&amp;q=75&amp;fit=crop&amp;w=1200&amp;h=1500 1200w"
-        sizes="(min-width: 900px) 40vw, 45vw" width="900" height="1125" alt="Yumşaq bej trikotajın yaxın planı" loading="lazy">
-  <img src="https://images.unsplash.com/photo-1504563126294-c4df6546b61e?auto=format&amp;q=75&amp;fit=crop&amp;w=1100&amp;h=792"
-        srcset="https://images.unsplash.com/photo-1504563126294-c4df6546b61e?auto=format&amp;q=75&amp;fit=crop&amp;w=600&amp;h=432 600w,
-                https://images.unsplash.com/photo-1504563126294-c4df6546b61e?auto=format&amp;q=75&amp;fit=crop&amp;w=1100&amp;h=792 1100w,
-                https://images.unsplash.com/photo-1504563126294-c4df6546b61e?auto=format&amp;q=75&amp;fit=crop&amp;w=1600&amp;h=1152 1600w"
-        sizes="(min-width: 900px) 58vw, 55vw" width="1100" height="792" alt="Sahildə uzun kətan don geyinmiş qadın" loading="lazy">
+}
+<div class="container about-pair@(Model.Sections.Count == 0 ? " section" : null)">
+  <img src="@ImageUrls.Sized(Model.Left.Url, 900, 1.25m)" srcset="@ImageUrls.SrcSet(Model.Left.Url, 1.25m, 500, 900, 1200)"
+        sizes="(min-width: 900px) 40vw, 45vw" width="900" height="1125" alt="@Model.Left.Alt" loading="lazy">
+  <img src="@ImageUrls.Sized(Model.Right.Url, 1100, .72m)" srcset="@ImageUrls.SrcSet(Model.Right.Url, .72m, 600, 1100, 1600)"
+        sizes="(min-width: 900px) 58vw, 55vw" width="1100" height="792" alt="@Model.Right.Alt" loading="lazy">
 </div>
 <div class="container section">
   <a class="btn" asp-controller="Shop" asp-action="Index">Kolleksiyaya bax</a>

@@ -23,6 +23,18 @@ public class StoreSettingsConfiguration : IEntityTypeConfiguration<StoreSettings
     }
 }
 
+public class AboutPageConfiguration : IEntityTypeConfiguration<AboutPage>
+{
+    public void Configure(EntityTypeBuilder<AboutPage> builder)
+    {
+        builder.Property(a => a.Id).ValueGeneratedNever();
+        builder.Property(a => a.Lead).HasMaxLength(600);
+        foreach (var title in new[] { nameof(AboutPage.Title1), nameof(AboutPage.Title2), nameof(AboutPage.Title3) }) builder.Property(title).HasMaxLength(80);
+        foreach (var text in new[] { nameof(AboutPage.Text1), nameof(AboutPage.Text2), nameof(AboutPage.Text3) }) builder.Property(text).HasMaxLength(1000);
+        builder.HasCheckConstraint("CK_AboutPages_SingleRow", "\"Id\" = 1");
+    }
+}
+
 public class BannerConfiguration : IEntityTypeConfiguration<Banner>
 {
     public void Configure(EntityTypeBuilder<Banner> builder)

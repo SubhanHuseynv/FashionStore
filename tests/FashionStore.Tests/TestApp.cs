@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
+using FashionStore.Services;
 using FashionStore.Services.Email;
 using FashionStore.Services.Images;
 using Microsoft.AspNetCore.Hosting;
@@ -21,11 +22,15 @@ internal static class TestApp
 
     public sealed class FakeEmailSender : IEmailSender
     {
+        /// <summary>Qeydiyyat az qala hər testdə var, ona görə təsdiq məktubları Sent-ə düşmür.</summary>
+        public static ConcurrentDictionary<string, string> Confirmations { get; } = new(StringComparer.OrdinalIgnoreCase);
+
         public ConcurrentQueue<EmailMessage> Sent { get; } = new();
 
         public Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
         {
-            Sent.Enqueue(message);
+            if (message.Subject == AccountService.ConfirmationSubject) Confirmations[message.To] = message.Html;
+            else Sent.Enqueue(message);
             return Task.CompletedTask;
         }
     }
@@ -105,10 +110,32 @@ internal static class TestApp
 
     public static string NewEmail() => $"{Guid.NewGuid():N}@mail.az";
 
-    public static Task<HttpResponseMessage> RegisterAsync(HttpClient client, string email, string returnUrl = "") => PostAsync(client, "/hesab/qeydiyyat", new
+    /// <summary>Yalnız qeydiyyat forması: hesab hələ təsdiqlənməyib.</summary>
+    public static Task<HttpResponseMessage> SubmitRegistrationAsync(HttpClient client, string email, string returnUrl = "", string password = Password) => PostAsync(client, "/hesab/qeydiyyat", new
     {
-        FirstName = "Aysel", LastName = "Məmmədova", Email = email, PhoneNumber = "050 123 45 67", Password, ConfirmPassword = Password, ReturnUrl = returnUrl
+        FirstName = "Aysel", LastName = "Məmmədova", Email = email, PhoneNumber = "050 123 45 67", Password = password, ConfirmPassword = password, ReturnUrl = returnUrl
     });
+
+    /// <summary>Ünvana göndərilən son təsdiq linki (yol və parametrlər).</summary>
+    public static async Task<string> ConfirmationLinkAsync(string email)
+    {
+        for (var i = 0; i < 200; i++, await Task.Delay(25))
+            if (FakeEmailSender.Confirmations.TryGetValue(email, out var html)) return new Uri(System.Net.WebUtility.HtmlDecode(Regex.Match(html, "href=\"([^\"]+)\"").Groups[1].Value)).PathAndQuery;
+        throw new InvalidOperationException("Təsdiq məktubu gəlmədi.");
+    }
+
+    public static Task<HttpResponseMessage> ConfirmAsync(HttpClient client, string link, string password)
+    {
+        var query = System.Web.HttpUtility.ParseQueryString(new Uri("https://localhost" + link).Query);
+        return PostAsync(client, "/hesab/tesdiq", new { UserId = query["userId"], Token = query["token"], ReturnUrl = query["returnUrl"], Password = password }, link);
+    }
+
+    /// <summary>Qeydiyyat, e-poçtun təsdiqi və giriş.</summary>
+    public static async Task<HttpResponseMessage> RegisterAsync(HttpClient client, string email)
+    {
+        await SubmitRegistrationAsync(client, email);
+        return await ConfirmAsync(client, await ConfirmationLinkAsync(email), Password);
+    }
 
     public static Task<HttpResponseMessage> LoginAsync(HttpClient client, string email, string password, string returnUrl = "") =>
         PostAsync(client, "/hesab/giris", new { Email = email, Password = password, ReturnUrl = returnUrl });

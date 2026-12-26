@@ -1,3 +1,9 @@
+using FashionStore.Services.Email;
+using FashionStore.Services.Orders;
+using FashionStore.Services.Settings;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 using FashionStore.Data;
 using FashionStore.Models.Entities;
 using FashionStore.Models.Enums;
@@ -8,6 +14,11 @@ namespace FashionStore.Tests;
 internal static class TestData
 {
     /// <summary>Verilmiş variantdan bir ədəd alan, tarixçəsi olan qonaq sifarişi.</summary>
+    /// <summary>Xidməti saytsız yoxlayan testlər üçün: məktub növbəyə yazılır, göndərilmir.</summary>
+    public static OrderEmails Emails(ApplicationDbContext db) => new(db,
+        new EmailQueue(null!, null!, null!, new EphemeralDataProtectionProvider(), NullLogger<EmailQueue>.Instance),
+        new StoreContext(null!, NullLogger<StoreContext>.Instance), new ConfigurationBuilder().Build(), NullLogger<OrderEmails>.Instance);
+
     public static async Task<Order> AddOrderAsync(ApplicationDbContext db, int variantId)
     {
         var variant = await db.ProductVariants.Include(v => v.Product).Include(v => v.Size).Include(v => v.Color).SingleAsync(v => v.Id == variantId);

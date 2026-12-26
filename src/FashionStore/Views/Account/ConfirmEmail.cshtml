@@ -1,0 +1,36 @@
+@model ConfirmEmailViewModel
+@{
+    ViewData["Title"] = "E-poçtun təsdiqi";
+    ViewData["Description"] = "Qeydiyyatı tamamlayın.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/content.css" asp-append-version="true">
+}
+
+<div class="account">
+  <partial name="_Photo" />
+  <div class="account__body">
+    <h1>E-poçtun təsdiqi</h1>
+    <form id="confirmForm" asp-action="ConfirmEmail" method="post" novalidate>
+      <input type="hidden" name="UserId" value="@Model.UserId">
+      <input type="hidden" name="Token" value="@Model.Token">
+      <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl">
+      @if (ViewData.ModelState.FieldError("Token") is { } tokenError)
+      {
+        <p role="alert">@tokenError <a class="link-btn" asp-action="Register">Yenidən qeydiyyat</a></p>
+      }
+      <p>Qeydiyyatda seçdiyiniz şifrəni yazın.</p>
+      <div class="field">
+        <label for="confirmPassword">Şifrə</label>
+        <input id="confirmPassword" name="Password" type="password" autocomplete="current-password" required>
+        <p class="field__error" data-error-for="Password">@ViewData.ModelState.FieldError("Password")</p>
+      </div>
+      <button class="btn" type="submit">Təsdiqlə və daxil ol</button>
+      <p><a class="link-btn" asp-action="ForgotPassword">Şifrəni unutmuşam</a></p>
+    </form>
+  </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/account.js" asp-append-version="true"></script>
+}

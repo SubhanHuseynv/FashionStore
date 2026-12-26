@@ -70,3 +70,21 @@ public class DeliveryFormValidator : AbstractValidator<DeliveryForm>
             .Must((m, _) => m.CityNames.All(c => c.Length is >= 2 and <= 60)).WithMessage("Hər sətirdə 2–60 simvolluq bir şəhər adı olmalıdır.");
     }
 }
+
+public class AboutFormValidator : AbstractValidator<AboutForm>
+{
+    public AboutFormValidator()
+    {
+        RuleLevelCascadeMode = CascadeMode.Stop;
+        RuleFor(m => m.Lead).Must(t => !string.IsNullOrWhiteSpace(t)).WithMessage("Bu sahəni doldurun.").OptionalText(600);
+        RuleFor(m => m.Title1).OptionalText(80);
+        RuleFor(m => m.Text1).OptionalText(1000);
+        RuleFor(m => m.Title2).OptionalText(80);
+        RuleFor(m => m.Text2).OptionalText(1000);
+        RuleFor(m => m.Title3).OptionalText(80);
+        RuleFor(m => m.Text3).OptionalText(1000);
+        RuleFor(m => m.MainImage.Alt).OptionalText(300);
+        RuleFor(m => m.LeftImage.Alt).OptionalText(300);
+        RuleFor(m => m.RightImage.Alt).OptionalText(300);
+    }
+}

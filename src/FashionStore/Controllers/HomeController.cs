@@ -1,5 +1,6 @@
 using FashionStore.Services.Catalog;
 using FashionStore.Services.Marketing;
+using FashionStore.Services.Settings;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FashionStore.Controllers;
@@ -14,5 +15,5 @@ public class HomeController : Controller
     }
 
     [HttpGet("/haqqimizda")]
-    public IActionResult About() => View();
+    public async Task<IActionResult> About([FromServices] AboutService about, CancellationToken cancellationToken) => View(await about.GetAsync(cancellationToken));
 }

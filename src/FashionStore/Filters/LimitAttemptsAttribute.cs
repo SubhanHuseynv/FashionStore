@@ -15,7 +15,11 @@ public enum AttemptKind
     /// <summary>Göndərilmiş sifarişlər (RateLimit:OrdersPerHour): saxta sifariş axını stoku boşaltmasın.</summary>
     Order,
     /// <summary>Bir hesaba göndərilən şifrə bərpası məktubları (RateLimit:PasswordResetsPerHour).</summary>
-    PasswordReset
+    PasswordReset,
+    /// <summary>Bir ünvana göndərilən qeydiyyat məktubları (RateLimit:RegistrationsPerHour).</summary>
+    Registration,
+    /// <summary>Axtarış və filterlər (RateLimit:SearchesPerMinute): hər biri bazaya bir neçə ağır sorğudur.</summary>
+    Search
 }
 
 /// <summary>Bir IP ünvanından və ya bir hesab üçün müəyyən müddətdə qəbul olunan sorğuların sayı.</summary>
@@ -31,7 +35,9 @@ public sealed class AttemptLimiter : IDisposable
             [AttemptKind.Form] = (configuration.GetValue("RateLimit:AccountFormsPerMinute", 10), minute),
             [AttemptKind.Cart] = (configuration.GetValue("RateLimit:CartChangesPerMinute", 120), minute),
             [AttemptKind.Order] = (configuration.GetValue("RateLimit:OrdersPerHour", 20), hour),
-            [AttemptKind.PasswordReset] = (configuration.GetValue("RateLimit:PasswordResetsPerHour", 3), hour)
+            [AttemptKind.PasswordReset] = (configuration.GetValue("RateLimit:PasswordResetsPerHour", 3), hour),
+            [AttemptKind.Registration] = (configuration.GetValue("RateLimit:RegistrationsPerHour", 3), hour),
+            [AttemptKind.Search] = (configuration.GetValue("RateLimit:SearchesPerMinute", 120), minute)
         };
         _limiter = PartitionedRateLimiter.Create<(AttemptKind Kind, string Key), (AttemptKind, string)>(key => RateLimitPartition.GetSlidingWindowLimiter(key, _ =>
             new SlidingWindowRateLimiterOptions { PermitLimit = limits[key.Kind].Count, Window = limits[key.Kind].Window, SegmentsPerWindow = 6, QueueLimit = 0 }));
@@ -64,10 +70,14 @@ public sealed class LimitAttemptsAttribute : Attribute, IResourceFilter
 {
     private readonly AttemptKind _kind;
 
+    /// <summary>Verilibsə, yalnız bu sorğu parametrlərindən biri olanda sayılır.</summary>
+    public string[] WhenQuery { get; set; } = Array.Empty<string>();
+
     public LimitAttemptsAttribute(AttemptKind kind = AttemptKind.Form) => _kind = kind;
 
     public void OnResourceExecuting(ResourceExecutingContext context)
     {
+        if (WhenQuery.Length > 0 && !WhenQuery.Any(context.HttpContext.Request.Query.ContainsKey)) return;
         var limiter = context.HttpContext.RequestServices.GetRequiredService<AttemptLimiter>();
         if (!limiter.TryAcquire(_kind, context.HttpContext.Connection.RemoteIpAddress)) context.Result = new StatusCodeResult(StatusCodes.Status429TooManyRequests);
     }

@@ -1,13 +1,10 @@
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Encodings.Web;
 using FashionStore.Data;
 using FashionStore.Extensions;
 using FashionStore.Models.Entities;
 using FashionStore.Models.Enums;
 using FashionStore.Models.ViewModels;
-using FashionStore.Services.Email;
-using FashionStore.Services.Settings;
 using FashionStore.Services.Shopping;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,18 +17,14 @@ public class CheckoutService
 
     private readonly ApplicationDbContext _db;
     private readonly CartService _cart;
-    private readonly EmailQueue _emails;
-    private readonly StoreContext _store;
-    private readonly IConfiguration _configuration;
+    private readonly OrderEmails _emails;
     private readonly ILogger<CheckoutService> _logger;
 
-    public CheckoutService(ApplicationDbContext db, CartService cart, EmailQueue emails, StoreContext store, IConfiguration configuration, ILogger<CheckoutService> logger)
+    public CheckoutService(ApplicationDbContext db, CartService cart, OrderEmails emails, ILogger<CheckoutService> logger)
     {
         _db = db;
         _cart = cart;
         _emails = emails;
-        _store = store;
-        _configuration = configuration;
         _logger = logger;
     }
 
@@ -135,7 +128,8 @@ public class CheckoutService
 
         _db.Orders.Add(order);
         _db.CartItems.RemoveRange(stored.Items.Where(i => ids.Contains(i.ProductVariantId)).ToList()); // satışda olmayan sətir səbətdə qalır
-        if (order.Email != null) _emails.Add(_db, CreateEmail(order, form.Token!));
+        await _db.SaveChangesAsync();
+        _emails.AddCreated(order, form.Token!); // sifarişin Id-si yalnız indi məlumdur, tranzaksiya eynidir
         await _db.SaveChangesAsync();
         await transaction.CommitAsync();
         _emails.Wake();
@@ -149,20 +143,6 @@ public class CheckoutService
         if (!SecretToken.IsValid(token)) return null;
         var hash = SecretToken.Hash(token!);
         return await _db.Orders.Where(o => o.AccessTokenHash == hash).Select(OrderQueryService.ToView).SingleOrDefaultAsync(cancellationToken);
-    }
-
-    private EmailMessage CreateEmail(Order order, string token)
-    {
-        static string E(string text) => HtmlEncoder.Default.Encode(text);
-        var html = new StringBuilder($"<p>Salam, {E(order.FirstName)}.</p><p>{order.OrderNumber} nömrəli sifarişiniz qəbul olundu.</p><table cellpadding=\"6\">");
-        foreach (var item in order.Items)
-            html.Append($"<tr><td>{E(item.ProductName)}<br><small>{E(item.Color)}, ölçü {E(item.Size)}, {item.Quantity} ədəd</small></td><td align=\"right\">{_store.Money(item.TotalPrice)}</td></tr>");
-        html.Append($"<tr><td>Çatdırılma: {E(order.DeliveryMethodName)}</td><td align=\"right\">{(order.DeliveryFee == 0 ? "Pulsuz" : _store.Money(order.DeliveryFee))}</td></tr>")
-            .Append($"<tr><td><b>Ödəniləcək</b></td><td align=\"right\"><b>{_store.Money(order.TotalAmount)}</b></td></tr></table><p>Ödənişi məhsulları təhvil alarkən nağd edəcəksiniz.</p>");
-        var baseUrl = _configuration["Site:BaseUrl"]; // Host başlığından götürülmür, çünki onu göndərən dəyişə bilər
-        if (string.IsNullOrWhiteSpace(baseUrl)) _logger.LogWarning("Site:BaseUrl təyin edilməyib, sifariş məktubuna link qoyulmadı.");
-        else html.Append($"<p><a href=\"{E($"{baseUrl.TrimEnd('/')}/sifaris/izle?token={token}")}\">Sifarişin vəziyyətinə baxın</a>. Bu linki başqasına göndərməyin.</p>");
-        return new EmailMessage(order.Email!, $"Sifariş {order.OrderNumber} qəbul olundu", html.ToString());
     }
 
     private static string? NullIfEmpty(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();

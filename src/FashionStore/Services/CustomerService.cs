@@ -35,7 +35,7 @@ public class CustomerService
 
     private Expression<Func<ApplicationUser, CustomerRow>> ToRow => u => new CustomerRow(u.Id, u.FullName, u.Email, u.PhoneNumber, u.CreatedAt,
         _db.Orders.Count(o => o.UserId == u.Id),
-        _db.Orders.Where(o => o.UserId == u.Id && o.Status == OrderStatus.Delivered && o.PaymentStatus == PaymentStatus.Paid).Sum(o => o.TotalAmount), u.IsActive);
+        _db.Orders.Where(o => o.UserId == u.Id && o.Status == OrderStatus.Delivered && o.PaymentStatus == PaymentStatus.Paid).Sum(o => o.TotalAmount), u.IsActive, u.EmailConfirmed);
 
     public async Task<CustomerListViewModel> GetListAsync(CustomerFilter filter, CancellationToken cancellationToken)
     {

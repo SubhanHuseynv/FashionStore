@@ -144,7 +144,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .actions--end { justify-content: flex-end; flex-wrap: nowrap; }
 
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; max-width: 56rem; }
-.field { display: grid; gap: .25rem; align-content: start; font-size: .875rem; color: var(--muted); min-width: 0; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; align-content: start; font-size: .875rem; color: var(--muted); min-width: 0; }
 .field--wide { grid-column: 1 / -1; }
 .field--grow { flex: 1 1 14rem; }
 .field input:not([type=checkbox]):not([type=file]), .field select, .field textarea, .row-form input:not([type=color]), .input--sku {
@@ -204,6 +204,7 @@ input[type=checkbox] { width: 1.125rem; height: 1.125rem; accent-color: var(--ac
 .form-logo { height: 2.5rem; width: auto; max-width: 14rem; object-fit: contain; }
 .field input[type=color]:not([type=checkbox]):not([type=file]) { width: 4rem; padding: .125rem; cursor: pointer; }
 .form-banner { width: 100%; max-width: 24rem; max-height: 14rem; object-fit: cover; border-radius: .375rem; }
+.form-grid--3 .form-banner { aspect-ratio: 5 / 3; }
 .form-note { margin: .875rem 0; }
 .picker { display: grid; gap: .75rem; }
 .picker legend { padding: 0 0 .5rem; font-weight: 600; }

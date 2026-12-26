@@ -51,7 +51,9 @@ Development-də SMTP təyin edilməyibsə, məktublar `src/FashionStore/mail/` q
 
 Mağazanın adı, loqosu, rəngləri, əlaqə məlumatları və çatdırılma şərtləri admin paneldə dəyişir: `/admin/ayarlar`, `/admin/catdirilma`.
 
-Production-da `Site:BaseUrl` (məsələn, `https://magaza.az`) mütləqdir: şifrə bərpası linki yalnız bu ünvanla qurulur və sayt yalnız bu domenə (www ilə və onsuz) cavab verir. Başqa domenlər də lazımdırsa, hamısını `AllowedHosts` ilə yazın: `magaza.az;www.magaza.az;magaza.com`.
+Ayarlardakı əlaqə e-poçtunu mütləq yazın: yeni sifarişlər və əlaqə formundan mesajlar bu ünvana göndərilir. Müştəri sifariş təsdiqini və hər status dəyişikliyini məktubla alır (e-poçt yazıbsa).
+
+Production-da `Site:BaseUrl` (məsələn, `https://magaza.az`) mütləqdir: qeydiyyatın təsdiqi və şifrə bərpası linkləri yalnız bu ünvanla qurulur və sayt yalnız bu domenə (www ilə və onsuz) cavab verir. Başqa domenlər də lazımdırsa, hamısını `AllowedHosts` ilə yazın: `magaza.az;www.magaza.az;magaza.com`.
 
 Məktublar bazadakı növbədən göndərilir və Data Protection açarı ilə şifrələnir. Serverdə bu açarlar qalıcı qovluqda olmalıdır (konteynerdə volume, `DataProtection__KeysPath`), əks halda yenidən yerləşdirəndə növbədəki məktublar açılmır və istifadəçilər hesabdan çıxır.
 
@@ -95,7 +97,7 @@ Kod dəyişmir: hər mağazanın öz bazası, environment variable-ları və aç
 1. Aşağıdakı "Serverə yerləşdirmə" addımlarını yeni baza və domen ilə təkrarlayın.
 2. `/admin/ayarlar`: ad, loqo, rənglər, valyuta, əlaqə məlumatları, SEO başlığı və təsviri. `/admin/catdirilma`: qiymətlər və şəhərlər.
 3. Kateqoriya, məhsul və bannerləri admin paneldən əlavə edin. `seed-demo` yalnız təqdimat üçündür, sonra `clean-demo` ilə silinir.
-4. "Haqqımızda" səhifəsinin mətni paneldən dəyişmir: `src/FashionStore/Views/Home/About.cshtml`.
+4. `/admin/haqqimizda`: "Haqqımızda" səhifəsinin mətni və şəkilləri. Saxlayana qədər hazır mətn görünür.
 
 ## Serverə yerləşdirmə
 
@@ -131,6 +133,7 @@ Serverdə ardıcıllıq (hər yeniləmədə 1, 2, 3 və 5):
 | `Smtp__FromName` | yox | Boşdursa, mağazanın adı |
 | `AllowedHosts` | yox | Əlavə domenlər, `;` ilə |
 | `Proxy__Trusted` | yox | Proxy başqa serverdədirsə, onun ünvanı |
+| `RateLimit__SearchesPerMinute`, `RateLimit__RegistrationsPerHour` və s. | yox | Limitlər. Standart dəyərlər `docs/PLAN.md`-dədir |
 | `Admin__Email`, `Admin__Password` | yalnız `create-admin` üçün | İlk admin |
 
 Yerləşdirdikdən sonra yoxlayın: `/robots.txt` və `/sitemap.xml` sizin domeni göstərir, test sifarişinin məktubu gəlir, `logs/error-*.log` boşdur.

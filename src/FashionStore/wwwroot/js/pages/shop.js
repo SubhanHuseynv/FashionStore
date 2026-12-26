@@ -18,11 +18,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const current = request = new AbortController();
     let page;
     try {
-      const response = await fetch(url, { signal: current.signal });
-      if (!response.ok) throw new Error(response.status);
-      page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      page = new DOMParser().parseFromString(await Fashion.request(url, { signal: current.signal }), 'text/html');
     } catch (error) {
-      if (error.name !== 'AbortError') location.assign(url);
+      if (current !== request) return false; // daha yeni sorğu var
+      const message = Fashion.errorText(error, '');
+      if (message) components.toast(message);
+      else if (error.name !== 'AbortError') location.assign(url);
       return false;
     }
     if (current !== request) return false;

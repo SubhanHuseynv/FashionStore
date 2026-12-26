@@ -286,7 +286,7 @@ public class OrderStatusTests : IClassFixture<BaseDatabaseFixture>
     private async Task<OperationResult> ChangeAsync((int Order, int Variant, Guid Admin) o, OrderStatus target, string? reason = null, bool returned = false, uint? version = null)
     {
         await using var db = _database.CreateContext();
-        return await new OrderStatusService(db).ChangeAsync(o.Order, new OrderStatusForm
+        return await new OrderStatusService(db, TestData.Emails(db)).ChangeAsync(o.Order, new OrderStatusForm
         {
             Target = target, Reason = reason, GoodsReturned = returned, Version = version ?? await VersionAsync(db, o.Order)
         }, o.Admin);
@@ -373,7 +373,7 @@ public class OrderStatusTests : IClassFixture<BaseDatabaseFixture>
         async Task<OperationResult> ReturnAsync(string? reason)
         {
             await using var db = _database.CreateContext();
-            return await new OrderStatusService(db).ConfirmReturnAsync(o.Order, new OrderReturnForm { Reason = reason, Version = await VersionAsync(db, o.Order) }, o.Admin);
+            return await new OrderStatusService(db, TestData.Emails(db)).ConfirmReturnAsync(o.Order, new OrderReturnForm { Reason = reason, Version = await VersionAsync(db, o.Order) }, o.Admin);
         }
         Assert.False((await ReturnAsync(null)).Succeeded);
         Assert.True((await ReturnAsync("Anbara çatdı")).Succeeded);

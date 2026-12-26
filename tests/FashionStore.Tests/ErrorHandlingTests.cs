@@ -101,7 +101,7 @@ public class ErrorHandlingTests : IClassFixture<BaseDatabaseFixture>, IDisposabl
         using var app = Start(("Smtp:Password", "smtp-gizli-parol"));
         var (client, email) = (CreateClient(app), NewEmail());
         await RegisterAsync(client, email);
-        await RegisterAsync(CreateClient(app), email); // təkrar ünvan
+        await SubmitRegistrationAsync(CreateClient(app), email); // təkrar ünvan
         for (var i = 0; i < 6; i++) await LoginAsync(CreateClient(app), email, "yanlis-parol-1");
         await PostAsync(CreateClient(app), "/hesab/sifre-berpasi", new { Email = email });
         await PostAsync(client, "/elaqe", new { Name = "Gizliadam", Email = email, Message = "Gizli mesajın mətni" });

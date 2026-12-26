@@ -32,6 +32,31 @@ public class StoreSettings
     public DateTime UpdatedAt { get; set; }
 }
 
+/// <summary>"Haqqımızda" səhifəsi: ən çoxu bir sətir (Id = 1). Sətir və ya şəkil yoxdursa, dizaynın hazır məzmunu göstərilir.</summary>
+public class AboutPage
+{
+    public const int SingletonId = 1;
+
+    public int Id { get; set; } = SingletonId;
+    public string Lead { get; set; } = null!;
+    public string? Title1 { get; set; }
+    public string? Text1 { get; set; }
+    public string? Title2 { get; set; }
+    public string? Text2 { get; set; }
+    public string? Title3 { get; set; }
+    public string? Text3 { get; set; }
+    public string? MainImageUrl { get; set; }
+    public string? MainImagePublicId { get; set; }
+    public string? MainImageAlt { get; set; }
+    public string? LeftImageUrl { get; set; }
+    public string? LeftImagePublicId { get; set; }
+    public string? LeftImageAlt { get; set; }
+    public string? RightImageUrl { get; set; }
+    public string? RightImagePublicId { get; set; }
+    public string? RightImageAlt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
 public class Banner
 {
     public int Id { get; set; }

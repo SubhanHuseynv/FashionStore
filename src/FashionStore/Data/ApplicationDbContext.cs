@@ -29,6 +29,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<DeliveryMethod> DeliveryMethods => Set<DeliveryMethod>();
     public DbSet<DeliveryCity> DeliveryCities => Set<DeliveryCity>();
     public DbSet<StoreSettings> StoreSettings => Set<StoreSettings>();
+    public DbSet<AboutPage> AboutPages => Set<AboutPage>();
     public DbSet<Banner> Banners => Set<Banner>();
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<CampaignProduct> CampaignProducts => Set<CampaignProduct>();

@@ -15,7 +15,7 @@ public static class StartupChecks
             if (!isSet) app.Logger.LogWarning("{Setting} təyin edilməyib: {Effect}", setting, effect);
         }
         Check(!string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString(DatabaseExtensions.ConnectionName)), "ConnectionStrings:" + DatabaseExtensions.ConnectionName, "sayt işləməyəcək");
-        Check(!string.IsNullOrWhiteSpace(app.Configuration["Site:BaseUrl"]), "Site:BaseUrl", "şifrə bərpası məktubu göndərilmir");
+        Check(!string.IsNullOrWhiteSpace(app.Configuration["Site:BaseUrl"]), "Site:BaseUrl", "qeydiyyat və şifrə bərpası işləmir");
         Check(app.Services.GetRequiredService<IOptions<SmtpOptions>>().Value.IsConfigured, "Smtp", "məktublar göndərilmir");
         Check(app.Services.GetRequiredService<IOptions<CloudinaryOptions>>().Value.IsConfigured, "Cloudinary", "şəkil yüklənmir");
     }

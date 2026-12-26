@@ -291,6 +291,42 @@ public class MarketingTests : IAsyncLifetime
         Assert.Equal(new[] { "DeliveryDeleted", "DeliveryUpdated" }, await db.AuditLogs.Select(a => a.Action).OrderBy(a => a).ToArrayAsync());
     }
 
+    // ----- Haqqımızda -----
+
+    [DatabaseFact]
+    public async Task About_page_keeps_the_design_until_the_admin_edits_it()
+    {
+        var (app, admin) = await StartAsync();
+        using var _ = app;
+        const string url = "/admin/haqqimizda";
+        var guest = CreateClient(app);
+        var original = await TextAsync(guest, "/haqqimizda");
+        foreach (var text in new[] { "NARIN Bakıda qurulub.", "<h2>Parça</h2>", "<h2>Biçim</h2>", "<h2>Xidmət</h2>", "14 gün ərzində", "photo-1763152750611-fea3ec4b914c", "photo-1606707951429-5dbb61ab34c2", "photo-1504563126294-c4df6546b61e" }) Assert.Contains(text, original);
+
+        var form = new Dictionary<string, string>
+        {
+            ["Lead"] = "Bizim <b>hekayə</b>", ["Title1"] = "", ["Text1"] = "", ["Title2"] = "Ustalar", ["Text2"] = "Birinci sətir\r\nikinci", ["Title3"] = "", ["Text3"] = "", ["MainImage.Alt"] = "Emalatxana"
+        };
+        foreach (var bad in new[] { ("Lead", " "), ("Lead", new string('a', 601)), ("Title2", new string('a', 81)), ("LeftImage.Alt", new string('a', 301)) })
+            Assert.Equal(HttpStatusCode.OK, (await SendAsync(admin, url, With(form, bad))).StatusCode);
+        Assert.Contains("NARIN Bakıda qurulub.", await TextAsync(guest, "/haqqimizda"));
+
+        Assert.Equal(url, (await SendAsync(admin, url, form, "MainImage.File")).Headers.Location?.ToString());
+        var files = ((FakeImageStorage)app.Services.GetRequiredService<IImageStorage>()).Files;
+        var first = Assert.Single(files).Key;
+        var html = await guest.GetStringAsync("/haqqimizda");
+        foreach (var text in new[] { "&lt;b&gt;hekay", first.Split('/')[1], "alt=\"Emalatxana\"", "photo-1606707951429-5dbb61ab34c2", "Ustalar", "sətir\nikinci" }) Assert.Contains(text, html + WebUtility.HtmlDecode(html));
+        foreach (var text in new[] { "<b>hekay", "<h2>Parça", "photo-1763152750611-fea3ec4b914c" }) Assert.DoesNotContain(text, html);
+
+        await SendAsync(admin, url, form, "MainImage.File"); // yeni şəkil köhnəni əvəz edir
+        Assert.NotEqual(first, Assert.Single(files).Key);
+        await SendAsync(admin, url, With(form, ("MainImage.Restore", "true")));
+        Assert.Empty(files);
+        Assert.Contains("photo-1763152750611-fea3ec4b914c", await guest.GetStringAsync("/haqqimizda"));
+        await using var db = _database.CreateContext();
+        Assert.Equal(3, await db.AuditLogs.CountAsync(a => a.Action == "AboutPageUpdated"));
+    }
+
     // ----- Müştərilər -----
 
     [DatabaseFact]
@@ -361,7 +397,7 @@ public class MarketingTests : IAsyncLifetime
         using var app = Create(_database);
         var customer = CreateClient(app);
         await RegisterAsync(customer, NewEmail());
-        foreach (var path in new[] { "ayarlar", "catdirilma", "kampaniyalar", "kampaniyalar/yeni", "bannerler", "musteriler" })
+        foreach (var path in new[] { "ayarlar", "catdirilma", "kampaniyalar", "kampaniyalar/yeni", "bannerler", "musteriler", "haqqimizda" })
         {
             Assert.Contains("/hesab/giris", (await CreateClient(app).GetAsync("/admin/" + path)).Headers.Location!.ToString());
             Assert.Contains("/xeta/403", (await customer.GetAsync("/admin/" + path)).Headers.Location!.ToString());

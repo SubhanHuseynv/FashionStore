@@ -16,7 +16,7 @@ Fashion.WishlistService = (function () {
     /** Əlavə edir və ya silir: { added, message }. */
     async toggle(id) {
       const added = !ids.includes(id);
-      const result = await (await Fashion.post(Fashion.config.routes.wishlist, { productId: id, added })).json();
+      const result = JSON.parse(await Fashion.post(Fashion.config.routes.wishlist, { productId: id, added }));
       setIds(result.ids);
       return { added, message: result.message };
     }

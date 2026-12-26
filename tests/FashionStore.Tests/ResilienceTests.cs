@@ -54,10 +54,9 @@ public class ResilienceTests : IClassFixture<BaseDatabaseFixture>
     public async Task Unsent_email_survives_a_restart_and_is_stored_encrypted()
     {
         var email = NewEmail();
+        using (var app = Create(_database)) await RegisterAsync(CreateClient(app), email);
         using (var app = Create(_database).WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<IEmailSender, BrokenSender>())))
         {
-            var client = CreateClient(app);
-            await RegisterAsync(client, email);
             await PostAsync(CreateClient(app), "/hesab/sifre-berpasi", new { Email = email });
             await WaitAsync(async () => (await QueueAsync()).Any(e => e.Attempts == 1 && e.NextAttemptAt < DateTime.UtcNow.AddMinutes(1)));
         }
