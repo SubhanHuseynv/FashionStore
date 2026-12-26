@@ -13,6 +13,9 @@ namespace FashionStore.Tests;
 /// <summary>Test bazası ilə işləyən sayt və hesab formaları üçün köməkçilər.</summary>
 internal static class TestApp
 {
+    /// <summary>Testlər saytın öz logs/ qovluğuna yazmır.</summary>
+    private static readonly string LogFolder = Path.Combine(Path.GetTempPath(), "fashionstore-tests");
+
     public const string Password = "test-Parol-1";
 
     public sealed class FakeEmailSender : IEmailSender
@@ -53,7 +56,8 @@ internal static class TestApp
         {
             builder.UseEnvironment("Testing");
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
-                new Dictionary<string, string> { ["Site:BaseUrl"] = "https://magaza.test", ["RateLimit:AccountFormsPerMinute"] = "1000" }
+                new Dictionary<string, string> { ["Site:BaseUrl"] = "https://magaza.test", ["RateLimit:AccountFormsPerMinute"] = "1000",
+                        ["Serilog:WriteTo:1:Args:path"] = Path.Combine(LogFolder, "app-.log"), ["Serilog:WriteTo:2:Args:path"] = Path.Combine(LogFolder, "error-.log") }
                     .Concat(settings.ToDictionary(s => s.Key, s => s.Value)).GroupBy(p => p.Key).Select(g => g.Last())));
             builder.ConfigureTestServices(services =>
             {

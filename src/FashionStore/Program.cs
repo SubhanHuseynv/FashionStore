@@ -61,16 +61,20 @@ var app = builder.Build();
 
 if (await app.RunDatabaseCommandAsync(args) is int exitCode) return exitCode;
 
+app.WarnAboutMissingSettings();
+
 app.UseMiddleware<SecurityHeadersMiddleware>();
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/xeta/500");
     app.UseHsts();
     app.UseHttpsRedirection();
 }
-app.UseStatusCodePagesWithReExecute("/xeta/{0}");
 app.UseStaticFiles();
-app.UseSerilogRequestLogging(); // yalnız metod, yol, status və müddət; sorğu parametrləri və gövdə yazılmır
+// Xəta emalından kənardadır: hər sorğu bir sətirdir, xəta səhifəsi ayrıca yazılmır. Yalnız metod, yol, status və müddət; parametrlər və gövdə yazılmır
+app.UseSerilogRequestLogging();
+if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/xeta/500");
+app.UseMiddleware<RequestGuardMiddleware>();
+app.UseStatusCodePagesWithReExecute("/xeta/{0}");
 app.UseRouting();
 app.Use(async (context, next) =>
 {
@@ -81,7 +85,17 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-app.Run();
+try
+{
+    await app.StartAsync();
+}
+catch (Exception exception)
+{
+    app.Logger.LogCritical(exception, "Sayt işə düşmədi"); // app.Run() loggeri istisnadan əvvəl bağlayır, səbəb fayla düşmür
+    throw;
+}
+await app.WaitForShutdownAsync();
+await app.DisposeAsync();
 return 0;
 
 /// <summary>İnteqrasiya testləri WebApplicationFactory üçün istifadə edir.</summary>

@@ -64,20 +64,25 @@ public class GuestDataCleaner : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await Task.Delay(TimeSpan.FromMinutes(5), stoppingToken); // saytın açılışını yükləmir
-        while (true)
+        var wait = TimeSpan.FromMinutes(5); // saytın açılışını yükləmir
+        while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
+                await Task.Delay(wait, stoppingToken);
+                wait = TimeSpan.FromDays(1);
                 await using var scope = _scopes.CreateAsyncScope();
                 var count = await GuestDataService.DeleteExpiredAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(), stoppingToken);
                 if (count > 0) _logger.LogInformation("Müddəti bitmiş {Count} qonaq səbəti və istək siyahısı silindi", count);
             }
-            catch (Exception exception) when (exception is not OperationCanceledException)
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return; // sayt dayanır, bu xəta deyil
+            }
+            catch (Exception exception)
             {
                 _logger.LogError(exception, "Köhnə qonaq səbətləri silinmədi");
             }
-            await Task.Delay(TimeSpan.FromDays(1), stoppingToken);
         }
     }
 }

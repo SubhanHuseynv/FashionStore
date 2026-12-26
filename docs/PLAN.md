@@ -101,6 +101,15 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 - Bərpa linki 2 saat etibarlıdır və bir dəfə işləyir. E-poçt ünvanı və link loga yazılmır.
 - Sayt reverse proxy arxasında yerləşdiriləndə `ForwardedHeaders` qurulmalıdır, əks halda IP limiti bütün ziyarətçilərə birlikdə tətbiq olunur (mərhələ 14).
 
+## Loglama və xətalar
+
+- Hər sorğu bir sətirdir: metod, yol, status, müddət. Sorğu parametrləri, forma məlumatı, e-poçt, telefon, şifrə və token loga yazılmır. Uğursuz giriş yalnız `UserId` ilə qeyd olunur.
+- Xəta səhifəsindəki "Sorğu kodu" logdakı `RequestId` ilə eynidir.
+- `error-*.log` yalnız əsl nasazlıqlar üçündür. Ziyarətçinin yarımçıq qoyduğu sorğu 499, pozuq sorğu 400 sayılır və ora düşmür. `/xeta/...` ünvanını əl ilə açmaq da xəta yaratmır.
+- Baza işləməyəndə daxil olmuş istifadəçi də xəta səhifəsini görür, sessiyası itmir. Bazasız səhifələr (əlaqə, haqqımızda) açılır.
+- Production-da çatışmayan ayar (baza, `Site:BaseUrl`, SMTP, Cloudinary) sayt açılanda loga xəbərdarlıq kimi yazılır, dəyəri yazılmır.
+- Log testləri paralel getmir: Serilog-un loggeri proses üzrə birdir.
+
 ## Demo məlumat
 
 - Demo sətirlər `SeedKey` ilə tanınır. Admin panel bu sahəni doldurmur.
@@ -124,7 +133,7 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 | 10 | Checkout, sifarişlər, status servisi və admin ekranı, təsdiq e-poçtu | Hazır |
 | 11 | Müştəri hesabı, rəylər | Hazır |
 | 12 | Bannerlər, kampaniyalar, ayarlar, admin paneldə müştərilər | Hazır |
-| 13 | Loglama və xəta emalının yekun yoxlaması | |
+| 13 | Loglama və xəta emalının yekun yoxlaması | Hazır |
 | 14 | Test və təhlükəsizlik auditi | |
 | 15 | SEO, performans, README | |
 

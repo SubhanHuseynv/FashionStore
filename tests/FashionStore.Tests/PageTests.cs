@@ -17,7 +17,9 @@ public class PageTests : IClassFixture<DemoDatabaseFixture>, IDisposable
     /// <summary>Baza bağlantısı olmayan sayt. "Testing" və "Production" mühitlərində User Secrets oxunmur.</summary>
     private static WebApplicationFactory<Program> WithoutDatabase(string environment) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
-            .UseSetting("environment", environment).UseSetting("ConnectionStrings:DefaultConnection", ""));
+            .UseSetting("environment", environment).UseSetting("ConnectionStrings:DefaultConnection", "")
+            .UseSetting("Serilog:WriteTo:1:Args:path", Path.Combine(Path.GetTempPath(), "fashionstore-tests", "app-.log"))
+            .UseSetting("Serilog:WriteTo:2:Args:path", Path.Combine(Path.GetTempPath(), "fashionstore-tests", "error-.log")));
 
     [DatabaseTheory]
     [InlineData("/", "Az geyim,&#xA;çox kombin")]
@@ -72,11 +74,13 @@ public class PageTests : IClassFixture<DemoDatabaseFixture>, IDisposable
     public async Task Production_error_page_has_headers_and_hides_details()
     {
         using var factory = WithoutDatabase("Production");
-        var response = await factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") }).GetAsync("/xeta/500");
+        var response = await factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") }).GetAsync("/magaza");
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Contains("Nəsə düz getmədi", html);
+        Assert.DoesNotContain("InvalidOperationException", html);
+        Assert.DoesNotContain("DefaultConnection", html);
         Assert.Contains("default-src 'self'", response.Headers.GetValues("Content-Security-Policy").Single());
         Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
     }

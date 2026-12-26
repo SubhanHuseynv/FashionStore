@@ -82,6 +82,16 @@ Sayt: http://localhost:5180
 | `seed-demo` | Çatışmayan demo məhsulları əlavə edir (cəmi 40). Mövcud məhsulları dəyişmir, dublikat yaratmır. |
 | `clean-demo` | Yalnız demo məlumatını silir. Sifarişi olan demo məhsul silinmir, arxivlənir. |
 
+## Loglar
+
+Loglar `src/FashionStore/logs/` qovluğundadır (git-ə düşmür): `app-*.log` bütün sorğular, `error-*.log` yalnız xətalar. Fayl hər gün və 50 MB-dan sonra yenilənir, son 30 `app` və 90 `error` faylı saxlanır. Yeri dəyişmək üçün `Serilog__WriteTo__1__Args__path` və `Serilog__WriteTo__2__Args__path` environment variable-larını verin.
+
+Müştəri xəta səhifəsindəki "Sorğu kodu"nu desə, xətanı belə tapın:
+
+```powershell
+Select-String -Path src/FashionStore/logs/*.log -Pattern "SORĞU_KODU" -Context 0,15
+```
+
 ## Testlər
 
 ```powershell

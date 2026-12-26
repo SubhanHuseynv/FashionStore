@@ -11,7 +11,7 @@ public static class SearchPattern
 
     public static string CreateRaw(string text)
     {
-        text = text.Trim();
+        text = text.Replace("\0", "").Trim(); // PostgreSQL mətndə sıfır baytı qəbul etmir
         if (text.Length > MaxLength) text = text[..MaxLength];
         return "%" + text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
     }

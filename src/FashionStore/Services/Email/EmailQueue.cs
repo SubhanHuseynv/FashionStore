@@ -1,4 +1,5 @@
 using System.Threading.Channels;
+using MailKit.Net.Smtp;
 
 namespace FashionStore.Services.Email;
 
@@ -30,6 +31,12 @@ public class EmailQueue : BackgroundService
         await foreach (var message in _channel.Reader.ReadAllAsync(stoppingToken)) await SendWithRetryAsync(message, stoppingToken);
     }
 
+    public override async Task StopAsync(CancellationToken cancellationToken)
+    {
+        await base.StopAsync(cancellationToken);
+        if (_channel.Reader.Count is > 0 and var count) _logger.LogWarning("Sayt dayandı, növbədəki {Count} məktub göndərilmədi", count);
+    }
+
     // Ünvan və məktubun mətni (şifrə bərpası linki) loga yazılmır
     private async Task SendWithRetryAsync(EmailMessage message, CancellationToken stoppingToken)
     {
@@ -44,7 +51,8 @@ public class EmailQueue : BackgroundService
             {
                 if (attempt == RetryDelays.Length)
                 {
-                    _logger.LogError("Məktub göndərilmədi: {Subject}. {ErrorType}", message.Subject, exception.GetType().Name);
+                    // İstisnanın mətnində alıcının ünvanı ola bilər, ona görə yalnız növü və SMTP kodu yazılır
+                    _logger.LogError("Məktub göndərilmədi: {Subject}. {ErrorType} {SmtpStatus}", message.Subject, exception.GetType().Name, (exception as SmtpCommandException)?.StatusCode);
                     return;
                 }
                 await Task.Delay(RetryDelays[attempt], stoppingToken);

@@ -1,6 +1,7 @@
 using FashionStore.Data;
 using FashionStore.Data.Seed;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Npgsql;
 
 namespace FashionStore.Extensions;
@@ -21,6 +22,10 @@ public static class DatabaseExtensions
                     "ConnectionStrings__DefaultConnection environment variable dəyərini yazın (README, \"Baza\" bölməsi).");
             }
             options.UseNpgsql(connection);
+            // EF istisna atdığı hər xətanı əvvəlcə özü də yazır, tutulub emal olunanları da. İstisna onsuz da bir dəfə loga düşür
+            options.ConfigureWarnings(warnings => warnings.Log(
+                (CoreEventId.QueryIterationFailed, LogLevel.Debug), (CoreEventId.SaveChangesFailed, LogLevel.Debug),
+                (RelationalEventId.CommandError, LogLevel.Debug), (RelationalEventId.ConnectionError, LogLevel.Debug), (RelationalEventId.TransactionError, LogLevel.Debug)));
         });
         services.AddScoped<BaseDataSeeder>();
         services.AddScoped<DemoSeeder>();

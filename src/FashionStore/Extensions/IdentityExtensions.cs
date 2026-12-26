@@ -3,6 +3,7 @@ using FashionStore.Filters;
 using FashionStore.Models.Entities;
 using FashionStore.Services;
 using FashionStore.Services.Email;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 
@@ -45,6 +46,7 @@ public static class IdentityExtensions
             options.LoginPath = "/hesab/giris";
             options.AccessDeniedPath = "/xeta/403";
             options.ReturnUrlParameter = "returnUrl";
+            options.Events.OnValidatePrincipal = ValidateSessionAsync;
         });
 
         services.AddScoped<AccountService>();
@@ -53,6 +55,20 @@ public static class IdentityExtensions
         services.AddScoped<InboxService>();
         services.AddSingleton<AttemptLimiter>();
         return services;
+    }
+
+    /// <summary>Baza işləməyəndə sessiya yoxlanmır: sorğu qonaq kimi davam edir və xəta səhifəsi açılır. Cookie qalır, baza qayıdanda istifadəçi yenə daxildir.</summary>
+    private static async Task ValidateSessionAsync(CookieValidatePrincipalContext context)
+    {
+        try
+        {
+            await SecurityStampValidator.ValidatePrincipalAsync(context);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            context.HttpContext.RequestServices.GetRequiredService<ILogger<StoreSignInManager>>().LogError(exception, "Sessiya yoxlanmadı");
+            context.RejectPrincipal();
+        }
     }
 
     public static IServiceCollection AddStoreEmail(this IServiceCollection services, IConfiguration configuration)

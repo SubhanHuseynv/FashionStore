@@ -49,6 +49,8 @@ public class AccountService
         }
         var result = await _signIn.PasswordSignInAsync(user, model.Password!, isPersistent: true, lockoutOnFailure: true);
         if (result.Succeeded) await _guestData.MoveToAccountAsync(user.Id);
+        else if (result.IsLockedOut) _logger.LogWarning("Bağlı hesaba giriş cəhdi: {UserId}", user.Id);
+        else _logger.LogInformation("Uğursuz giriş: {UserId}", user.Id);
         return result.Succeeded;
     }
 
