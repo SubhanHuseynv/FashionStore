@@ -33,7 +33,7 @@ public class CustomerService
     private IQueryable<ApplicationUser> Customers => _db.Users.Where(u =>
         !_db.UserRoles.Any(ur => ur.UserId == u.Id && _db.Roles.Any(r => r.Id == ur.RoleId && r.Name == Roles.Admin)));
 
-    private Expression<Func<ApplicationUser, CustomerRow>> ToRow => u => new CustomerRow(u.Id, u.FullName, u.Email, u.PhoneNumber, u.CreatedAt,
+    private Expression<Func<ApplicationUser, CustomerRow>> ToRow => u => new CustomerRow(u.Id, u.FullName, u.Email!, u.PhoneNumber, u.CreatedAt,
         _db.Orders.Count(o => o.UserId == u.Id),
         _db.Orders.Where(o => o.UserId == u.Id && o.Status == OrderStatus.Delivered && o.PaymentStatus == PaymentStatus.Paid).Sum(o => o.TotalAmount), u.IsActive, u.EmailConfirmed);
 
@@ -45,8 +45,8 @@ public class CustomerService
             var text = SearchPattern.CreateRaw(filter.Q);
             var digits = new string(filter.Q.Where(char.IsDigit).ToArray());
             var phone = digits.Length >= 4 ? SearchPattern.CreateRaw(digits.TrimStart('0')) : null;
-            query = query.Where(u => EF.Functions.ILike(u.FullName, text, SearchPattern.Escape) || EF.Functions.ILike(u.Email, text, SearchPattern.Escape)
-                || (phone != null && EF.Functions.Like(u.PhoneNumber, phone, SearchPattern.Escape)));
+            query = query.Where(u => EF.Functions.ILike(u.FullName, text, SearchPattern.Escape) || EF.Functions.ILike(u.Email!, text, SearchPattern.Escape)
+                || (phone != null && EF.Functions.Like(u.PhoneNumber!, phone, SearchPattern.Escape)));
         }
         if (filter.Status == CustomerFilter.Active) query = query.Where(u => u.IsActive);
         if (filter.Status == CustomerFilter.Inactive) query = query.Where(u => !u.IsActive);

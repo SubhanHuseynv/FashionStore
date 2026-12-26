@@ -109,10 +109,11 @@ public class ResilienceTests : IClassFixture<BaseDatabaseFixture>
     [Theory]
     [InlineData("127.0.0.1", "", "9.9.9.9, 5.5.5.5", "5.5.5.5", "https")] // eyni serverdəki nginx: müştərinin özünün yazdığı 9.9.9.9 nəzərə alınmır
     [InlineData("10.0.0.7", "10.0.0.0/8, 7.7.7.7", "5.5.5.5, 7.7.7.7", "5.5.5.5", "https")] // CDN və nginx
+    [InlineData("10.1.2.3", "10.0.0.7/8", "5.5.5.5", "5.5.5.5", "https")] // şəbəkə içindəki bir ünvanla yazılıb
     [InlineData("10.0.0.7", "", "5.5.5.5", "10.0.0.7", "http")] // siyahıda olmayana inanılmır
     public async Task Client_address_is_taken_only_from_a_trusted_proxy(string remote, string trusted, string forwarded, string expected, string scheme)
     {
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string> { ["Proxy:Trusted"] = trusted }).Build();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Proxy:Trusted"] = trusted }).Build();
         var options = new ServiceCollection().AddStoreProxy(configuration).BuildServiceProvider().GetRequiredService<IOptions<ForwardedHeadersOptions>>();
         var context = new DefaultHttpContext();
         context.Connection.RemoteIpAddress = IPAddress.Parse(remote);
@@ -128,7 +129,7 @@ public class ResilienceTests : IClassFixture<BaseDatabaseFixture>
     [InlineData("0.0.0.0/0")] // hamıya inanmaq olmaz
     [InlineData("10.0.0.0/8/1")]
     public void Wrong_proxy_setting_stops_the_site(string trusted) => Assert.Throws<InvalidOperationException>(() =>
-        new ServiceCollection().AddStoreProxy(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string> { ["Proxy:Trusted"] = trusted }).Build()));
+        new ServiceCollection().AddStoreProxy(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Proxy:Trusted"] = trusted }).Build()));
 
     [Fact]
     public void Limit_counts_an_ipv6_network_as_one_visitor()
@@ -163,7 +164,7 @@ public class ResilienceTests : IClassFixture<BaseDatabaseFixture>
         using (var scope = app.Services.CreateScope())
         {
             var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            await users.AddToRoleAsync(await users.FindByEmailAsync(email), Roles.Admin);
+            await users.AddToRoleAsync((await users.FindByEmailAsync(email))!, Roles.Admin);
         }
         client = CreateClient(app);
         await LoginAsync(client, email, Password);

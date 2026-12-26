@@ -4,7 +4,7 @@
 
 | Mövzu | Qərar |
 | --- | --- |
-| Platforma | .NET 6, ASP.NET Core MVC 6, EF Core 6, Npgsql 6 |
+| Platforma | .NET 10 (LTS), ASP.NET Core MVC 10, EF Core 10, Npgsql 10 |
 | Çatdırılma | `DeliveryMethods` və `DeliveryCities` cədvəlləri: Bakı 5 AZN, regionlar 7 AZN, 100 AZN-dən pulsuz. Admin paneldən dəyişir |
 | E-poçt | SMTP: sifariş təsdiqi və şifrə bərpası. Checkout-da sahə məcburi deyil |
 | URL | Azərbaycan dilində: `/magaza`, `/mehsul/{slug}`, `/sebet`, `/sifaris` |
@@ -168,5 +168,6 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 | 13 | Loglama və xəta emalının yekun yoxlaması | Hazır |
 | 14 | Test və təhlükəsizlik auditi | Hazır |
 | 15 | SEO, performans, README | Hazır |
+| 16 | .NET 6-dan .NET 10-a keçid | Hazır |
 
 Gəlir yalnız Delivered sifarişlərdən hesablanır.

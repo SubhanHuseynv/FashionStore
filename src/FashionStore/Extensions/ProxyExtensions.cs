@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.HostFiltering;
 using Microsoft.AspNetCore.HttpOverrides;
+using IPNetwork = System.Net.IPNetwork;
 
 namespace FashionStore.Extensions;
 
@@ -18,7 +19,7 @@ public static class ProxyExtensions
         {
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
             options.ForwardLimit = null; // zəncir sağdan oxunur və ilk etibarsız ünvanda dayanır
-            foreach (var network in trusted) options.KnownNetworks.Add(network);
+            foreach (var network in trusted) options.KnownIPNetworks.Add(network);
         });
     }
 
@@ -42,9 +43,15 @@ public static class ProxyExtensions
         var parts = text.Split('/');
         if (parts.Length <= 2 && IPAddress.TryParse(parts[0], out var address))
         {
-            var bits = address.GetAddressBytes().Length * 8;
+            var bytes = address.GetAddressBytes();
+            var bits = bytes.Length * 8;
             if (parts.Length == 1) return new IPNetwork(address, bits);
-            if (int.TryParse(parts[1], out var prefix) && prefix > 0 && prefix <= bits) return new IPNetwork(address, prefix);
+            if (int.TryParse(parts[1], out var prefix) && prefix > 0 && prefix <= bits)
+            {
+                // IPNetwork yalnız şəbəkənin öz ünvanını qəbul edir: 10.0.0.5/8 yazılıbsa, 10.0.0.0/8 olur
+                for (var bit = prefix; bit < bits; bit++) bytes[bit / 8] &= (byte)~(0x80 >> bit % 8);
+                return new IPNetwork(new IPAddress(bytes), prefix);
+            }
         }
         throw new InvalidOperationException($"Proxy:Trusted düzgün deyil: \"{text}\". IP və ya şəbəkə yazın, məsələn 10.0.0.5 və ya 172.16.0.0/12.");
     }

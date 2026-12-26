@@ -35,7 +35,7 @@ public static class IdentityExtensions
             .AddSignInManager<StoreSignInManager>()
             .AddErrorDescriber<StoreIdentityErrorDescriber>();
 
-        // .NET 6-da standart 10 000-dir; OWASP PBKDF2-SHA256 üçün 600 000 tövsiyə edir. Köhnə hash növbəti girişdə yenilənir
+        // Standart 100 000-dir; OWASP PBKDF2-SHA256 üçün 600 000 tövsiyə edir. Köhnə hash növbəti girişdə yenilənir
         services.Configure<PasswordHasherOptions>(options => options.IterationCount = 600_000);
         services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(2));
         // Şifrə dəyişəndə və ya hesab deaktiv olanda digər sessiyalar ən gec bir dəqiqəyə bağlanır
@@ -87,7 +87,7 @@ public static class IdentityExtensions
         }
     }
 
-    private static DateTimeOffset Now(HttpContext context) => context.RequestServices.GetRequiredService<ISystemClock>().UtcNow;
+    private static DateTimeOffset Now(HttpContext context) => context.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow();
 
     /// <summary>
     /// Giriş cookie-ləri və növbədəki məktublar bu açarlarla şifrələnir. "DataProtection:KeysPath" verilməyibsə, .NET-in standart qovluğu işlənir

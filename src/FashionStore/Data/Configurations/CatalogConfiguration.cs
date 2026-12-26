@@ -16,7 +16,7 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
         builder.HasIndex(c => c.SeedKey).IsUnique();
         builder.HasOne(c => c.ParentCategory).WithMany(c => c.SubCategories)
             .HasForeignKey(c => c.ParentCategoryId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasCheckConstraint("CK_Categories_NotOwnParent", "\"ParentCategoryId\" <> \"Id\"");
+        builder.ToTable(t => t.HasCheckConstraint("CK_Categories_NotOwnParent", "\"ParentCategoryId\" <> \"Id\""));
     }
 }
 
@@ -37,9 +37,9 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.HasIndex(p => p.SearchText).HasMethod("gin").HasOperators("gin_trgm_ops");
         builder.HasOne(p => p.Category).WithMany(c => c.Products)
             .HasForeignKey(p => p.CategoryId).OnDelete(DeleteBehavior.Restrict);
-        builder.UseXminAsConcurrencyToken();
-        builder.HasCheckConstraint("CK_Products_Price", "\"Price\" > 0");
-        builder.HasCheckConstraint("CK_Products_OldPrice", "\"OldPrice\" > \"Price\"");
+        builder.Property<uint>("xmin").IsRowVersion();
+        builder.ToTable(t => t.HasCheckConstraint("CK_Products_Price", "\"Price\" > 0"));
+        builder.ToTable(t => t.HasCheckConstraint("CK_Products_OldPrice", "\"OldPrice\" > \"Price\""));
     }
 }
 
@@ -64,7 +64,7 @@ public class ColorConfiguration : IEntityTypeConfiguration<Color>
         builder.Property(c => c.SeedKey).HasMaxLength(60);
         builder.HasIndex(c => c.Slug).IsUnique();
         builder.HasIndex(c => c.SeedKey).IsUnique();
-        builder.HasCheckConstraint("CK_Colors_HexCode", "\"HexCode\" ~ '^#[0-9a-fA-F]{6}$'");
+        builder.ToTable(t => t.HasCheckConstraint("CK_Colors_HexCode", "\"HexCode\" ~ '^#[0-9a-fA-F]{6}$'"));
     }
 }
 
@@ -79,7 +79,7 @@ public class ProductVariantConfiguration : IEntityTypeConfiguration<ProductVaria
         builder.HasOne(v => v.Size).WithMany().HasForeignKey(v => v.SizeId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(v => v.Color).WithMany().HasForeignKey(v => v.ColorId).OnDelete(DeleteBehavior.Restrict);
         // Son müdafiə xətti: servisdə səhv olsa belə stok mənfiyə düşə bilməz
-        builder.HasCheckConstraint("CK_ProductVariants_Stock", "\"StockQuantity\" >= 0");
+        builder.ToTable(t => t.HasCheckConstraint("CK_ProductVariants_Stock", "\"StockQuantity\" >= 0"));
     }
 }
 
@@ -102,7 +102,7 @@ public class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement
         builder.HasOne(m => m.ProductVariant).WithMany().HasForeignKey(m => m.ProductVariantId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne(m => m.Order).WithMany().HasForeignKey(m => m.OrderId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(m => m.User).WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasCheckConstraint("CK_StockMovements_StockAfter", "\"StockAfter\" >= 0");
-        builder.HasCheckConstraint("CK_StockMovements_Change", "\"QuantityChange\" <> 0");
+        builder.ToTable(t => t.HasCheckConstraint("CK_StockMovements_StockAfter", "\"StockAfter\" >= 0"));
+        builder.ToTable(t => t.HasCheckConstraint("CK_StockMovements_Change", "\"QuantityChange\" <> 0"));
     }
 }

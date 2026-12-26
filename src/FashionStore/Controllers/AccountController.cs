@@ -139,7 +139,7 @@ public class AccountController : Controller
         return View(model);
     }
 
-    private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+    private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     private bool Check(OperationResult result)
     {

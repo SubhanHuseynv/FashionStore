@@ -16,9 +16,9 @@ public class StoreSignInManager : SignInManager<ApplicationUser>
 
     public override async Task<bool> CanSignInAsync(ApplicationUser user) => user.IsActive && await base.CanSignInAsync(user);
 
-    public override async Task<ApplicationUser> ValidateSecurityStampAsync(ClaimsPrincipal? principal)
+    public override async Task<ApplicationUser?> ValidateSecurityStampAsync(ClaimsPrincipal? principal)
     {
         var user = await base.ValidateSecurityStampAsync(principal);
-        return user is { IsActive: true } ? user : null!; // .NET 6 imzası null-u göstərmir, amma null "sessiya etibarsızdır" deməkdir
+        return user is { IsActive: true } ? user : null; // null: sessiya etibarsızdır
     }
 }

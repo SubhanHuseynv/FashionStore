@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 using FashionStore.Data.Seed;
 using FashionStore.Models.Entities;
 using FashionStore.Services;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -124,14 +123,16 @@ public class RegistrationTests : IClassFixture<BaseDatabaseFixture>
         var (abandoned, recent, customer) = (Add(false, 8), Add(false, 6), Add(true, 400));
         await db.SaveChangesAsync();
         await AccountService.DeleteUnconfirmedAsync(db, default);
-        Assert.Null(await UserAsync(abandoned.Email));
-        Assert.NotNull(await UserAsync(recent.Email));
-        Assert.NotNull(await UserAsync(customer.Email));
+        Assert.Null(await UserAsync(abandoned.Email!));
+        Assert.NotNull(await UserAsync(recent.Email!));
+        Assert.NotNull(await UserAsync(customer.Email!));
     }
 
-    private sealed class TestClock : ISystemClock
+    private sealed class TestClock : TimeProvider
     {
         public DateTimeOffset UtcNow { get; set; } = DateTimeOffset.UtcNow;
+
+        public override DateTimeOffset GetUtcNow() => UtcNow;
     }
 
     [DatabaseFact]
@@ -139,7 +140,7 @@ public class RegistrationTests : IClassFixture<BaseDatabaseFixture>
     {
         var (clock, address) = (new TestClock(), NewEmail());
         using var app = Create(_database, null, ("Admin:Email", address), ("Admin:Password", "uzun-admin-parolu"))
-            .WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<ISystemClock>(clock)));
+            .WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(clock)));
         using (var scope = app.Services.CreateScope()) await scope.ServiceProvider.GetRequiredService<AdminSeeder>().RunAsync();
         async Task<HttpClient> AdminAsync()
         {

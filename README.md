@@ -1,12 +1,13 @@
 # FashionStore
 
-Kişi və qadın geyimləri mağazası: ASP.NET Core MVC 6, Entity Framework Core 6, PostgreSQL. Arxitektura, qaydalar və mərhələlər: [docs/PLAN.md](docs/PLAN.md).
+Kişi və qadın geyimləri mağazası: ASP.NET Core MVC 10, Entity Framework Core 10, PostgreSQL. Arxitektura, qaydalar və mərhələlər: [docs/PLAN.md](docs/PLAN.md).
 
-> .NET 6-nın dəstəyi 12 noyabr 2024-də bitib, yeni təhlükəsizlik yeniləmələri çıxmır. Hədəf versiya bir yerdə, `Directory.Build.props` faylındadır.
+> .NET 10 uzunmüddətli dəstək (LTS) versiyasıdır, təhlükəsizlik yeniləmələri noyabr 2028-ə qədər çıxır. Hədəf versiya bir yerdə, `Directory.Build.props` faylındadır.
 
 ## Tələblər
 
-- .NET SDK 6.0.4xx
+- .NET SDK 10.0.4xx
+- Visual Studio 2026 (18.0 və yuxarı), VS Code və ya yalnız terminal. Visual Studio 2022 .NET 10 layihəsini qurmur
 - PostgreSQL (lokal kompüterdə port 5433)
 
 ## Quraşdırma

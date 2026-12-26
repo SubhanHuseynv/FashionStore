@@ -61,7 +61,7 @@ WHERE ""Reviews"".""Rating"" <> EXCLUDED.""Rating"" OR ""Reviews"".""Comment"" I
         var query = _db.Reviews.Where(r => r.Status == status);
         // Gözləyənlərdə növbə, yoxlanmışlarda isə ən yenilər əvvəldədir
         query = status == ReviewStatus.Pending ? query.OrderBy(r => r.CreatedAt).ThenBy(r => r.Id) : query.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id);
-        var rows = query.Select(r => new AdminReviewRow(r.Id, r.Product.Name, r.Product.Slug, r.User.FullName, r.User.Email, r.Rating, r.Comment, r.CreatedAt));
+        var rows = query.Select(r => new AdminReviewRow(r.Id, r.Product.Name, r.Product.Slug, r.User.FullName, r.User.Email!, r.Rating, r.Comment, r.CreatedAt));
         return new ReviewListViewModel(status, counts, await PagedList<AdminReviewRow>.CreateAsync(rows, page, AdminPageSize, cancellationToken));
     }
 

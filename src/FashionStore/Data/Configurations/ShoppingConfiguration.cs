@@ -25,7 +25,7 @@ public class CartConfiguration : IEntityTypeConfiguration<Cart>
         builder.HasIndex(c => c.UserId).IsUnique();
         builder.HasIndex(c => c.GuestTokenHash).IsUnique();
         builder.HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasCheckConstraint("CK_Carts_OneOwner", "(\"UserId\" IS NULL) <> (\"GuestTokenHash\" IS NULL)");
+        builder.ToTable(t => t.HasCheckConstraint("CK_Carts_OneOwner", "(\"UserId\" IS NULL) <> (\"GuestTokenHash\" IS NULL)"));
     }
 }
 
@@ -36,7 +36,7 @@ public class CartItemConfiguration : IEntityTypeConfiguration<CartItem>
         builder.HasIndex(i => new { i.CartId, i.ProductVariantId }).IsUnique();
         builder.HasOne(i => i.Cart).WithMany(c => c.Items).HasForeignKey(i => i.CartId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne(i => i.ProductVariant).WithMany().HasForeignKey(i => i.ProductVariantId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasCheckConstraint("CK_CartItems_Quantity", "\"Quantity\" > 0");
+        builder.ToTable(t => t.HasCheckConstraint("CK_CartItems_Quantity", "\"Quantity\" > 0"));
     }
 }
 
@@ -48,7 +48,7 @@ public class WishlistConfiguration : IEntityTypeConfiguration<Wishlist>
         builder.HasIndex(w => w.UserId).IsUnique();
         builder.HasIndex(w => w.GuestTokenHash).IsUnique();
         builder.HasOne(w => w.User).WithMany().HasForeignKey(w => w.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasCheckConstraint("CK_Wishlists_OneOwner", "(\"UserId\" IS NULL) <> (\"GuestTokenHash\" IS NULL)");
+        builder.ToTable(t => t.HasCheckConstraint("CK_Wishlists_OneOwner", "(\"UserId\" IS NULL) <> (\"GuestTokenHash\" IS NULL)"));
     }
 }
 
@@ -71,6 +71,6 @@ public class ReviewConfiguration : IEntityTypeConfiguration<Review>
         builder.HasIndex(r => new { r.ProductId, r.Status });
         builder.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(r => r.Product).WithMany().HasForeignKey(r => r.ProductId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasCheckConstraint("CK_Reviews_Rating", "\"Rating\" BETWEEN 1 AND 5");
+        builder.ToTable(t => t.HasCheckConstraint("CK_Reviews_Rating", "\"Rating\" BETWEEN 1 AND 5"));
     }
 }

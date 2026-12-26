@@ -29,11 +29,11 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasOne(o => o.User).WithMany().HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(o => o.DeliveryMethod).WithMany().HasForeignKey(o => o.DeliveryMethodId).OnDelete(DeleteBehavior.SetNull);
         // Eyni sifarişi iki admin eyni anda dəyişsə, ikincisi xəta alır
-        builder.UseXminAsConcurrencyToken();
-        builder.HasCheckConstraint("CK_Orders_Amounts",
-            "\"Subtotal\" >= 0 AND \"DeliveryFee\" >= 0 AND \"TotalAmount\" = \"Subtotal\" + \"DeliveryFee\"");
+        builder.Property<uint>("xmin").IsRowVersion();
+        builder.ToTable(t => t.HasCheckConstraint("CK_Orders_Amounts",
+            "\"Subtotal\" >= 0 AND \"DeliveryFee\" >= 0 AND \"TotalAmount\" = \"Subtotal\" + \"DeliveryFee\""));
         // Aktiv sifarişin malı həmişə stokdan çıxılıb. Ləğv olunmuşda hər ikisi mümkündür: göndərilmiş mal hələ geri qayıtmaya bilər
-        builder.HasCheckConstraint("CK_Orders_ActiveHasStock", "\"IsStockDeducted\" OR \"Status\" = 'Cancelled'");
+        builder.ToTable(t => t.HasCheckConstraint("CK_Orders_ActiveHasStock", "\"IsStockDeducted\" OR \"Status\" = 'Cancelled'"));
     }
 }
 
@@ -48,8 +48,8 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
         builder.HasOne(i => i.Order).WithMany(o => o.Items).HasForeignKey(i => i.OrderId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(i => i.Product).WithMany().HasForeignKey(i => i.ProductId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(i => i.ProductVariant).WithMany().HasForeignKey(i => i.ProductVariantId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasCheckConstraint("CK_OrderItems_Quantity", "\"Quantity\" > 0");
-        builder.HasCheckConstraint("CK_OrderItems_Total", "\"UnitPrice\" >= 0 AND \"TotalPrice\" = \"UnitPrice\" * \"Quantity\"");
+        builder.ToTable(t => t.HasCheckConstraint("CK_OrderItems_Quantity", "\"Quantity\" > 0"));
+        builder.ToTable(t => t.HasCheckConstraint("CK_OrderItems_Total", "\"UnitPrice\" >= 0 AND \"TotalPrice\" = \"UnitPrice\" * \"Quantity\""));
     }
 }
 
@@ -62,9 +62,9 @@ public class OrderStatusHistoryConfiguration : IEntityTypeConfiguration<OrderSta
         builder.HasIndex(h => new { h.OrderId, h.CreatedAt });
         builder.HasOne(h => h.Order).WithMany(o => o.StatusHistory).HasForeignKey(h => h.OrderId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(h => h.ChangedByUser).WithMany().HasForeignKey(h => h.ChangedByUserId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasCheckConstraint("CK_OrderStatusHistory_FromStatus", "(\"FromStatus\" IS NULL) = (\"ChangeType\" = 'Created')");
-        builder.HasCheckConstraint("CK_OrderStatusHistory_Reason",
-            "\"ChangeType\" NOT IN ('Correction', 'Reopened') OR length(btrim(coalesce(\"Reason\", ''))) > 0");
+        builder.ToTable(t => t.HasCheckConstraint("CK_OrderStatusHistory_FromStatus", "(\"FromStatus\" IS NULL) = (\"ChangeType\" = 'Created')"));
+        builder.ToTable(t => t.HasCheckConstraint("CK_OrderStatusHistory_Reason",
+            "\"ChangeType\" NOT IN ('Correction', 'Reopened') OR length(btrim(coalesce(\"Reason\", ''))) > 0"));
     }
 }
 
@@ -89,7 +89,7 @@ public class DeliveryMethodConfiguration : IEntityTypeConfiguration<DeliveryMeth
     {
         builder.Property(m => m.Name).HasMaxLength(100);
         builder.HasIndex(m => m.Name).IsUnique();
-        builder.HasCheckConstraint("CK_DeliveryMethods_Price", "\"Price\" >= 0");
+        builder.ToTable(t => t.HasCheckConstraint("CK_DeliveryMethods_Price", "\"Price\" >= 0"));
     }
 }
 

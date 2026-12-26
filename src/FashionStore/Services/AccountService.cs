@@ -183,7 +183,7 @@ AND NOT EXISTS (SELECT 1 FROM ""Orders"" o WHERE o.""UserId"" = u.""Id"")", canc
     public async Task<OperationResult> UpdateProfileAsync(Guid userId, ProfileViewModel form)
     {
         if (!string.IsNullOrEmpty(form.City) && !await Cities.AnyAsync(c => c.Name == form.City)) return OperationResult.Fail("Şəhəri siyahıdan seçin.", nameof(form.City));
-        var user = await _users.FindByIdAsync(userId.ToString());
+        var user = (await _users.FindByIdAsync(userId.ToString()))!;
         user.FullName = $"{form.FirstName!.Trim()} {form.LastName!.Trim()}";
         user.PhoneNumber = PhoneNumbers.Normalize(form.PhoneNumber);
         user.City = string.IsNullOrEmpty(form.City) ? null : form.City;
@@ -197,7 +197,7 @@ AND NOT EXISTS (SELECT 1 FROM ""Orders"" o WHERE o.""UserId"" = u.""Id"")", canc
     /// <summary>Cari şifrənin səhv cəhdləri girişdəki kimi sayılır: açıq qalmış sessiyadan şifrəni tapmaq olmur. Digər sessiyalar bağlanır.</summary>
     public async Task<OperationResult> ChangePasswordAsync(Guid userId, ChangePasswordViewModel model)
     {
-        var user = await _users.FindByIdAsync(userId.ToString());
+        var user = (await _users.FindByIdAsync(userId.ToString()))!;
         if (await _users.IsLockedOutAsync(user)) return OperationResult.Fail(LockedOut, nameof(model.CurrentPassword));
         if (!await _users.CheckPasswordAsync(user, model.CurrentPassword!))
         {

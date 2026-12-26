@@ -14,12 +14,12 @@ public class StoreSettingsConfiguration : IEntityTypeConfiguration<StoreSettings
         builder.Property(s => s.PrimaryColor).HasMaxLength(7);
         builder.Property(s => s.SecondaryColor).HasMaxLength(7);
         builder.Property(s => s.SaleColor).HasMaxLength(7);
-        builder.HasCheckConstraint("CK_StoreSettings_SingleRow", "\"Id\" = 1");
-        builder.HasCheckConstraint("CK_StoreSettings_Values",
-            "\"FreeDeliveryThreshold\" >= 0 AND \"ReturnPeriodDays\" >= 0 AND \"LowStockThreshold\" >= 0");
+        builder.ToTable(t => t.HasCheckConstraint("CK_StoreSettings_SingleRow", "\"Id\" = 1"));
+        builder.ToTable(t => t.HasCheckConstraint("CK_StoreSettings_Values",
+            "\"FreeDeliveryThreshold\" >= 0 AND \"ReturnPeriodDays\" >= 0 AND \"LowStockThreshold\" >= 0"));
         // Rənglər CSS-ə yazılacaq, ona görə yalnız #rrggbb qəbul olunur
-        builder.HasCheckConstraint("CK_StoreSettings_Colors",
-            "\"PrimaryColor\" ~ '^#[0-9a-fA-F]{6}$' AND \"SecondaryColor\" ~ '^#[0-9a-fA-F]{6}$' AND \"SaleColor\" ~ '^#[0-9a-fA-F]{6}$'");
+        builder.ToTable(t => t.HasCheckConstraint("CK_StoreSettings_Colors",
+            "\"PrimaryColor\" ~ '^#[0-9a-fA-F]{6}$' AND \"SecondaryColor\" ~ '^#[0-9a-fA-F]{6}$' AND \"SaleColor\" ~ '^#[0-9a-fA-F]{6}$'"));
     }
 }
 
@@ -31,7 +31,7 @@ public class AboutPageConfiguration : IEntityTypeConfiguration<AboutPage>
         builder.Property(a => a.Lead).HasMaxLength(600);
         foreach (var title in new[] { nameof(AboutPage.Title1), nameof(AboutPage.Title2), nameof(AboutPage.Title3) }) builder.Property(title).HasMaxLength(80);
         foreach (var text in new[] { nameof(AboutPage.Text1), nameof(AboutPage.Text2), nameof(AboutPage.Text3) }) builder.Property(text).HasMaxLength(1000);
-        builder.HasCheckConstraint("CK_AboutPages_SingleRow", "\"Id\" = 1");
+        builder.ToTable(t => t.HasCheckConstraint("CK_AboutPages_SingleRow", "\"Id\" = 1"));
     }
 }
 
@@ -40,7 +40,7 @@ public class BannerConfiguration : IEntityTypeConfiguration<Banner>
     public void Configure(EntityTypeBuilder<Banner> builder)
     {
         builder.HasIndex(b => new { b.Placement, b.IsActive, b.DisplayOrder });
-        builder.HasCheckConstraint("CK_Banners_Dates", "\"EndsAt\" > \"StartsAt\"");
+        builder.ToTable(t => t.HasCheckConstraint("CK_Banners_Dates", "\"EndsAt\" > \"StartsAt\""));
     }
 }
 
@@ -50,9 +50,9 @@ public class CampaignConfiguration : IEntityTypeConfiguration<Campaign>
     {
         builder.Property(c => c.Name).HasMaxLength(150);
         builder.HasIndex(c => new { c.IsActive, c.StartsAt, c.EndsAt });
-        builder.HasCheckConstraint("CK_Campaigns_Dates", "\"EndsAt\" > \"StartsAt\"");
-        builder.HasCheckConstraint("CK_Campaigns_Discount",
-            "\"DiscountValue\" > 0 AND (\"DiscountType\" <> 'Percentage' OR \"DiscountValue\" < 100)");
+        builder.ToTable(t => t.HasCheckConstraint("CK_Campaigns_Dates", "\"EndsAt\" > \"StartsAt\""));
+        builder.ToTable(t => t.HasCheckConstraint("CK_Campaigns_Discount",
+            "\"DiscountValue\" > 0 AND (\"DiscountType\" <> 'Percentage' OR \"DiscountValue\" < 100)"));
     }
 }
 

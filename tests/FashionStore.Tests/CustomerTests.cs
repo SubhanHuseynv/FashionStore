@@ -82,7 +82,7 @@ public class CustomerTests : IClassFixture<BaseDatabaseFixture>
         async Task<string> StampAsync()
         {
             await using var db = _database.CreateContext();
-            return (await db.Users.SingleAsync(u => u.Id == id)).SecurityStamp;
+            return (await db.Users.SingleAsync(u => u.Id == id)).SecurityStamp ?? "";
         }
 
         var stamp = await StampAsync();

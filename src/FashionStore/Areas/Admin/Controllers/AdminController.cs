@@ -13,7 +13,7 @@ namespace FashionStore.Areas.Admin.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public abstract class AdminController : Controller
 {
-    protected Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+    protected Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     /// <summary>Kiçik formaların nəticəsi yönləndirmədən sonra səhifənin yuxarısında göstərilir (_AdminLayout).</summary>
     protected void Notify(OperationResult result, string success) => TempData[result.Succeeded ? "Success" : "Error"] = result.Error ?? success;

@@ -99,7 +99,7 @@ public class SecurityTests : IClassFixture<BaseDatabaseFixture>
         async Task<string> HashAsync()
         {
             await using var db = _database.CreateContext();
-            return await db.Users.Where(u => u.Email == email).Select(u => u.PasswordHash).SingleAsync();
+            return await db.Users.Where(u => u.Email == email).Select(u => u.PasswordHash).SingleAsync() ?? "";
         }
         using (var old = Create(_database)) await RegisterAsync(CreateClient(old), email);
         var before = await HashAsync();

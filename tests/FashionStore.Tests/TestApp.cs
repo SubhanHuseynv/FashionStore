@@ -62,9 +62,9 @@ internal static class TestApp
         {
             builder.UseEnvironment("Testing");
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
-                new Dictionary<string, string> { ["Site:BaseUrl"] = "https://magaza.test", ["RateLimit:AccountFormsPerMinute"] = "1000", ["RateLimit:OrdersPerHour"] = "1000",
+                new Dictionary<string, string?> { ["Site:BaseUrl"] = "https://magaza.test", ["RateLimit:AccountFormsPerMinute"] = "1000", ["RateLimit:OrdersPerHour"] = "1000",
                         ["Serilog:WriteTo:1:Args:path"] = Path.Combine(LogFolder, "app-.log"), ["Serilog:WriteTo:2:Args:path"] = Path.Combine(LogFolder, "error-.log") }
-                    .Concat(settings.ToDictionary(s => s.Key, s => s.Value)).GroupBy(p => p.Key).Select(g => g.Last())));
+                    .Concat(settings.ToDictionary(s => s.Key, s => (string?)s.Value)).GroupBy(p => p.Key).Select(g => g.Last())));
             builder.ConfigureTestServices(services =>
             {
                 services.AddScoped(_ => database.CreateContext());
