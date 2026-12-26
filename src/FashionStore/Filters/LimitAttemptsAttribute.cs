@@ -11,25 +11,37 @@ public enum AttemptKind
     /// <summary>Hesab, sifariş, əlaqə və rəy formaları (RateLimit:AccountFormsPerMinute).</summary>
     Form,
     /// <summary>Səbət və istək siyahısı (RateLimit:CartChangesPerMinute). Mobil operatorun bir IP-sini çox adam paylaşır, ona görə hədd genişdir.</summary>
-    Cart
+    Cart,
+    /// <summary>Göndərilmiş sifarişlər (RateLimit:OrdersPerHour): saxta sifariş axını stoku boşaltmasın.</summary>
+    Order,
+    /// <summary>Bir hesaba göndərilən şifrə bərpası məktubları (RateLimit:PasswordResetsPerHour).</summary>
+    PasswordReset
 }
 
-/// <summary>Bir IP ünvanından dəqiqədə göndərilən sorğuların sayı.</summary>
+/// <summary>Bir IP ünvanından və ya bir hesab üçün müəyyən müddətdə qəbul olunan sorğuların sayı.</summary>
 public sealed class AttemptLimiter : IDisposable
 {
-    private readonly PartitionedRateLimiter<(AttemptKind Kind, string Address)> _limiter;
+    private readonly PartitionedRateLimiter<(AttemptKind Kind, string Key)> _limiter;
 
     public AttemptLimiter(IConfiguration configuration)
     {
-        var forms = configuration.GetValue("RateLimit:AccountFormsPerMinute", 10);
-        var cart = configuration.GetValue("RateLimit:CartChangesPerMinute", 120);
-        _limiter = PartitionedRateLimiter.Create<(AttemptKind Kind, string Address), (AttemptKind, string)>(key => RateLimitPartition.GetSlidingWindowLimiter(key, _ =>
-            new SlidingWindowRateLimiterOptions { PermitLimit = key.Kind == AttemptKind.Cart ? cart : forms, Window = TimeSpan.FromMinutes(1), SegmentsPerWindow = 6, QueueLimit = 0 }));
+        var (minute, hour) = (TimeSpan.FromMinutes(1), TimeSpan.FromHours(1));
+        var limits = new Dictionary<AttemptKind, (int Count, TimeSpan Window)>
+        {
+            [AttemptKind.Form] = (configuration.GetValue("RateLimit:AccountFormsPerMinute", 10), minute),
+            [AttemptKind.Cart] = (configuration.GetValue("RateLimit:CartChangesPerMinute", 120), minute),
+            [AttemptKind.Order] = (configuration.GetValue("RateLimit:OrdersPerHour", 20), hour),
+            [AttemptKind.PasswordReset] = (configuration.GetValue("RateLimit:PasswordResetsPerHour", 3), hour)
+        };
+        _limiter = PartitionedRateLimiter.Create<(AttemptKind Kind, string Key), (AttemptKind, string)>(key => RateLimitPartition.GetSlidingWindowLimiter(key, _ =>
+            new SlidingWindowRateLimiterOptions { PermitLimit = limits[key.Kind].Count, Window = limits[key.Kind].Window, SegmentsPerWindow = 6, QueueLimit = 0 }));
     }
 
-    public bool TryAcquire(AttemptKind kind, IPAddress? address)
+    public bool TryAcquire(AttemptKind kind, IPAddress? address) => TryAcquire(kind, Key(address));
+
+    public bool TryAcquire(AttemptKind kind, string key)
     {
-        using var lease = _limiter.AttemptAcquire((kind, Key(address)));
+        using var lease = _limiter.AttemptAcquire((kind, key));
         return lease.IsAcquired;
     }
 

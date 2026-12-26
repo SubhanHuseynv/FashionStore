@@ -36,7 +36,7 @@ public class CampaignService
         form.Products = await _db.Products.Where(p => !p.IsDeleted || form.ProductIds.Contains(p.Id)).OrderBy(p => p.Category.Name).ThenBy(p => p.Name).ThenBy(p => p.Id)
             .Select(p => new CampaignProductOption(p.Id, p.Name, p.Category.Name, p.Gender, p.Price, p.OldPrice, p.IsActive && !p.IsDeleted)).ToListAsync(cancellationToken);
 
-    public async Task<OperationResult> SaveAsync(CampaignForm form)
+    public async Task<OperationResult> SaveAsync(CampaignForm form, Guid adminId)
     {
         var campaign = form.Id == 0 ? new Campaign() : await _db.Campaigns.Include(c => c.Products).SingleOrDefaultAsync(c => c.Id == form.Id);
         if (campaign == null) return OperationResult.Fail("Kampaniya tapılmadı.");
@@ -59,7 +59,12 @@ public class CampaignService
         if (form.Id == 0) _db.Campaigns.Add(campaign);
         try
         {
+            await using var transaction = await _db.Database.BeginTransactionAsync();
+            await _db.SaveChangesAsync(); // yeni kampaniyanın Id-si audit üçün lazımdır
+            await _db.AddAuditAsync(adminId, form.Id == 0 ? "CampaignCreated" : "CampaignUpdated", nameof(Campaign), campaign.Id,
+                new { campaign.Name, Type = campaign.DiscountType.ToString(), campaign.DiscountValue, campaign.StartsAt, campaign.EndsAt, campaign.IsActive, Products = ids.Count });
             await _db.SaveChangesAsync();
+            await transaction.CommitAsync();
         }
         catch (DbUpdateException exception) when (exception is DbUpdateConcurrencyException || exception.IsUniqueViolation() || exception.IsForeignKeyViolation())
         {
@@ -68,11 +73,12 @@ public class CampaignService
         return OperationResult.Success;
     }
 
-    public async Task<OperationResult> DeleteAsync(int id)
+    public async Task<OperationResult> DeleteAsync(int id, Guid adminId)
     {
         var campaign = await _db.Campaigns.FindAsync(id);
         if (campaign == null) return OperationResult.Fail("Kampaniya tapılmadı.");
         _db.Campaigns.Remove(campaign);
+        await _db.AddAuditAsync(adminId, "CampaignDeleted", nameof(Campaign), id, new { campaign.Name, Type = campaign.DiscountType.ToString(), campaign.DiscountValue });
         await _db.SaveChangesAsync();
         return OperationResult.Success;
     }

@@ -88,6 +88,7 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 ## Kataloq qaydaları
 
 - Yeni və ya arxivdən qaytarılan məhsul gizli olur. Satışa çıxması üçün ən azı bir şəkil və bir aktiv variant lazımdır.
+- Qiymət dəyişikliyi və kampaniyanın yaradılması, dəyişməsi, silinməsi `AuditLogs`-a yazılır.
 - Sifarişi olan məhsul və variant silinmir: məhsul arxivlənir, variant satışdan çıxarılır. Tam silmə yalnız arxivdən olur və `AuditLogs`-a yazılır.
 - Stok yalnız fərqlə dəyişir (artır/azalt), sətir kilidi altında. Hər dəyişiklik `StockMovements`-ə kim, nə vaxt və səbəblə yazılır.
 - Eyni məhsulu iki admin eyni anda dəyişsə, ikincisi xəta alır (`xmin`).
@@ -100,6 +101,10 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 - Şifrə dəyişəndə və ya hesab deaktiv olanda digər sessiyalar bir dəqiqəyə qədər bağlanır.
 - Bərpa linki 2 saat etibarlıdır və bir dəfə işləyir. E-poçt ünvanı və link loga yazılmır.
 - Proxy arxasında ziyarətçinin IP-si yalnız eyni serverdəki və `Proxy:Trusted` siyahısındakı proxy-dən qəbul olunur. Başqasının göndərdiyi `X-Forwarded-For` nəzərə alınmır.
+- Şifrələr PBKDF2-SHA256, 600 000 iterasiya ilə saxlanır (OWASP). Köhnə hash növbəti girişdə yenilənir. Cavab müddəti hesabın olmadığını, bağlı və ya deaktiv olduğunu göstərmir.
+- Bir hesaba saatda ən çoxu 3 bərpa məktubu gedir (`RateLimit:PasswordResetsPerHour`), hədd istifadəçiyə bildirilmir. Bir IP-dən saatda ən çoxu 20 sifariş qəbul olunur (`RateLimit:OrdersPerHour`).
+- Production-da yalnız `Site:BaseUrl` domeni (www ilə və onsuz) cavab alır. Əlavə domenlər `AllowedHosts` ilə verilir.
+- `SecurityTests` bütün admin ünvanlarını və POST sorğularını routing-dən götürüb yoxlayır: yeni səhifə icazəsiz və ya CSRF-siz qala bilməz.
 - Səbət və istək siyahısı üçün ayrıca limit var: bir IP-dən dəqiqədə 120 dəyişiklik (`RateLimit:CartChangesPerMinute`). IPv6-da limit /64 şəbəkəyə görədir.
 
 ## Məktub növbəsi
@@ -144,7 +149,7 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 | 11 | Müştəri hesabı, rəylər | Hazır |
 | 12 | Bannerlər, kampaniyalar, ayarlar, admin paneldə müştərilər | Hazır |
 | 13 | Loglama və xəta emalının yekun yoxlaması | Hazır |
-| 14 | Test və təhlükəsizlik auditi | |
+| 14 | Test və təhlükəsizlik auditi | Hazır |
 | 15 | SEO, performans, README | |
 
 Gəlir yalnız Delivered sifarişlərdən hesablanır.

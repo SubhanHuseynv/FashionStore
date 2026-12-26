@@ -19,7 +19,9 @@ builder.Host.UseSerilog((context, logger) => logger.ReadFrom.Configuration(conte
 
 var cookieSecurity = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddStoreProxy(builder.Configuration);
+if (!builder.Environment.IsDevelopment()) builder.Services.AddStoreHosts();
 builder.Services.AddStoreDatabase();
 builder.Services.AddStoreIdentity(cookieSecurity);
 builder.Services.AddStoreEmail(builder.Configuration);

@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using FashionStore.Services.Email;
 using FashionStore.Services.Images;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -56,12 +57,13 @@ internal static class TestApp
         {
             builder.UseEnvironment("Testing");
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
-                new Dictionary<string, string> { ["Site:BaseUrl"] = "https://magaza.test", ["RateLimit:AccountFormsPerMinute"] = "1000",
+                new Dictionary<string, string> { ["Site:BaseUrl"] = "https://magaza.test", ["RateLimit:AccountFormsPerMinute"] = "1000", ["RateLimit:OrdersPerHour"] = "1000",
                         ["Serilog:WriteTo:1:Args:path"] = Path.Combine(LogFolder, "app-.log"), ["Serilog:WriteTo:2:Args:path"] = Path.Combine(LogFolder, "error-.log") }
                     .Concat(settings.ToDictionary(s => s.Key, s => s.Value)).GroupBy(p => p.Key).Select(g => g.Last())));
             builder.ConfigureTestServices(services =>
             {
                 services.AddScoped(_ => database.CreateContext());
+                services.Configure<PasswordHasherOptions>(options => options.IterationCount = 1_000); // testlər tez getsin
                 services.AddSingleton<IImageStorage, FakeImageStorage>();
                 services.AddSingleton<IEmailSender>(emails ?? new FakeEmailSender());
             });

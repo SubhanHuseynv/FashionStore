@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using FashionStore.Data;
 using FashionStore.Extensions;
+using FashionStore.Filters;
 using FashionStore.Models.Entities;
 using FashionStore.Models.ViewModels;
 using FashionStore.Services.Email;
@@ -20,18 +21,20 @@ public class AccountService
     private readonly SignInManager<ApplicationUser> _signIn;
     private readonly IdentityErrorDescriber _errors;
     private readonly EmailQueue _emails;
+    private readonly AttemptLimiter _limiter;
     private readonly GuestDataService _guestData;
     private readonly IConfiguration _configuration;
     private readonly ILogger<AccountService> _logger;
 
     public AccountService(ApplicationDbContext db, UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn,
-        IdentityErrorDescriber errors, EmailQueue emails, GuestDataService guestData, IConfiguration configuration, ILogger<AccountService> logger)
+        IdentityErrorDescriber errors, EmailQueue emails, AttemptLimiter limiter, GuestDataService guestData, IConfiguration configuration, ILogger<AccountService> logger)
     {
         _db = db;
         _users = users;
         _signIn = signIn;
         _errors = errors;
         _emails = emails;
+        _limiter = limiter;
         _guestData = guestData;
         _configuration = configuration;
         _logger = logger;
@@ -43,16 +46,20 @@ public class AccountService
         var user = await _users.FindByEmailAsync(model.Email!.Trim());
         if (user == null)
         {
-            // Cavab müddəti hesabın olmadığını göstərməsin
-            _users.PasswordHasher.HashPassword(new ApplicationUser(), model.Password!);
+            SpendHashTime(model.Password!);
             return false;
         }
+        var wasLockedOut = await _users.IsLockedOutAsync(user);
         var result = await _signIn.PasswordSignInAsync(user, model.Password!, isPersistent: true, lockoutOnFailure: true);
+        if (result.IsNotAllowed || wasLockedOut) SpendHashTime(model.Password!); // bu halda Identity şifrəni yoxlamır
         if (result.Succeeded) await _guestData.MoveToAccountAsync(user.Id);
         else if (result.IsLockedOut) _logger.LogWarning("Bağlı hesaba giriş cəhdi: {UserId}", user.Id);
         else _logger.LogInformation("Uğursuz giriş: {UserId}", user.Id);
         return result.Succeeded;
     }
+
+    /// <summary>Cavab müddəti hesabın olmadığını, bağlı və ya deaktiv olduğunu göstərməsin.</summary>
+    private void SpendHashTime(string password) => _users.PasswordHasher.HashPassword(new ApplicationUser(), password);
 
     public async Task<IdentityResult> RegisterAsync(RegisterViewModel model)
     {
@@ -137,7 +144,8 @@ public class AccountService
     public async Task RequestPasswordResetAsync(string email)
     {
         var user = await _users.FindByEmailAsync(email.Trim());
-        if (user is not { IsActive: true })
+        // Hədd keçiləndə də cavab eynidir: başqasının poçtunu məktubla doldurmaq olmasın
+        if (user is not { IsActive: true } || !_limiter.TryAcquire(AttemptKind.PasswordReset, user.Id.ToString()))
         {
             _emails.AddDecoy(_db);
             await _db.SaveChangesAsync();

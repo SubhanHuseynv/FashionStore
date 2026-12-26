@@ -105,6 +105,23 @@ public class CheckoutTests : IClassFixture<BaseDatabaseFixture>
     }
 
     [DatabaseFact]
+    public async Task Fake_orders_from_one_address_are_limited()
+    {
+        var v = await AddProductAsync(20, 10);
+        using var app = Create(_database, null, ("RateLimit:OrdersPerHour", "2"));
+        for (var i = 0; i < 3; i++)
+        {
+            var client = await ShopperAsync(app, (v[0], 1));
+            var invalid = await SendAsync(client, await FormAsync(client, ("FirstName", ""))); // səhv doldurulan forma sayılmır
+            Assert.Equal(HttpStatusCode.OK, invalid.StatusCode);
+            var response = await SendAsync(client, await FormAsync(client));
+            Assert.Equal(i < 2 ? HttpStatusCode.Redirect : HttpStatusCode.OK, response.StatusCode);
+            if (i == 2) Assert.Contains("çox sayda sifariş", WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()));
+        }
+        Assert.Equal(8, await StockAsync(v[0]));
+    }
+
+    [DatabaseFact]
     public async Task Order_opens_only_with_its_token()
     {
         var v = await AddProductAsync(20, 5);

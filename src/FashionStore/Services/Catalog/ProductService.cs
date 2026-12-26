@@ -91,7 +91,7 @@ public class ProductService
         return (result.Succeeded ? await SaveAsync() : result, product.Id);
     }
 
-    public async Task<OperationResult> UpdateAsync(ProductForm form, CancellationToken cancellationToken)
+    public async Task<OperationResult> UpdateAsync(ProductForm form, Guid adminId, CancellationToken cancellationToken)
     {
         var product = await _db.Products.SingleOrDefaultAsync(p => p.Id == form.Id, cancellationToken);
         if (product == null) return OperationResult.Fail(NotFound);
@@ -106,6 +106,8 @@ public class ProductService
         var result = await ApplyAsync(product, form, cancellationToken);
         if (!result.Succeeded) return result;
         product.IsActive = form.IsActive;
+        var prices = _db.Changes(product).Where(c => c.Key is nameof(Product.Price) or nameof(Product.OldPrice)).ToDictionary(c => c.Key, c => c.Value);
+        if (prices.Count > 0) await _db.AddAuditAsync(adminId, "ProductPriceChanged", nameof(Product), product.Id, prices);
         _db.Entry(product).Property<uint>(Xmin).OriginalValue = form.Version;
         return await SaveAsync();
     }

@@ -32,6 +32,8 @@ public static class IdentityExtensions
             .AddSignInManager<StoreSignInManager>()
             .AddErrorDescriber<StoreIdentityErrorDescriber>();
 
+        // .NET 6-da standart 10 000-dir; OWASP PBKDF2-SHA256 üçün 600 000 tövsiyə edir. Köhnə hash növbəti girişdə yenilənir
+        services.Configure<PasswordHasherOptions>(options => options.IterationCount = 600_000);
         services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(2));
         // Şifrə dəyişəndə və ya hesab deaktiv olanda digər sessiyalar ən gec bir dəqiqəyə bağlanır
         services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));

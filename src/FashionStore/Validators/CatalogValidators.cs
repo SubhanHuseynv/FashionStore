@@ -67,7 +67,7 @@ public class VariantFormValidator : AbstractValidator<VariantForm>
     {
         RuleLevelCascadeMode = CascadeMode.Stop;
         RuleFor(m => m.Sku).NotEmpty().WithMessage("SKU yazın.").MaximumLength(60).WithMessage("SKU ən çoxu 60 simvol ola bilər.")
-            .Matches("^[A-Za-z0-9._/-]+$").WithMessage("SKU-da yalnız latın hərfləri, rəqəm və - . _ / ola bilər.");
+            .Matches("^[A-Za-z0-9._/-]+\\z").WithMessage("SKU-da yalnız latın hərfləri, rəqəm və - . _ / ola bilər.");
     }
 }
 

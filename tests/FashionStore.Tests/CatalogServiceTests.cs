@@ -151,8 +151,11 @@ public class CatalogServiceTests : IClassFixture<DatabaseFixture>
         var second = (await Products(secondDb).GetAsync(product.Id, default))!.Form;
         first.Price = 70;
         second.Name = "Başqa ad";
-        Assert.True((await Products(firstDb).UpdateAsync(first, default)).Succeeded);
-        Assert.False((await Products(secondDb).UpdateAsync(second, default)).Succeeded);
+        var admin = new ApplicationUser { UserName = Guid.NewGuid().ToString("N"), FullName = "Admin", CreatedAt = DateTime.UtcNow };
+        firstDb.Users.Add(admin);
+        await firstDb.SaveChangesAsync();
+        Assert.True((await Products(firstDb).UpdateAsync(first, admin.Id, default)).Succeeded);
+        Assert.False((await Products(secondDb).UpdateAsync(second, admin.Id, default)).Succeeded);
         await using var db = _database.CreateContext();
         var saved = await db.Products.SingleAsync(p => p.Id == product.Id);
         Assert.Equal((70m, "Admin məhsulu"), (saved.Price, saved.Name));

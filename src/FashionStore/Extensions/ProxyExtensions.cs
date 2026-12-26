@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.AspNetCore.HostFiltering;
 using Microsoft.AspNetCore.HttpOverrides;
 
 namespace FashionStore.Extensions;
@@ -19,6 +20,21 @@ public static class ProxyExtensions
             options.ForwardLimit = null; // zəncir sağdan oxunur və ilk etibarsız ünvanda dayanır
             foreach (var network in trusted) options.KnownNetworks.Add(network);
         });
+    }
+
+    /// <summary>
+    /// Host başlığını göndərən yazır, https və giriş yönləndirmələri isə ondan qurulur. Ona görə yalnız Site:BaseUrl-un domeni (www ilə və onsuz)
+    /// və lokal ünvanlar qəbul olunur. Başqa domenlər lazımdırsa, "AllowedHosts" (nöqtəli vergüllə) yazılır.
+    /// </summary>
+    public static IServiceCollection AddStoreHosts(this IServiceCollection services)
+    {
+        services.AddOptions<HostFilteringOptions>().PostConfigure<IConfiguration>((options, configuration) =>
+        {
+            if (!string.IsNullOrWhiteSpace(configuration["AllowedHosts"]) || !Uri.TryCreate(configuration["Site:BaseUrl"], UriKind.Absolute, out var site)) return;
+            var name = site.Host.StartsWith("www.") ? site.Host[4..] : site.Host;
+            options.AllowedHosts = new[] { name, "www." + name, "localhost", "127.0.0.1", "[::1]" };
+        });
+        return services;
     }
 
     private static IPNetwork Parse(string text)

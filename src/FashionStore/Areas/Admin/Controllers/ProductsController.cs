@@ -50,7 +50,7 @@ public class ProductsController : AdminController
         form.Id = id;
         if (ModelState.IsValid)
         {
-            var result = await _products.UpdateAsync(form, cancellationToken);
+            var result = await _products.UpdateAsync(form, UserId, cancellationToken);
             if (result.Succeeded)
             {
                 Notify(result, "Məhsul yadda saxlandı.");

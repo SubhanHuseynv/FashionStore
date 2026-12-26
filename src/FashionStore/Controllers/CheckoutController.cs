@@ -25,9 +25,13 @@ public class CheckoutController : Controller
 
     [LimitAttempts]
     [HttpPost("/sifaris")]
-    public async Task<IActionResult> Index(CheckoutForm form)
+    public async Task<IActionResult> Index(CheckoutForm form, [FromServices] AttemptLimiter limiter)
     {
-        if (ModelState.IsValid)
+        if (ModelState.IsValid && !limiter.TryAcquire(AttemptKind.Order, HttpContext.Connection.RemoteIpAddress))
+        {
+            ModelState.AddModelError("", "Bu şəbəkədən çox sayda sifariş göndərilib. Bir az sonra yenidən cəhd edin və ya bizə zəng edin.");
+        }
+        else if (ModelState.IsValid)
         {
             var result = await _checkout.CreateOrderAsync(form, _identity.Current);
             if (result.Succeeded) return RedirectToAction(nameof(Track), new { token = form.Token });

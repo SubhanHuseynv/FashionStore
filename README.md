@@ -51,7 +51,7 @@ Development-də SMTP təyin edilməyibsə, məktublar `src/FashionStore/mail/` q
 
 Mağazanın adı, loqosu, rəngləri, əlaqə məlumatları və çatdırılma şərtləri admin paneldə dəyişir: `/admin/ayarlar`, `/admin/catdirilma`.
 
-Production-da `Site:BaseUrl` (məsələn, `https://magaza.az`) mütləqdir: şifrə bərpası linki yalnız bu ünvanla qurulur.
+Production-da `Site:BaseUrl` (məsələn, `https://magaza.az`) mütləqdir: şifrə bərpası linki yalnız bu ünvanla qurulur və sayt yalnız bu domenə (www ilə və onsuz) cavab verir. Başqa domenlər də lazımdırsa, hamısını `AllowedHosts` ilə yazın: `magaza.az;www.magaza.az;magaza.com`.
 
 Məktublar bazadakı növbədən göndərilir və Data Protection açarı ilə şifrələnir. Serverdə bu açarlar qalıcı qovluqda olmalıdır (konteynerdə volume), əks halda yenidən yerləşdirəndə növbədəki məktublar açılmır və istifadəçilər hesabdan çıxır.
 

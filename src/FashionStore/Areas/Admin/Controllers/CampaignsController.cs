@@ -39,7 +39,7 @@ public class CampaignsController : AdminController
     [HttpPost("{id:int}/sil")]
     public async Task<IActionResult> Delete(int id)
     {
-        Notify(await _campaigns.DeleteAsync(id), "Kampaniya silindi.");
+        Notify(await _campaigns.DeleteAsync(id, UserId), "Kampaniya silindi.");
         return RedirectToAction(nameof(Index));
     }
 
@@ -48,7 +48,7 @@ public class CampaignsController : AdminController
         form.Id = id;
         if (ModelState.IsValid)
         {
-            var result = await _campaigns.SaveAsync(form);
+            var result = await _campaigns.SaveAsync(form, UserId);
             if (result.Succeeded)
             {
                 Notify(result, "Kampaniya yadda saxlandı.");
