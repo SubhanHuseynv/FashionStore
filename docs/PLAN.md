@@ -73,7 +73,7 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 
 ## Mesajlar və abunəçilər
 
-- Əlaqə formu `ContactMessages`-ə, xəbər bülleteni `NewsletterSubscribers`-ə yazılır. Admin `/admin/mesajlar` və `/admin/abuneciler` bölmələrində baxır, oxunmamış mesajların sayı menyudadır. Yeni mesaj haqqında e-poçt göndərilmir.
+- Əlaqə formu `ContactMessages`-ə, xəbər bülleteni `NewsletterSubscribers`-ə yazılır. Admin `/admin/mesajlar` və `/admin/abuneciler` bölmələrində baxır, oxunmamış mesajların sayı menyudadır. Yeni mesaj ayarlardakı əlaqə e-poçtuna da göndərilir (saatda ən çoxu 20), "Cavabla" birbaşa müştəriyə gedir. Ünvan boşdursa, bildiriş yoxdur.
 - Sayt bülleten göndərmir: siyahı CSV kimi yüklənir. Abunəlik məktubla təsdiqlənmir, ona görə göndərmə xidmətində təsdiq və abunəni dayandırma linki olmalıdır.
 - Ünvanın artıq abunə olduğu bildirilmir. Eyni mesaj 10 dəqiqə ərzində təkrar yazılmır. Botlar üçün gizli sahə və IP limiti var.
 - Silmə və CSV yükləmə `AuditLogs`-a şəxsi məlumatsız yazılır.

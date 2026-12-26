@@ -1,9 +1,12 @@
 using System.Text;
+using System.Text.Encodings.Web;
 using FashionStore.Areas.Admin.Models;
 using FashionStore.Data;
 using FashionStore.Extensions;
 using FashionStore.Models.Entities;
 using FashionStore.Models.ViewModels;
+using FashionStore.Services.Email;
+using FashionStore.Services.Settings;
 using Microsoft.EntityFrameworkCore;
 
 namespace FashionStore.Services;
@@ -15,9 +18,21 @@ public class InboxService
     private const int PageSize = 25;
     private static readonly TimeSpan RepeatWindow = TimeSpan.FromMinutes(10);
 
-    private readonly ApplicationDbContext _db;
+    /// <summary>Saatda ən çoxu bu qədər bildiriş: mesaj axını poçt xidmətinin limitini bitirib sifariş məktublarını dayandırmasın.</summary>
+    private const int NotificationsPerHour = 20;
 
-    public InboxService(ApplicationDbContext db) => _db = db;
+    private readonly ApplicationDbContext _db;
+    private readonly EmailQueue _emails;
+    private readonly StoreContext _store;
+    private readonly IConfiguration _configuration;
+
+    public InboxService(ApplicationDbContext db, EmailQueue emails, StoreContext store, IConfiguration configuration)
+    {
+        _db = db;
+        _emails = emails;
+        _store = store;
+        _configuration = configuration;
+    }
 
     /// <summary>Brauzer sətir sonunu iki simvolla göndərir, amma maxlength onu bir simvol sayır.</summary>
     public static string Normalize(string? text) => (text ?? "").Replace("\r\n", "\n").Trim();
@@ -29,8 +44,23 @@ public class InboxService
         if (!string.IsNullOrEmpty(form.Website)) return; // bot cavabdan fərqi görmür
         var (email, text, since) = (NormalizeEmail(form.Email), Normalize(form.Message), DateTime.UtcNow - RepeatWindow);
         if (await _db.ContactMessages.AnyAsync(m => m.Email == email && m.Message == text && m.CreatedAt > since)) return; // təkrar göndərmə
-        _db.ContactMessages.Add(new ContactMessage { Name = form.Name!.Trim(), Email = email, Message = text, CreatedAt = DateTime.UtcNow });
+        var message = new ContactMessage { Name = form.Name!.Trim(), Email = email, Message = text, CreatedAt = DateTime.UtcNow };
+        _db.ContactMessages.Add(message);
         await _db.SaveChangesAsync();
+
+        if (_store.Settings.ContactEmail is not { Length: > 0 } recipient) return;
+        var hourAgo = message.CreatedAt.AddHours(-1);
+        if (await _db.ContactMessages.CountAsync(m => m.CreatedAt > hourAgo) <= NotificationsPerHour) _emails.Enqueue(CreateNotification(message, recipient));
+    }
+
+    private EmailMessage CreateNotification(ContactMessage message, string recipient)
+    {
+        static string E(string text) => HtmlEncoder.Default.Encode(text);
+        var html = $"<p><b>{E(message.Name)}</b> ({E(message.Email)}) saytdan yazıb:</p><p>{string.Join("<br>", message.Message.Split('\n').Select(E))}</p>";
+        var baseUrl = _configuration["Site:BaseUrl"];
+        html += "<p>Bu məktuba cavab yazsanız, cavab birbaşa göndərənə gedəcək."
+            + (string.IsNullOrWhiteSpace(baseUrl) ? "" : $" <a href=\"{E(baseUrl.TrimEnd('/') + "/admin/mesajlar")}\">Bütün mesajlar</a>") + "</p>";
+        return new EmailMessage(recipient, "Saytdan yeni mesaj", html, message.Email);
     }
 
     /// <summary>Ünvanın artıq siyahıda olub-olmadığı bildirilmir.</summary>

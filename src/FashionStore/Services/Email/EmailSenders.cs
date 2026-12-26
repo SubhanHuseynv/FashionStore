@@ -6,7 +6,8 @@ using MimeKit;
 
 namespace FashionStore.Services.Email;
 
-public record EmailMessage(string To, string Subject, string Html);
+/// <param name="ReplyTo">"Cavabla" düyməsinin ünvanı; boşdursa cavab göndərən ünvana gedir.</param>
+public record EmailMessage(string To, string Subject, string Html, string? ReplyTo = null);
 
 public interface IEmailSender
 {
@@ -80,6 +81,7 @@ internal static class MimeMessageFactory
         var mime = new MimeMessage { Subject = message.Subject, Body = new BodyBuilder { HtmlBody = message.Html }.ToMessageBody() };
         mime.From.Add(new MailboxAddress(string.IsNullOrWhiteSpace(options.FromName) ? storeName : options.FromName, options.FromAddress ?? "noreply@localhost"));
         mime.To.Add(MailboxAddress.Parse(message.To));
+        if (MailboxAddress.TryParse(message.ReplyTo ?? "", out var replyTo)) mime.ReplyTo.Add(replyTo);
         return mime;
     }
 }

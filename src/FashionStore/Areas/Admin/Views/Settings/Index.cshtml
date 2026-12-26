@@ -19,7 +19,7 @@
         <small>Fonu şəffaf olmalıdır. Loqo yoxdursa, mağazanın adı yazılır.</small>
         <span asp-validation-for="Logo"></span>
       </div>
-      <div class="field"><label asp-for="ContactEmail">Əlaqə e-poçtu</label><input asp-for="ContactEmail" type="email" maxlength="256"><span asp-validation-for="ContactEmail"></span></div>
+      <div class="field"><label asp-for="ContactEmail">Əlaqə e-poçtu</label><input asp-for="ContactEmail" type="email" maxlength="256"><small>Əlaqə formundan gələn mesajlar da bu ünvana göndərilir.</small><span asp-validation-for="ContactEmail"></span></div>
       <div class="field"><label asp-for="PhoneNumber">Telefon</label><input asp-for="PhoneNumber" type="tel" maxlength="25"><span asp-validation-for="PhoneNumber"></span></div>
       <div class="field"><label asp-for="Address">Ünvan</label><input asp-for="Address" maxlength="300"><span asp-validation-for="Address"></span></div>
       <div class="field"><label asp-for="WorkingHours">İş saatları</label><input asp-for="WorkingHours" maxlength="200" placeholder="Hər gün 10:00–21:00"><span asp-validation-for="WorkingHours"></span></div>

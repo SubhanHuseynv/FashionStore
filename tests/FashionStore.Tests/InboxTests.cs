@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using FashionStore.Data.Seed;
 using FashionStore.Models.Entities;
+using FashionStore.Services.Settings;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -70,6 +71,46 @@ public class InboxTests : IAsyncLifetime
         Assert.Equal(("Aysel", "aysel@mail.az", 999, false), (saved.Name, saved.Email, saved.Message.Length, saved.IsRead));
         await SendAsync(client, "Aysel", "aysel@mail.az", "Başqa bir sualım da var");
         Assert.Equal(2, (await MessagesAsync()).Count);
+    }
+
+    [DatabaseFact]
+    public async Task Store_is_notified_about_new_messages()
+    {
+        var emails = new FakeEmailSender();
+        using var app = Create(_database, emails);
+        var client = CreateClient(app);
+        async Task WaitAsync(int count)
+        {
+            for (var i = 0; i < 100 && emails.Sent.Count < count; i++) await Task.Delay(20);
+            await Task.Delay(100); // artıq məktub da görünsün
+            Assert.Equal(count, emails.Sent.Count);
+        }
+
+        await SendAsync(client, "Aysel", "a@mail.az", "Ünvan hələ yazılmayıb");
+        await WaitAsync(0);
+        await using (var db = _database.CreateContext())
+        {
+            (await db.StoreSettings.SingleAsync()).ContactEmail = "magaza@mail.az";
+            await db.SaveChangesAsync();
+        }
+        await app.Services.GetRequiredService<StoreContext>().ReloadAsync();
+
+        await SendAsync(client, "<b>Aysel</b>", "aysel@mail.az", "Salam\r\n<script>x</script>");
+        await SendAsync(client, "<b>Aysel</b>", "aysel@mail.az", "Salam\r\n<script>x</script>"); // təkrar klik
+        await SendAsync(client, "Bot", "bot@mail.az", "Mənim saytıma baxın", "x");
+        await SendAsync(client, "Aysel", "yox", "Səhv ünvanlı mesaj");
+        await WaitAsync(1);
+        var email = emails.Sent.Single();
+        Assert.Equal(("magaza@mail.az", "Saytdan yeni mesaj", "aysel@mail.az"), (email.To, email.Subject, email.ReplyTo));
+        Assert.Contains("Salam<br>&lt;script&gt;", email.Html);
+        Assert.DoesNotContain("<script>", email.Html);
+        Assert.DoesNotContain("<b>Aysel", email.Html);
+        Assert.Contains("https://magaza.test/admin/mesajlar", email.Html);
+
+        // Saatlıq hədd: mesajlar saxlanır, amma 20-cidən sonra məktub getmir
+        for (var i = 0; i < 20; i++) await SendAsync(client, "Aysel", "aysel@mail.az", $"Mesaj nömrəsi {i}");
+        await WaitAsync(19);
+        Assert.Equal(22, (await MessagesAsync()).Count);
     }
 
     [DatabaseFact]
