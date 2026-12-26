@@ -12,9 +12,7 @@ Fashion.config = {
     shop: '/magaza',
     cart: '/sebet',
     cartAdd: '/sebet/elave',
-    wishlist: '/istek-siyahisi'
-  },
-  storageKeys: {
-    newsletter: 'fs.newsletter'
+    wishlist: '/istek-siyahisi',
+    newsletter: '/bulleten'
   }
 };

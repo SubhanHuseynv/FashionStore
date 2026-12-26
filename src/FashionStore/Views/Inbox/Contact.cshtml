@@ -1,3 +1,4 @@
+@model ContactForm
 @{
     ViewData["Title"] = "Əlaqə";
     var settings = Store.Settings;
@@ -17,26 +18,27 @@
       @if (settings.WorkingHours != null) { <div><dt>İş saatları</dt><dd>@settings.WorkingHours</dd></div> }
       @if (settings.InstagramUrl != null) { <div><dt>Instagram</dt><dd><a href="@settings.InstagramUrl" target="_blank" rel="noopener">Səhifəmizə baxın</a></dd></div> }
     </dl>
-    <form id="contactForm" method="post" novalidate>
+    <form id="contactForm" method="post" asp-action="Contact" novalidate>
       <div class="form-grid">
         <div class="field">
           <label for="Name">Adınız</label>
-          <input id="Name" name="Name" type="text" autocomplete="name" required>
-          <p class="field__error" data-error-for="Name"></p>
+          <input id="Name" name="Name" type="text" autocomplete="name" maxlength="60" value="@Model.Name" required>
+          <p class="field__error" data-error-for="Name">@ViewData.ModelState.FieldError("Name")</p>
         </div>
         <div class="field">
           <label for="Email">E-poçt</label>
-          <input id="Email" name="Email" type="email" autocomplete="email" required>
-          <p class="field__error" data-error-for="Email"></p>
+          <input id="Email" name="Email" type="email" autocomplete="email" maxlength="256" value="@Model.Email" required>
+          <p class="field__error" data-error-for="Email">@ViewData.ModelState.FieldError("Email")</p>
         </div>
         <div class="field wide">
           <label for="Message">Mesajınız</label>
-          <textarea id="Message" name="Message" maxlength="1000" required></textarea>
-          <p class="field__error" data-error-for="Message"></p>
+          <textarea id="Message" name="Message" maxlength="@FashionStore.Services.InboxService.MaxMessageLength" required>@Model.Message</textarea>
+          <p class="field__error" data-error-for="Message">@ViewData.ModelState.FieldError("Message")</p>
         </div>
       </div>
+      <partial name="_BotField" />
       <button class="btn" type="submit">Göndər</button>
-      <p class="form-status" role="status"></p>
+      <p class="form-status" role="status">@TempData["Notice"]</p>
     </form>
   </div>
 </div>

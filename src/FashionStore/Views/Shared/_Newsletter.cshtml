@@ -4,14 +4,16 @@
       <h2 id="newsletterTitle">Yeni kolleksiyadan ilk siz xəbər tutun</h2>
       <p>Ayda ən çoxu iki məktub: yeni gələnlər və endirimlər.</p>
     </div>
-    <form class="newsletter__form" id="newsletterForm" method="post" novalidate>
+    <form class="newsletter__form" id="newsletterForm" method="post" asp-controller="Inbox" asp-action="Subscribe" novalidate>
       <div class="field">
         <label for="newsletterEmail">E-poçt ünvanı</label>
-        <input type="email" id="newsletterEmail" name="Email" autocomplete="email" required>
-        <p class="field__error" data-error-for="Email"></p>
+        <input type="email" id="newsletterEmail" name="Email" autocomplete="email" maxlength="256" required>
+        <p class="field__error" data-error-for="Email">@TempData["NewsletterError"]</p>
       </div>
       <button class="btn" type="submit">Abunə ol</button>
-      <p class="form-status" role="status"></p>
+      <partial name="_BotField" />
+      <input type="hidden" name="ReturnUrl" value="@(Context.Request.Path + Context.Request.QueryString)">
+      <p class="form-status" role="status">@TempData["NewsletterNotice"]</p>
     </form>
   </div>
 </section>

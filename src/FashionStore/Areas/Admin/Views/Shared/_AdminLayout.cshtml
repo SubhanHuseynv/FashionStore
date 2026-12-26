@@ -1,10 +1,12 @@
+@inject FashionStore.Services.InboxService Inbox
 @{
     var menu = new (string Controller, string Text)[]
     {
         ("Dashboard", "İcmal"), ("Orders", "Sifarişlər"), ("Products", "Məhsullar"), ("Categories", "Kateqoriyalar"), ("Stock", "Stok"), ("Attributes", "Rəng və ölçülər"), ("Reviews", "Rəylər"),
-        ("Customers", "Müştərilər"), ("Campaigns", "Kampaniyalar"), ("Banners", "Bannerlər"), ("Delivery", "Çatdırılma"), ("Settings", "Ayarlar")
+        ("Messages", "Mesajlar"), ("Customers", "Müştərilər"), ("Subscribers", "Abunəçilər"), ("Campaigns", "Kampaniyalar"), ("Banners", "Bannerlər"), ("Delivery", "Çatdırılma"), ("Settings", "Ayarlar")
     };
     var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    var unread = await Inbox.CountUnreadAsync();
 }
 <!DOCTYPE html>
 <html lang="az">
@@ -23,7 +25,7 @@
     <nav class="sidebar__nav" aria-label="İdarə paneli">
       @foreach (var item in menu)
       {
-        <a asp-area="Admin" asp-controller="@item.Controller" asp-action="Index" aria-current="@(item.Controller == current ? "page" : null)">@item.Text</a>
+        <a asp-area="Admin" asp-controller="@item.Controller" asp-action="Index" aria-current="@(item.Controller == current ? "page" : null)">@item.Text@if (item.Controller == "Messages" && unread > 0) { <span class="sidebar__count">@unread<span class="visually-hidden"> oxunmamış</span></span> }</a>
       }
     </nav>
     <div class="sidebar__foot">

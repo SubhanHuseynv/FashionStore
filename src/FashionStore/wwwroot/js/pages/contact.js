@@ -1,9 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
-  Fashion.forms.bind(document.getElementById('contactForm'), { Name: 'name', Email: 'email', Message: 'message' }, (data, form) => {
-    // Backend-də: POST /Home/Contact
-    form.reset();
-    form.querySelector('.form-status').textContent = 'Demo rejimi: form düzgün doldurulub. Mesajlar backend qoşulandan sonra göndəriləcək.';
+  const contactForm = document.getElementById('contactForm');
+  const button = contactForm.querySelector('[type="submit"]');
+  Fashion.forms.bind(contactForm, { Name: 'name', Email: 'email', Message: 'message' }, () => {
+    button.disabled = true; // ikiqat göndərmə
+    contactForm.submit();
   });
+  window.addEventListener('pageshow', () => { button.disabled = false; });
 
   // Footer-dən gələn #delivery, #returns, #payment keçidləri uyğun bölməni açır
   function openTarget() {

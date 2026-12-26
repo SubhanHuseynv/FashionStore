@@ -50,6 +50,7 @@ public static class IdentityExtensions
         services.AddScoped<AccountService>();
         services.AddScoped<CustomerService>();
         services.AddScoped<DashboardService>();
+        services.AddScoped<InboxService>();
         services.AddSingleton<AttemptLimiter>();
         return services;
     }

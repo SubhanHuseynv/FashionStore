@@ -71,6 +71,13 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 - Deaktiv etmək üçün səbəb məcburidir. Müştəri daxil ola bilmir, açıq sessiyası bir dəqiqəyə qədər bağlanır, sifarişləri və rəyləri qalır.
 - `AuditLogs` müştərinin şəxsi məlumatını saxlamır.
 
+## Mesajlar və abunəçilər
+
+- Əlaqə formu `ContactMessages`-ə, xəbər bülleteni `NewsletterSubscribers`-ə yazılır. Admin `/admin/mesajlar` və `/admin/abuneciler` bölmələrində baxır, oxunmamış mesajların sayı menyudadır. Yeni mesaj haqqında e-poçt göndərilmir.
+- Sayt bülleten göndərmir: siyahı CSV kimi yüklənir. Abunəlik məktubla təsdiqlənmir, ona görə göndərmə xidmətində təsdiq və abunəni dayandırma linki olmalıdır.
+- Ünvanın artıq abunə olduğu bildirilmir. Eyni mesaj 10 dəqiqə ərzində təkrar yazılmır. Botlar üçün gizli sahə və IP limiti var.
+- Silmə və CSV yükləmə `AuditLogs`-a şəxsi məlumatsız yazılır.
+
 ## Dashboard hesablamaları
 
 - Dövr sifarişin verildiyi günə görədir (Bakı vaxtı), ən çoxu 366 gün.
@@ -120,7 +127,5 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 | 13 | Loglama və xəta emalının yekun yoxlaması | |
 | 14 | Test və təhlükəsizlik auditi | |
 | 15 | SEO, performans, README | |
-
-Açıq qalan: əlaqə formu və xəbər bülleti hələ heç nə göndərmir və saxlamır, heç bir mərhələyə daxil deyil.
 
 Gəlir yalnız Delivered sifarişlərdən hesablanır.

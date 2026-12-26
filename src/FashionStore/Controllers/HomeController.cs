@@ -15,7 +15,4 @@ public class HomeController : Controller
 
     [HttpGet("/haqqimizda")]
     public IActionResult About() => View();
-
-    [HttpGet("/elaqe")]
-    public IActionResult Contact() => View();
 }

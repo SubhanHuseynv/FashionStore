@@ -1,0 +1,39 @@
+@model MessageListViewModel
+@{ ViewData["Title"] = "Mesajlar"; }
+<div class="content__head"><h1>Mesajlar</h1><p class="muted">@DisplayText.Count(Model.Rows.Total)</p></div>
+<nav class="segments" aria-label="Vəziyyət">
+  <a asp-action="Index" aria-current="@(!Model.ShowAll ? "true" : null)">Oxunmamış (@Model.UnreadCount)</a>
+  <a asp-action="Index" asp-route-all="true" aria-current="@(Model.ShowAll ? "true" : null)">Hamısı</a>
+</nav>
+<section class="panel" aria-label="Mesaj siyahısı">
+  @if (Model.Rows.Items.Count == 0)
+  {
+    <p class="muted">@(Model.ShowAll ? "Hələ mesaj yoxdur." : "Oxunmamış mesaj yoxdur.")</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Göndərən</th><th scope="col">Mesaj</th><th scope="col">Tarix</th>@if (Model.ShowAll) { <th scope="col">Vəziyyət</th> }<th scope="col"><span class="visually-hidden">Əməliyyat</span></th></tr></thead>
+        <tbody>
+          @foreach (var row in Model.Rows.Items)
+          {
+            <tr>
+              <th scope="row">@row.Name<br><a href="mailto:@Uri.EscapeDataString(row.Email)">@row.Email</a></th>
+              <td class="review-text">@row.Message</td>
+              <td class="nowrap">@StoreClock.ToLocal(row.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td>
+              @if (Model.ShowAll) { <td class="nowrap"><span class="status status--@(row.IsRead ? "delivered" : "pending")">@(row.IsRead ? "Oxunub" : "Oxunmayıb")</span></td> }
+              <td>
+                <div class="actions actions--end">
+                  <form method="post" asp-action="SetRead" asp-route-id="@row.Id" asp-route-all="@Model.ShowAll"><button class="button button--plain" type="submit" name="IsRead" value="@(row.IsRead ? "false" : "true")">@(row.IsRead ? "Oxunmadı" : "Oxundu")</button></form>
+                  <form method="post" asp-action="Delete" asp-route-id="@row.Id" asp-route-all="@Model.ShowAll" data-confirm="Mesaj həmişəlik silinsin?"><button class="text-button text-button--danger" type="submit">Sil</button></form>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <partial name="_Pager" model="Model.Rows" />
+</section>

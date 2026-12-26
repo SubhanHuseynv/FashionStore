@@ -1,0 +1,36 @@
+@model SubscriberListViewModel
+@{ ViewData["Title"] = "Abunəçilər"; }
+<div class="content__head">
+  <h1>Abunəçilər</h1><p class="muted">@DisplayText.Count(Model.Rows.Total)</p>
+  <form class="content__action" method="post" asp-action="Export"><button class="button" type="submit">CSV yüklə</button></form>
+</div>
+<p class="muted">Sayt bülleten göndərmir. Siyahını CSV kimi yükləyib məktub göndərmə xidmətinə əlavə edin.</p>
+<form class="filters" method="get" asp-action="Index" role="search">
+  <label class="field">E-poçt <input type="search" name="q" value="@Model.Q" maxlength="100"></label>
+  <button class="button button--plain" type="submit">Axtar</button>
+</form>
+<section class="panel" aria-label="Abunəçi siyahısı">
+  @if (Model.Rows.Items.Count == 0)
+  {
+    <p class="muted">Abunəçi tapılmadı.</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">E-poçt</th><th scope="col">Abunə tarixi</th><th scope="col"><span class="visually-hidden">Əməliyyat</span></th></tr></thead>
+        <tbody>
+          @foreach (var row in Model.Rows.Items)
+          {
+            <tr>
+              <th scope="row">@row.Email</th>
+              <td class="nowrap">@StoreClock.ToLocal(row.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td>
+              <td><form class="actions actions--end" method="post" asp-action="Delete" asp-route-id="@row.Id" data-confirm="Abunəçi silinsin?"><button class="text-button text-button--danger" type="submit">Sil</button></form></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <partial name="_Pager" model="Model.Rows" />
+</section>

@@ -86,10 +86,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }, 250));
 
   // ----- Newsletter -----
-  Fashion.forms.bind(document.getElementById('newsletterForm'), { Email: 'email' }, (data, form) => {
-    Fashion.storage.write(config.storageKeys.newsletter, true);
-    form.reset();
-    form.querySelector('.form-status').textContent = 'Təşəkkür edirik, abunəliyiniz qeydə alındı.';
+  Fashion.forms.bind(document.getElementById('newsletterForm'), { Email: 'email' }, async (data, form) => {
+    const button = form.querySelector('[type="submit"]');
+    const status = form.querySelector('.form-status');
+    button.disabled = true;
+    try {
+      const { succeeded, message } = await (await Fashion.send(config.routes.newsletter, data)).json();
+      if (succeeded) form.reset();
+      status.textContent = message;
+    } catch {
+      status.textContent = 'Abunəlik qeydə alınmadı. Bir dəqiqə sonra təkrar cəhd edin.';
+    } finally {
+      button.disabled = false;
+    }
   });
 });
 

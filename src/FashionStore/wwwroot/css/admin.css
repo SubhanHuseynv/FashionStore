@@ -32,6 +32,7 @@ button, input { font: inherit; color: inherit; }
 .sidebar__brand span { display: block; font-size: .8125rem; font-weight: 400; letter-spacing: 0; color: var(--side-ink); }
 .sidebar__nav { display: grid; gap: .125rem; }
 .sidebar__nav a { padding: .5rem .75rem; border-radius: .375rem; }
+.sidebar__count { margin-left: .375rem; padding: .0625rem .4375rem; border-radius: 1rem; background: #fff; color: var(--side); font-size: .75rem; font-weight: 600; }
 .sidebar__nav a:hover { background: rgb(255 255 255 / .08); }
 .sidebar__nav a[aria-current] { background: rgb(255 255 255 / .16); color: #fff; font-weight: 600; }
 .sidebar__foot { margin-top: auto; padding: 0 .75rem; display: grid; gap: .5rem; font-size: .875rem; }
