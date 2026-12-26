@@ -53,6 +53,12 @@ Mağazanın adı, loqosu, rəngləri, əlaqə məlumatları və çatdırılma ş
 
 Production-da `Site:BaseUrl` (məsələn, `https://magaza.az`) mütləqdir: şifrə bərpası linki yalnız bu ünvanla qurulur.
 
+Məktublar bazadakı növbədən göndərilir və Data Protection açarı ilə şifrələnir. Serverdə bu açarlar qalıcı qovluqda olmalıdır (konteynerdə volume), əks halda yenidən yerləşdirəndə növbədəki məktublar açılmır və istifadəçilər hesabdan çıxır.
+
+### Proxy (nginx, CDN)
+
+Proxy eyni serverdədirsə, ayar lazım deyil. Başqa ünvandadırsa, onu `Proxy__Trusted` environment variable ilə verin: `10.0.0.5, 172.16.0.0/12`. Proxy `X-Forwarded-For` və `X-Forwarded-Proto` başlıqlarını göndərməlidir.
+
 ### Şəkillər
 
 Development-də Cloudinary təyin edilməyibsə, şəkillər `src/FashionStore/wwwroot/uploads/` qovluğunda saxlanır (git-ə düşmür). Production-da Cloudinary mütləqdir:

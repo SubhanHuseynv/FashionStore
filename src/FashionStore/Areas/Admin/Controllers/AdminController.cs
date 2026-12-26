@@ -9,6 +9,7 @@ namespace FashionStore.Areas.Admin.Controllers;
 /// <summary>Admin paneldəki bütün controller-lərin əsası: icazə hər yerdə təkrar yazılmır və unudula bilməz.</summary>
 [Area("Admin")]
 [Authorize(Roles = Roles.Admin)]
+[UploadLimit]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public abstract class AdminController : Controller
 {

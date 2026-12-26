@@ -1,3 +1,4 @@
+using FashionStore.Filters;
 using FashionStore.Models.ViewModels;
 using FashionStore.Services.Shopping;
 using Microsoft.AspNetCore.Mvc;
@@ -21,6 +22,7 @@ public class CartController : Controller
     public async Task<IActionResult> Index(CancellationToken cancellationToken) => View(await _cart.GetAsync(_identity.Current, cancellationToken));
 
     [HttpPost("/sebet/elave")]
+    [LimitAttempts(AttemptKind.Cart)]
     public async Task<IActionResult> Add(int variantId, int quantity)
     {
         var shopper = _identity.GetOrCreate();
@@ -29,10 +31,12 @@ public class CartController : Controller
     }
 
     [HttpPost("/sebet/say")]
+    [LimitAttempts(AttemptKind.Cart)]
     public async Task<IActionResult> SetQuantity(int variantId, int quantity) =>
         await ChangedAsync(_identity.Current is { } shopper ? await _cart.SetQuantityAsync(shopper, variantId, quantity) : new CartChange(false));
 
     [HttpPost("/sebet/sil")]
+    [LimitAttempts(AttemptKind.Cart)]
     public async Task<IActionResult> Remove(int variantId)
     {
         if (_identity.Current is { } shopper) await _cart.RemoveAsync(shopper, variantId);

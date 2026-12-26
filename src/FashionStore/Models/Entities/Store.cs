@@ -88,3 +88,14 @@ public class NewsletterSubscriber
     public string Email { get; set; } = null!;
     public DateTime CreatedAt { get; set; }
 }
+
+/// <summary>Göndərilməyi gözləyən məktub. Göndəriləndən sonra silinir.</summary>
+public class OutgoingEmail
+{
+    public long Id { get; set; }
+    /// <summary>Şifrələnmiş EmailMessage: içində ünvan və gizli linklər var.</summary>
+    public byte[] Content { get; set; } = null!;
+    public int Attempts { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime NextAttemptAt { get; set; }
+}

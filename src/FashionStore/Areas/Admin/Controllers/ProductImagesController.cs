@@ -13,7 +13,6 @@ public class ProductImagesController : AdminController
     public ProductImagesController(ProductImageService images) => _images = images;
 
     [HttpPost("")]
-    [RequestSizeLimit(ImageUploader.MaxRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = ImageUploader.MaxRequestBytes)]
     public async Task<IActionResult> Add(int id, List<IFormFile> files, CancellationToken cancellationToken)
     {

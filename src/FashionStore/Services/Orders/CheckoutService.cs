@@ -135,10 +135,11 @@ public class CheckoutService
 
         _db.Orders.Add(order);
         _db.CartItems.RemoveRange(stored.Items.Where(i => ids.Contains(i.ProductVariantId)).ToList()); // satışda olmayan sətir səbətdə qalır
+        if (order.Email != null) _emails.Add(_db, CreateEmail(order, form.Token!));
         await _db.SaveChangesAsync();
         await transaction.CommitAsync();
+        _emails.Wake();
         _logger.LogInformation("Sifariş yaradıldı: {OrderNumber}", order.OrderNumber);
-        if (order.Email != null) _emails.Enqueue(CreateEmail(order, form.Token!));
         return OperationResult.Success;
     }
 

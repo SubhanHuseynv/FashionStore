@@ -45,12 +45,12 @@ public class InboxService
         var (email, text, since) = (NormalizeEmail(form.Email), Normalize(form.Message), DateTime.UtcNow - RepeatWindow);
         if (await _db.ContactMessages.AnyAsync(m => m.Email == email && m.Message == text && m.CreatedAt > since)) return; // təkrar göndərmə
         var message = new ContactMessage { Name = form.Name!.Trim(), Email = email, Message = text, CreatedAt = DateTime.UtcNow };
+        var hourAgo = message.CreatedAt.AddHours(-1);
+        if (_store.Settings.ContactEmail is { Length: > 0 } recipient && await _db.ContactMessages.CountAsync(m => m.CreatedAt > hourAgo) < NotificationsPerHour)
+            _emails.Add(_db, CreateNotification(message, recipient));
         _db.ContactMessages.Add(message);
         await _db.SaveChangesAsync();
-
-        if (_store.Settings.ContactEmail is not { Length: > 0 } recipient) return;
-        var hourAgo = message.CreatedAt.AddHours(-1);
-        if (await _db.ContactMessages.CountAsync(m => m.CreatedAt > hourAgo) <= NotificationsPerHour) _emails.Enqueue(CreateNotification(message, recipient));
+        _emails.Wake();
     }
 
     private EmailMessage CreateNotification(ContactMessage message, string recipient)

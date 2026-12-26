@@ -137,7 +137,13 @@ public class AccountService
     public async Task RequestPasswordResetAsync(string email)
     {
         var user = await _users.FindByEmailAsync(email.Trim());
-        if (user is not { IsActive: true }) return;
+        if (user is not { IsActive: true })
+        {
+            _emails.AddDecoy(_db);
+            await _db.SaveChangesAsync();
+            _emails.Wake();
+            return;
+        }
 
         // Ünvan sorğunun Host başlığından götürülmür, çünki onu göndərən dəyişə bilər
         var baseUrl = _configuration["Site:BaseUrl"];
@@ -148,9 +154,11 @@ public class AccountService
         }
         var token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(await _users.GeneratePasswordResetTokenAsync(user)));
         var link = HtmlEncoder.Default.Encode($"{baseUrl.TrimEnd('/')}/hesab/yeni-sifre?userId={user.Id}&token={token}");
-        _emails.Enqueue(new EmailMessage(user.Email!, "Şifrənin bərpası",
+        _emails.Add(_db, new EmailMessage(user.Email!, "Şifrənin bərpası",
             $"<p>Salam.</p><p>Yeni şifrə təyin etmək üçün <a href=\"{link}\">bu linkə keçin</a>. Link 2 saat etibarlıdır.</p>" +
             "<p>Bunu siz istəməmisinizsə, məktubu nəzərə almayın, şifrəniz dəyişməyib.</p>"));
+        await _db.SaveChangesAsync();
+        _emails.Wake();
     }
 
     public async Task<IdentityResult> ResetPasswordAsync(ResetPasswordViewModel model)

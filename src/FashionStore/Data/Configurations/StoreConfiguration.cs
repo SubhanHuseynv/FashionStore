@@ -73,3 +73,8 @@ public class NewsletterSubscriberConfiguration : IEntityTypeConfiguration<Newsle
         builder.HasIndex(s => s.Email).IsUnique();
     }
 }
+
+public class OutgoingEmailConfiguration : IEntityTypeConfiguration<OutgoingEmail>
+{
+    public void Configure(EntityTypeBuilder<OutgoingEmail> builder) => builder.HasIndex(e => e.NextAttemptAt);
+}

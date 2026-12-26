@@ -19,6 +19,7 @@ builder.Host.UseSerilog((context, logger) => logger.ReadFrom.Configuration(conte
 
 var cookieSecurity = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 
+builder.Services.AddStoreProxy(builder.Configuration);
 builder.Services.AddStoreDatabase();
 builder.Services.AddStoreIdentity(cookieSecurity);
 builder.Services.AddStoreEmail(builder.Configuration);
@@ -63,6 +64,7 @@ if (await app.RunDatabaseCommandAsync(args) is int exitCode) return exitCode;
 
 app.WarnAboutMissingSettings();
 
+app.UseForwardedHeaders(); // birinci olmalıdır: https yönləndirməsi, cookie və IP limiti nəticəsindən asılıdır
 app.UseMiddleware<SecurityHeadersMiddleware>();
 if (!app.Environment.IsDevelopment())
 {

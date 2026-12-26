@@ -853,6 +853,34 @@ namespace FashionStore.Data.Migrations
                     b.HasCheckConstraint("CK_OrderStatusHistory_Reason", "\"ChangeType\" NOT IN ('Correction', 'Reopened') OR length(btrim(coalesce(\"Reason\", ''))) > 0");
                 });
 
+            modelBuilder.Entity("FashionStore.Models.Entities.OutgoingEmail", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NextAttemptAt");
+
+                    b.ToTable("OutgoingEmails");
+                });
+
             modelBuilder.Entity("FashionStore.Models.Entities.Product", b =>
                 {
                     b.Property<int>("Id")

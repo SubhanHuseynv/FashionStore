@@ -99,7 +99,15 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 - Giriş xətası səbəbi bildirmir. 5 səhv cəhddən sonra hesab 15 dəqiqə bağlanır, bir IP-dən dəqiqədə ən çoxu 10 form qəbul olunur.
 - Şifrə dəyişəndə və ya hesab deaktiv olanda digər sessiyalar bir dəqiqəyə qədər bağlanır.
 - Bərpa linki 2 saat etibarlıdır və bir dəfə işləyir. E-poçt ünvanı və link loga yazılmır.
-- Sayt reverse proxy arxasında yerləşdiriləndə `ForwardedHeaders` qurulmalıdır, əks halda IP limiti bütün ziyarətçilərə birlikdə tətbiq olunur (mərhələ 14).
+- Proxy arxasında ziyarətçinin IP-si yalnız eyni serverdəki və `Proxy:Trusted` siyahısındakı proxy-dən qəbul olunur. Başqasının göndərdiyi `X-Forwarded-For` nəzərə alınmır.
+- Səbət və istək siyahısı üçün ayrıca limit var: bir IP-dən dəqiqədə 120 dəyişiklik (`RateLimit:CartChangesPerMinute`). IPv6-da limit /64 şəbəkəyə görədir.
+
+## Məktub növbəsi
+
+- Məktub `OutgoingEmails` cədvəlinə sifarişlə, mesajla və ya bərpa sorğusu ilə birlikdə yazılır, göndəriləndən sonra silinir. Sayt dayansa da itmir.
+- Məzmun Data Protection ilə şifrələnir, çünki içində gizli linklər var. Açar dəyişsə, növbədəki məktub açılmır və bu, loga yazılır.
+- Göndərilməyən məktub 7 dəfə sınanır (5 san, 30 san, 5 dəq, 30 dəq, 2 saat, 6 saat fasilə ilə), sonra silinir və `error-*.log`-a yazılır.
+- Server məhz göndərmə anında sönsə, məktub 5 dəqiqə sonra yenidən göndərilir, ona görə nadir halda iki dəfə gedə bilər.
 
 ## Loglama və xətalar
 
@@ -107,6 +115,8 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 - Xəta səhifəsindəki "Sorğu kodu" logdakı `RequestId` ilə eynidir.
 - `error-*.log` yalnız əsl nasazlıqlar üçündür. Ziyarətçinin yarımçıq qoyduğu sorğu 499, pozuq sorğu 400 sayılır və ora düşmür. `/xeta/...` ünvanını əl ilə açmaq da xəta yaratmır.
 - Baza işləməyəndə daxil olmuş istifadəçi də xəta səhifəsini görür, sessiyası itmir. Bazasız səhifələr (əlaqə, haqqımızda) açılır.
+- Bazaya çatmaq olmayanda növbəti 3 saniyədəki sorğular gözləmir. Qoşulma həddi 5 saniyədir (bağlantıda `Timeout` yazılmayıbsa).
+- 51 MB-dan böyük yükləmədə admin bağlantı xətası yox, 413 səhifəsi görür (300 MB-a qədər).
 - Production-da çatışmayan ayar (baza, `Site:BaseUrl`, SMTP, Cloudinary) sayt açılanda loga xəbərdarlıq kimi yazılır, dəyəri yazılmır.
 - Log testləri paralel getmir: Serilog-un loggeri proses üzrə birdir.
 

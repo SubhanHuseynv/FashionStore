@@ -1,3 +1,4 @@
+using System.Data.Common;
 using FashionStore.Data;
 using FashionStore.Data.Seed;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ namespace FashionStore.Extensions;
 public static class DatabaseExtensions
 {
     public const string ConnectionName = "DefaultConnection";
+    private static readonly DatabaseCircuit Circuit = new();
 
     public static IServiceCollection AddStoreDatabase(this IServiceCollection services)
     {
@@ -21,7 +23,7 @@ public static class DatabaseExtensions
                     "Baza bağlantısı təyin edilməyib. User Secrets-də \"ConnectionStrings:DefaultConnection\" və ya " +
                     "ConnectionStrings__DefaultConnection environment variable dəyərini yazın (README, \"Baza\" bölməsi).");
             }
-            options.UseNpgsql(connection);
+            options.UseNpgsql(WithConnectTimeout(connection)).AddInterceptors(Circuit);
             // EF istisna atdığı hər xətanı əvvəlcə özü də yazır, tutulub emal olunanları da. İstisna onsuz da bir dəfə loga düşür
             options.ConfigureWarnings(warnings => warnings.Log(
                 (CoreEventId.QueryIterationFailed, LogLevel.Debug), (CoreEventId.SaveChangesFailed, LogLevel.Debug),
@@ -32,6 +34,13 @@ public static class DatabaseExtensions
         services.AddScoped<DemoCleaner>();
         services.AddScoped<AdminSeeder>();
         return services;
+    }
+
+    /// <summary>Qoşulma üçün standart 15 saniyə səhifəyə çoxdur. Bağlantıda "Timeout" yazılıbsa, o qalır.</summary>
+    private static string WithConnectTimeout(string connection)
+    {
+        if (new DbConnectionStringBuilder { ConnectionString = connection }.ContainsKey("Timeout")) return connection;
+        return new NpgsqlConnectionStringBuilder(connection) { Timeout = 5 }.ConnectionString;
     }
 
     /// <summary>"dotnet run -- seed-demo" kimi əmrlər. Əmr tanınmırsa null qaytarır və sayt adi qaydada açılır.</summary>

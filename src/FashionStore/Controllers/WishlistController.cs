@@ -1,3 +1,4 @@
+using FashionStore.Filters;
 using FashionStore.Services.Catalog;
 using FashionStore.Services.Shopping;
 using Microsoft.AspNetCore.Mvc;
@@ -22,6 +23,7 @@ public class WishlistController : Controller
 
     /// <summary>İstənilən son vəziyyət göndərilir ("dəyiş" yox), ona görə təkrar sorğu nəticəni pozmur.</summary>
     [HttpPost("/istek-siyahisi")]
+    [LimitAttempts(AttemptKind.Cart)]
     public async Task<IActionResult> Set(int productId, bool added)
     {
         string? message = null;
