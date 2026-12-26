@@ -1,0 +1,67 @@
+@using FashionStore.Services.Images
+@model SettingsForm
+@{ ViewData["Title"] = "Ayarlar"; }
+<div class="content__head"><h1>Ayarlar</h1></div>
+<form class="settings" method="post" enctype="multipart/form-data" asp-action="Index">
+  <div asp-validation-summary="ModelOnly" class="form-error"></div>
+  <section class="panel" aria-labelledby="storeTitle">
+    <h2 id="storeTitle">Mağaza</h2>
+    <div class="form-grid">
+      <div class="field"><label asp-for="StoreName">Mağazanın adı</label><input asp-for="StoreName" maxlength="100" required><span asp-validation-for="StoreName"></span></div>
+      <div class="field">
+        @if (Model.LogoUrl != null)
+        {
+          <img class="form-logo" src="@ImageUrls.Sized(Model.LogoUrl, 400)" alt="Hazırkı loqo">
+          <label class="check"><input asp-for="RemoveLogo"> Loqonu sil</label>
+        }
+        <label asp-for="Logo">@(Model.LogoUrl == null ? "Loqo" : "Başqa loqo") (PNG və ya WebP, @ImageUploader.MaxFileMegabytes MB-a qədər)</label>
+        <input asp-for="Logo" accept="@ImageUploader.Accept" data-max-mb="@ImageUploader.MaxFileMegabytes">
+        <small>Fonu şəffaf olmalıdır. Loqo yoxdursa, mağazanın adı yazılır.</small>
+        <span asp-validation-for="Logo"></span>
+      </div>
+      <div class="field"><label asp-for="ContactEmail">Əlaqə e-poçtu</label><input asp-for="ContactEmail" type="email" maxlength="256"><span asp-validation-for="ContactEmail"></span></div>
+      <div class="field"><label asp-for="PhoneNumber">Telefon</label><input asp-for="PhoneNumber" type="tel" maxlength="25"><span asp-validation-for="PhoneNumber"></span></div>
+      <div class="field"><label asp-for="Address">Ünvan</label><input asp-for="Address" maxlength="300"><span asp-validation-for="Address"></span></div>
+      <div class="field"><label asp-for="WorkingHours">İş saatları</label><input asp-for="WorkingHours" maxlength="200" placeholder="Hər gün 10:00–21:00"><span asp-validation-for="WorkingHours"></span></div>
+      <div class="field field--wide"><label asp-for="InstagramUrl">Instagram</label><input asp-for="InstagramUrl" type="url" maxlength="300" placeholder="https://www.instagram.com/magaza"><span asp-validation-for="InstagramUrl"></span></div>
+    </div>
+    <p class="muted">Boş qalan məlumat saytda göstərilmir.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="salesTitle">
+    <h2 id="salesTitle">Satış</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label asp-for="FreeDeliveryThreshold">Pulsuz çatdırılma, məbləğdən</label><input asp-for="FreeDeliveryThreshold" type="number" min="0" step="0.01" inputmode="decimal">
+        <small>Boş qalsa pulsuz çatdırılma olmur. Haqlar <a asp-controller="Delivery" asp-action="Index">Çatdırılma</a> bölməsindədir.</small>
+        <span asp-validation-for="FreeDeliveryThreshold"></span>
+      </div>
+      <div class="field">
+        <label asp-for="Currency">Valyuta</label>
+        <select asp-for="Currency" asp-items="@(new SelectList(SettingsForm.Currencies))" disabled="@Model.IsCurrencyLocked"></select>
+        <small>@(Model.IsCurrencyLocked ? "Sifariş verildikdən sonra dəyişmir." : "Yalnız yazılış dəyişir, qiymətlər çevrilmir. İlk sifarişdən sonra dəyişmək olmur.")</small>
+        <span asp-validation-for="Currency"></span>
+      </div>
+      <div class="field"><label asp-for="ReturnPeriodDays">Qaytarma müddəti, gün</label><input asp-for="ReturnPeriodDays" type="number" min="0" max="365"><span asp-validation-for="ReturnPeriodDays"></span></div>
+      <div class="field"><label asp-for="LowStockThreshold">"Az qalıb" həddi, ədəd</label><input asp-for="LowStockThreshold" type="number" min="0" max="1000"><span asp-validation-for="LowStockThreshold"></span></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="colorsTitle">
+    <h2 id="colorsTitle">Rənglər</h2>
+    <div class="form-grid form-grid--3">
+      <div class="field"><label asp-for="PrimaryColor">Yazı və düymələr</label><input asp-for="PrimaryColor" type="color"><span asp-validation-for="PrimaryColor"></span></div>
+      <div class="field"><label asp-for="SecondaryColor">Açıq fon</label><input asp-for="SecondaryColor" type="color"><span asp-validation-for="SecondaryColor"></span></div>
+      <div class="field"><label asp-for="SaleColor">Endirim</label><input asp-for="SaleColor" type="color"><span asp-validation-for="SaleColor"></span></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="seoTitle">
+    <h2 id="seoTitle">Ana səhifə axtarış sistemlərində</h2>
+    <div class="form-grid">
+      <div class="field field--wide"><label asp-for="MetaTitle">Başlıq</label><input asp-for="MetaTitle" maxlength="70"><span asp-validation-for="MetaTitle"></span></div>
+      <div class="field field--wide"><label asp-for="MetaDescription">Təsvir</label><textarea asp-for="MetaDescription" rows="2" maxlength="170"></textarea><span asp-validation-for="MetaDescription"></span></div>
+    </div>
+  </section>
+  <div class="actions"><button class="button" type="submit">Yadda saxla</button></div>
+</form>

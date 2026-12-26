@@ -6,6 +6,7 @@ namespace FashionStore.Models.Entities;
 public class StoreSettings
 {
     public const int SingletonId = 1;
+    public const string DefaultName = "NARIN";
 
     public int Id { get; set; } = SingletonId;
     public string StoreName { get; set; } = null!;

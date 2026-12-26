@@ -95,7 +95,7 @@ public class AccountService
             var (first, last) = user.SplitName();
             form = new ProfileViewModel { FirstName = first, LastName = last, PhoneNumber = user.PhoneNumber, City = user.City, Address = user.Address };
         }
-        return new ProfilePageViewModel(form, user.Email!, await Cities.OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name).Select(c => c.Name).ToListAsync(cancellationToken));
+        return new ProfilePageViewModel(form, user.Email!, await Cities.OrderBy(c => c.DeliveryMethod.DisplayOrder).ThenBy(c => c.DeliveryMethodId).ThenBy(c => c.DisplayOrder).ThenBy(c => c.Name).Select(c => c.Name).ToListAsync(cancellationToken));
     }
 
     public async Task<OperationResult> UpdateProfileAsync(Guid userId, ProfileViewModel form)

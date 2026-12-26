@@ -48,7 +48,7 @@
               <td class="nowrap">@StoreClock.ToLocal(row.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td>
               <td><span class="status status--@row.Status.ToString().ToLowerInvariant()">@row.Status.Name()</span></td>
               <td class="num">@row.ItemCount</td>
-              <td class="num">@DisplayText.Money(row.TotalAmount)</td>
+              <td class="num">@Store.Money(row.TotalAmount)</td>
             </tr>
           }
         </tbody>

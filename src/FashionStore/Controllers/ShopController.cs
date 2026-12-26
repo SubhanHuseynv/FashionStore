@@ -1,5 +1,6 @@
 using FashionStore.Models.ViewModels;
 using FashionStore.Services.Catalog;
+using FashionStore.Services.Settings;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FashionStore.Controllers;
@@ -11,7 +12,8 @@ public class ShopController : Controller
     public ShopController(CatalogService catalog) => _catalog = catalog;
 
     [HttpGet("/magaza")]
-    public async Task<IActionResult> Index(ShopQuery filter, CancellationToken cancellationToken) => View(await _catalog.SearchAsync(filter, cancellationToken));
+    public async Task<IActionResult> Index(ShopQuery filter, [FromServices] StoreContext store, CancellationToken cancellationToken) =>
+        View(await _catalog.SearchAsync(filter, cancellationToken) with { Currency = store.Currency });
 
     /// <summary>Header-dəki axtarış pəncərəsi üçün HTML parçası.</summary>
     [HttpGet("/magaza/axtar")]

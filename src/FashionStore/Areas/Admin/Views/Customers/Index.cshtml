@@ -1,0 +1,46 @@
+@model CustomerListViewModel
+@{
+    ViewData["Title"] = "Müştərilər";
+    var filter = Model.Filter;
+}
+<div class="content__head"><h1>Müştərilər</h1><p class="muted">@DisplayText.Count(Model.Rows.Total)</p></div>
+<form class="filters" method="get" asp-action="Index" role="search">
+  <label class="field">Ad, e-poçt və ya telefon <input type="search" name="q" value="@filter.Q" maxlength="100"></label>
+  <label class="field">Hesab
+    <select name="status">
+      <option value="">Hamısı</option>
+      <option value="@CustomerFilter.Active" selected="@(filter.Status == CustomerFilter.Active)">Aktiv</option>
+      <option value="@CustomerFilter.Inactive" selected="@(filter.Status == CustomerFilter.Inactive)">Deaktiv</option>
+    </select>
+  </label>
+  <button class="button button--plain" type="submit">Axtar</button>
+</form>
+<section class="panel" aria-label="Müştəri siyahısı">
+  @if (Model.Rows.Items.Count == 0)
+  {
+    <p class="muted">Müştəri tapılmadı. Qonaq alıcılar yalnız sifarişlərdə görünür.</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Ad</th><th scope="col">E-poçt</th><th scope="col">Telefon</th><th scope="col">Qeydiyyat</th><th scope="col">Hesab</th><th scope="col" class="num">Sifariş</th><th scope="col" class="num">Ödənilib</th></tr></thead>
+        <tbody>
+          @foreach (var row in Model.Rows.Items)
+          {
+            <tr>
+              <th scope="row"><a asp-action="Details" asp-route-id="@row.Id">@row.FullName</a></th>
+              <td>@row.Email</td>
+              <td class="nowrap">@row.PhoneNumber</td>
+              <td class="nowrap">@StoreClock.ToLocal(row.CreatedAt).ToString("dd.MM.yyyy")</td>
+              <td><span class="status status--@(row.IsActive ? "delivered" : "cancelled")">@(row.IsActive ? "Aktiv" : "Deaktiv")</span></td>
+              <td class="num">@row.OrderCount</td>
+              <td class="num">@Store.Money(row.Spent)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <partial name="_Pager" model="Model.Rows" />
+</section>

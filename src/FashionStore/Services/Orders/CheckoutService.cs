@@ -7,6 +7,7 @@ using FashionStore.Models.Entities;
 using FashionStore.Models.Enums;
 using FashionStore.Models.ViewModels;
 using FashionStore.Services.Email;
+using FashionStore.Services.Settings;
 using FashionStore.Services.Shopping;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,14 +21,16 @@ public class CheckoutService
     private readonly ApplicationDbContext _db;
     private readonly CartService _cart;
     private readonly EmailQueue _emails;
+    private readonly StoreContext _store;
     private readonly IConfiguration _configuration;
     private readonly ILogger<CheckoutService> _logger;
 
-    public CheckoutService(ApplicationDbContext db, CartService cart, EmailQueue emails, IConfiguration configuration, ILogger<CheckoutService> logger)
+    public CheckoutService(ApplicationDbContext db, CartService cart, EmailQueue emails, StoreContext store, IConfiguration configuration, ILogger<CheckoutService> logger)
     {
         _db = db;
         _cart = cart;
         _emails = emails;
+        _store = store;
         _configuration = configuration;
         _logger = logger;
     }
@@ -48,7 +51,7 @@ public class CheckoutService
         var cart = await _cart.GetAsync(shopper, cancellationToken);
         var methods = await _db.DeliveryMethods.Where(m => m.IsActive).OrderBy(m => m.DisplayOrder).ThenBy(m => m.Id)
             .Select(m => new DeliveryOption(m.Id, m.Name, m.Description, m.Price)).ToListAsync(cancellationToken);
-        var cities = await _db.DeliveryCities.Where(c => c.IsActive && c.DeliveryMethod.IsActive).OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name)
+        var cities = await _db.DeliveryCities.Where(c => c.IsActive && c.DeliveryMethod.IsActive).OrderBy(c => c.DeliveryMethod.DisplayOrder).ThenBy(c => c.DeliveryMethodId).ThenBy(c => c.DisplayOrder).ThenBy(c => c.Name)
             .Select(c => new CityOption(c.Name, c.DeliveryMethodId)).ToListAsync(cancellationToken);
         return new CheckoutViewModel(form, cart, cart.IsDeliveryFree ? methods.Select(m => m with { Fee = 0 }).ToList() : methods, cities);
     }
@@ -152,9 +155,9 @@ public class CheckoutService
         static string E(string text) => HtmlEncoder.Default.Encode(text);
         var html = new StringBuilder($"<p>Salam, {E(order.FirstName)}.</p><p>{order.OrderNumber} nömrəli sifarişiniz qəbul olundu.</p><table cellpadding=\"6\">");
         foreach (var item in order.Items)
-            html.Append($"<tr><td>{E(item.ProductName)}<br><small>{E(item.Color)}, ölçü {E(item.Size)}, {item.Quantity} ədəd</small></td><td align=\"right\">{DisplayText.Money(item.TotalPrice)}</td></tr>");
-        html.Append($"<tr><td>Çatdırılma: {E(order.DeliveryMethodName)}</td><td align=\"right\">{(order.DeliveryFee == 0 ? "Pulsuz" : DisplayText.Money(order.DeliveryFee))}</td></tr>")
-            .Append($"<tr><td><b>Ödəniləcək</b></td><td align=\"right\"><b>{DisplayText.Money(order.TotalAmount)}</b></td></tr></table><p>Ödənişi məhsulları təhvil alarkən nağd edəcəksiniz.</p>");
+            html.Append($"<tr><td>{E(item.ProductName)}<br><small>{E(item.Color)}, ölçü {E(item.Size)}, {item.Quantity} ədəd</small></td><td align=\"right\">{_store.Money(item.TotalPrice)}</td></tr>");
+        html.Append($"<tr><td>Çatdırılma: {E(order.DeliveryMethodName)}</td><td align=\"right\">{(order.DeliveryFee == 0 ? "Pulsuz" : _store.Money(order.DeliveryFee))}</td></tr>")
+            .Append($"<tr><td><b>Ödəniləcək</b></td><td align=\"right\"><b>{_store.Money(order.TotalAmount)}</b></td></tr></table><p>Ödənişi məhsulları təhvil alarkən nağd edəcəksiniz.</p>");
         var baseUrl = _configuration["Site:BaseUrl"]; // Host başlığından götürülmür, çünki onu göndərən dəyişə bilər
         if (string.IsNullOrWhiteSpace(baseUrl)) _logger.LogWarning("Site:BaseUrl təyin edilməyib, sifariş məktubuna link qoyulmadı.");
         else html.Append($"<p><a href=\"{E($"{baseUrl.TrimEnd('/')}/sifaris/izle?token={token}")}\">Sifarişin vəziyyətinə baxın</a>. Bu linki başqasına göndərməyin.</p>");

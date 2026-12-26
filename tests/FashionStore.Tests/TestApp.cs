@@ -66,10 +66,19 @@ internal static class TestApp
     public static HttpClient CreateClient(WebApplicationFactory<Program> app) =>
         app.CreateClient(new() { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
 
+    /// <summary>Token hər POST formasında olmalıdır: brauzer onu başqa formadan (məsələn, "Çıxış") götürmür.</summary>
+    public static string FormToken(string html)
+    {
+        const string token = "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"";
+        var forms = Regex.Matches(html, "<form[^>]*method=\"post\".*?</form>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        Assert.All(forms, form => Assert.Matches(token, form.Value));
+        return Regex.Match(html, token).Groups[1].Value;
+    }
+
     public static async Task<HttpResponseMessage> PostAsync(HttpClient client, string url, object fields, string? formPage = null)
     {
         var html = await client.GetStringAsync(formPage ?? url);
-        var token = Regex.Match(html, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+        var token = FormToken(html);
         var values = fields.GetType().GetProperties().ToDictionary(p => p.Name, p => p.GetValue(fields)?.ToString() ?? "");
         values["__RequestVerificationToken"] = token;
         return await client.PostAsync(url, new FormUrlEncodedContent(values));

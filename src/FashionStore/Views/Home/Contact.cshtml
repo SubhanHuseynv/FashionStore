@@ -1,6 +1,7 @@
 @{
     ViewData["Title"] = "Əlaqə";
-    ViewData["Description"] = "NARIN ilə əlaqə, çatdırılma, ödəniş və qaytarma qaydaları.";
+    var settings = Store.Settings;
+    ViewData["Description"] = $"{Store.Name} ilə əlaqə, çatdırılma, ödəniş və qaytarma qaydaları.";
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/pages/content.css" asp-append-version="true">
@@ -10,10 +11,11 @@
   <div class="page-head"><h1>Əlaqə</h1></div>
   <div class="contact-layout">
     <dl class="contact-list">
-      <div><dt>Telefon</dt><dd><a href="tel:+994120000000">+994 12 000 00 00</a></dd></div>
-      <div><dt>E-poçt</dt><dd><a href="mailto:info@example.az">info@example.az</a></dd></div>
-      <div><dt>Mağaza</dt><dd>Nizami küçəsi, Bakı, AZ1000</dd></div>
-      <div><dt>İş saatları</dt><dd>Hər gün 10:00–21:00</dd></div>
+      @if (settings.PhoneNumber != null) { <div><dt>Telefon</dt><dd><a href="tel:@(new string(settings.PhoneNumber.Where(c => char.IsDigit(c) || c == '+').ToArray()))">@settings.PhoneNumber</a></dd></div> }
+      @if (settings.ContactEmail != null) { <div><dt>E-poçt</dt><dd><a href="mailto:@settings.ContactEmail">@settings.ContactEmail</a></dd></div> }
+      @if (settings.Address != null) { <div><dt>Mağaza</dt><dd>@settings.Address</dd></div> }
+      @if (settings.WorkingHours != null) { <div><dt>İş saatları</dt><dd>@settings.WorkingHours</dd></div> }
+      @if (settings.InstagramUrl != null) { <div><dt>Instagram</dt><dd><a href="@settings.InstagramUrl" target="_blank" rel="noopener">Səhifəmizə baxın</a></dd></div> }
     </dl>
     <form id="contactForm" method="post" novalidate>
       <div class="form-grid">
@@ -44,7 +46,7 @@
     <div class="accordion">
       <details id="delivery">
         <summary>Çatdırılma nə qədər çəkir və neçəyədir?</summary>
-        <p>Bakı, Sumqayıt və Xırdalana kuryerlə 1–2 iş günü, 5 AZN. Digər şəhər və rayonlara poçtla 3–5 iş günü, 7 AZN. 100 AZN-dən yuxarı sifarişlərdə çatdırılma pulsuzdur.</p>
+        <p>@Store.DeliveryText</p>
       </details>
       <details id="payment">
         <summary>Necə ödəyə bilərəm?</summary>
@@ -52,7 +54,7 @@
       </details>
       <details id="returns">
         <summary>Məhsulu dəyişmək və ya qaytarmaq olar?</summary>
-        <p>Bəli. Geyinilməmiş və etiketi üstündə olan məhsulu təhvil aldığınız gündən 14 gün ərzində dəyişə və ya qaytara bilərsiniz.</p>
+        <p><partial name="_ReturnTerms" /></p>
       </details>
       <details>
         <summary>Ölçümü necə seçim?</summary>

@@ -3,6 +3,7 @@ using FashionStore.Extensions;
 using FashionStore.Models.Entities;
 using FashionStore.Models.ViewModels;
 using FashionStore.Services.Catalog;
+using FashionStore.Services.Marketing;
 using Microsoft.EntityFrameworkCore;
 
 namespace FashionStore.Services.Shopping;
@@ -30,9 +31,11 @@ public class CartService
         if (shopper == null) return new CartViewModel(Array.Empty<CartLine>(), freeFrom);
 
         var visible = _db.Products.Visible();
+        var prices = _db.Products.WithPrices(_db);
         var rows = await Items(shopper).OrderBy(i => i.Id).Select(i => new
         {
-            i.Quantity, i.ProductVariantId, i.ProductVariant.Product.Name, i.ProductVariant.Product.Slug, i.ProductVariant.Product.Price,
+            i.Quantity, i.ProductVariantId, i.ProductVariant.Product.Name, i.ProductVariant.Product.Slug,
+            Price = prices.Where(p => p.Product.Id == i.ProductVariant.ProductId).Select(p => p.Price).Single(),
             Color = i.ProductVariant.Color.Name, Size = i.ProductVariant.Size.Name, i.ProductVariant.StockQuantity,
             Image = i.ProductVariant.Product.Images.Where(m => m.IsMain).Select(m => m.ImageUrl).FirstOrDefault(),
             VariantIsActive = i.ProductVariant.IsActive, HasPage = visible.Any(p => p.Id == i.ProductVariant.ProductId)

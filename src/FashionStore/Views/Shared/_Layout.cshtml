@@ -1,5 +1,5 @@
 @{
-    var title = ViewData["FullTitle"] as string ?? $"{ViewData["Title"]} | NARIN";
+    var title = ViewData["FullTitle"] as string ?? $"{ViewData["Title"]} | {Store.Name}";
 }
 <!DOCTYPE html>
 <html lang="az">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true">
   <link rel="stylesheet" href="~/css/components.css" asp-append-version="true">
   @await RenderSectionAsync("Styles", required: false)
+  <style>:root { --ink: @Store.Settings.PrimaryColor; --cream: @Store.Settings.SecondaryColor; --sale: @Store.Settings.SaleColor; }</style>
 </head>
 <body class="@ViewData["BodyClass"]">
   @await Component.InvokeAsync("Header")

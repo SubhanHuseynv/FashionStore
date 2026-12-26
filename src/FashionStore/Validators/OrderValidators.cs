@@ -36,3 +36,8 @@ public class OrderReturnFormValidator : AbstractValidator<OrderReturnForm>
 {
     public OrderReturnFormValidator() => RuleFor(m => m.Reason).MaximumLength(500).WithMessage("Qeyd ən çoxu 500 simvol ola bilər.");
 }
+
+public class CustomerStatusFormValidator : AbstractValidator<CustomerStatusForm>
+{
+    public CustomerStatusFormValidator() => RuleFor(m => m.Reason).MaximumLength(500).WithMessage("Səbəb ən çoxu 500 simvol ola bilər.");
+}

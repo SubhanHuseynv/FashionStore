@@ -5,7 +5,7 @@
     ViewData["Title"] = isNew ? "Yeni kateqoriya" : "Kateqoriya";
 }
 <div class="content__head"><h1>@ViewData["Title"]</h1></div>
-<form class="panel" method="post" enctype="multipart/form-data" action="@(isNew ? Url.Action("Create") : Url.Action("Edit", new { id = Model.Id }))">
+<form class="panel" method="post" asp-antiforgery="true" enctype="multipart/form-data" action="@(isNew ? Url.Action("Create") : Url.Action("Edit", new { id = Model.Id }))">
   <div asp-validation-summary="ModelOnly" class="form-error"></div>
   <div class="form-grid">
     <div class="field"><label asp-for="Name">Ad</label><input asp-for="Name" maxlength="100" required><span asp-validation-for="Name"></span></div>

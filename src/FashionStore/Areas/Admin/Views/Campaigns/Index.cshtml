@@ -1,0 +1,39 @@
+@model List<CampaignRow>
+@{
+    ViewData["Title"] = "Kampaniyalar";
+    var now = DateTime.UtcNow;
+}
+<div class="content__head">
+  <h1>Kampaniyalar</h1>
+  <a class="button content__action" asp-action="Create">Yeni kampaniya</a>
+</div>
+<p class="muted">Endirimlər toplanmır: məhsula ən aşağı qiymət tətbiq olunur.</p>
+<section class="panel" aria-label="Kampaniya siyahısı">
+  @if (Model.Count == 0)
+  {
+    <p class="muted">Hələ kampaniya yoxdur.</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table class="table--middle">
+        <thead><tr><th scope="col">Ad</th><th scope="col">Endirim</th><th scope="col">Başlayır</th><th scope="col">Bitir</th><th scope="col" class="num">Məhsul</th><th scope="col">Vəziyyət</th><th scope="col"><span class="visually-hidden">Əməliyyat</span></th></tr></thead>
+        <tbody>
+          @foreach (var row in Model)
+          {
+            var state = Schedule.State(row.IsActive, row.StartsAt, row.EndsAt, now);
+            <tr>
+              <th scope="row"><a asp-action="Edit" asp-route-id="@row.Id">@row.Name</a></th>
+              <td class="nowrap">@(row.DiscountType == DiscountType.Percentage ? DisplayText.Count(row.DiscountValue) + "%" : Store.Money(row.DiscountValue))</td>
+              <td class="nowrap">@StoreClock.ToLocal(row.StartsAt).ToString("dd.MM.yyyy HH:mm")</td>
+              <td class="nowrap">@StoreClock.ToLocal(row.EndsAt).ToString("dd.MM.yyyy HH:mm")</td>
+              <td class="num">@row.ProductCount</td>
+              <td><span class="status status--@state.Style()">@state.Name()</span></td>
+              <td><form class="actions actions--end" method="post" asp-action="Delete" asp-route-id="@row.Id" data-confirm="@row.Name kampaniyası silinsin?"><button class="text-button text-button--danger" type="submit">Sil</button></form></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

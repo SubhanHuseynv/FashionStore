@@ -1,0 +1,22 @@
+@model DeliveryForm
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni çatdırılma üsulu" : "Çatdırılma üsulu";
+}
+<div class="content__head"><h1>@ViewData["Title"]</h1></div>
+<form class="panel" method="post" asp-antiforgery="true" action="@(isNew ? Url.Action("Create") : Url.Action("Edit", new { id = Model.Id }))">
+  <div asp-validation-summary="ModelOnly" class="form-error"></div>
+  <div class="form-grid">
+    <div class="field"><label asp-for="Name">Ad</label><input asp-for="Name" maxlength="100" required placeholder="Kuryer, Bakı"><span asp-validation-for="Name"></span></div>
+    <div class="field"><label asp-for="Description">Müddət</label><input asp-for="Description" maxlength="200" placeholder="1–2 iş günü"><span asp-validation-for="Description"></span></div>
+    <div class="field"><label asp-for="Price">Haqq, @Store.Currency</label><input asp-for="Price" type="number" min="0" step="0.01" inputmode="decimal" required><span asp-validation-for="Price"></span></div>
+    <div class="field"><label asp-for="DisplayOrder">Sıra</label><input asp-for="DisplayOrder" type="number" min="0" max="10000"><span asp-validation-for="DisplayOrder"></span></div>
+    <div class="field field--wide">
+      <label asp-for="Cities">Şəhərlər, hər sətirdə biri</label><textarea asp-for="Cities" rows="12"></textarea>
+      <small>Müştəri şəhəri bu siyahıdan seçir. Bir şəhər yalnız bir üsulda ola bilər.</small>
+      <span asp-validation-for="Cities"></span>
+    </div>
+    <div><label class="check"><input asp-for="IsActive"> Aktiv</label><div><span asp-validation-for="IsActive"></span></div></div>
+  </div>
+  <div class="actions"><button class="button" type="submit">Yadda saxla</button><a asp-action="Index">Ləğv et</a></div>
+</form>

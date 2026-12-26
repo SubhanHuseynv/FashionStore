@@ -1,6 +1,6 @@
 @{
     ViewData["Title"] = "Haqqımızda";
-    ViewData["Description"] = "NARIN: Bakıda qurulmuş kişi və qadın geyimləri brendi.";
+    ViewData["Description"] = $"{Store.Name}: Bakıda qurulmuş kişi və qadın geyimləri brendi.";
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/pages/content.css" asp-append-version="true">
@@ -8,7 +8,7 @@
 
 <div class="container">
   <div class="page-head"><h1>Haqqımızda</h1></div>
-  <p class="about-lead">NARIN Bakıda qurulub. Biz çox yox, yerində geyim hazırlayırıq: hər mövsüm bir-biri ilə uyğunlaşan kiçik kolleksiya, neytral rənglər, uzun ömürlü parçalar.</p>
+  <p class="about-lead">@Store.Name Bakıda qurulub. Biz çox yox, yerində geyim hazırlayırıq: hər mövsüm bir-biri ilə uyğunlaşan kiçik kolleksiya, neytral rənglər, uzun ömürlü parçalar.</p>
 </div>
 <div class="about-photo">
   <img src="https://images.unsplash.com/photo-1763152750611-fea3ec4b914c?auto=format&amp;q=75&amp;fit=crop&amp;w=1500&amp;h=900"
@@ -28,7 +28,7 @@
   </div>
   <div>
     <h2>Xidmət</h2>
-    <p>Ölçü uyğun gəlməsə, 14 gün ərzində dəyişirik. Sifarişi qapıda, məhsulu gördükdən sonra ödəyirsiniz.</p>
+    <p>@(Store.Settings.ReturnPeriodDays > 0 ? $"Ölçü uyğun gəlməsə, {Store.Settings.ReturnPeriodDays} gün ərzində dəyişirik." : "") Sifarişi qapıda, məhsulu gördükdən sonra ödəyirsiniz.</p>
   </div>
 </div>
 <div class="container about-pair">

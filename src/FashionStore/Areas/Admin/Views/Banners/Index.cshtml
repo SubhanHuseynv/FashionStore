@@ -1,0 +1,40 @@
+@model List<BannerRow>
+@{
+    ViewData["Title"] = "Bannerlər";
+    var now = DateTime.UtcNow;
+    string Date(DateTime? utc) => utc == null ? "" : StoreClock.ToLocal(utc.Value).ToString("dd.MM.yyyy HH:mm");
+}
+<div class="content__head">
+  <h1>Bannerlər</h1>
+  <a class="button content__action" asp-action="Create">Yeni banner</a>
+</div>
+<p class="muted">Hər yerdə sırası ən kiçik olan aktiv banner göstərilir. Banner olmayan yerdə hazır dizayn qalır.</p>
+<section class="panel" aria-label="Banner siyahısı">
+  @if (Model.Count == 0)
+  {
+    <p class="muted">Hələ banner yoxdur.</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table class="table--middle">
+        <thead><tr><th scope="col">Banner</th><th scope="col">Yer</th><th scope="col">Başlayır</th><th scope="col">Bitir</th><th scope="col" class="num">Sıra</th><th scope="col">Vəziyyət</th><th scope="col"><span class="visually-hidden">Əməliyyat</span></th></tr></thead>
+        <tbody>
+          @foreach (var row in Model)
+          {
+            var state = Schedule.State(row.IsActive, row.StartsAt, row.EndsAt, now);
+            <tr>
+              <th scope="row"><a class="product-cell" asp-action="Edit" asp-route-id="@row.Id"><img src="@ImageUrls.Sized(row.ImageUrl, 160, .75m)" alt="" width="40" height="52" loading="lazy"><span>@row.Title</span></a></th>
+              <td>@row.Placement.Name()</td>
+              <td class="nowrap">@Date(row.StartsAt)</td>
+              <td class="nowrap">@Date(row.EndsAt)</td>
+              <td class="num">@row.DisplayOrder</td>
+              <td><span class="status status--@state.Style()">@state.Name()</span></td>
+              <td><form class="actions actions--end" method="post" asp-action="Delete" asp-route-id="@row.Id" data-confirm="Banner və şəkli silinsin?"><button class="text-button text-button--danger" type="submit">Sil</button></form></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

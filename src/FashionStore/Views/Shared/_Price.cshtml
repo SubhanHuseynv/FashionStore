@@ -1,10 +1,10 @@
 @model (decimal Price, decimal? OldPrice)
 @if (Model.OldPrice is { } old)
 {
-  <span class="price"><span class="visually-hidden">Endirimli qiymət:</span> <span class="price__now price__now--sale">@DisplayText.Money(Model.Price)</span>
-    <span class="visually-hidden">Əvvəlki qiymət:</span> <s class="price__old">@DisplayText.Money(old)</s></span>
+  <span class="price"><span class="visually-hidden">Endirimli qiymət:</span> <span class="price__now price__now--sale">@Store.Money(Model.Price)</span>
+    <span class="visually-hidden">Əvvəlki qiymət:</span> <s class="price__old">@Store.Money(old)</s></span>
 }
 else
 {
-  <span class="price"><span class="price__now">@DisplayText.Money(Model.Price)</span></span>
+  <span class="price"><span class="price__now">@Store.Money(Model.Price)</span></span>
 }

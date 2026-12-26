@@ -49,6 +49,28 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 - Rəyi yalnız məhsulu hesabı ilə alıb təhvil götürmüş müştəri yazır, hər məhsula bir dəfə. Yeni və dəyişdirilmiş rəy admin təsdiqləyənə qədər görünmür. Saytda ad və soyadın ilk hərfi göstərilir.
 - Müştəri mətni arada dəyişibsə, admin köhnə mətni təsdiqləyə bilmir.
 
+## Kampaniyalar və bannerlər
+
+- Satış qiyməti yalnız `Pricing.WithPrices`-də hesablanır: kart, məhsul səhifəsi, filtr, səbət və sifariş eyni qiyməti alır.
+- Kampaniya endirimi məhsulun endirimsiz qiymətindən hesablanır. Endirimlər toplanmır: məhsulun öz endirimi və kampaniyalar arasından ən aşağı qiymət tətbiq olunur. Faiz ən çoxu 90-dır, qiyməti sıfıra salan endirim nəzərə alınmır.
+- Sifariş alındığı andakı qiyməti saxlayır: kampaniyanın dəyişməsi və silinməsi köhnə sifarişə təsir etmir.
+- Ana səhifənin hər yerində sırası ən kiçik olan aktiv banner görünür. Banner yoxdursa, hazır dizayn qalır. Hazır endirim bölməsi yalnız endirimli məhsul olanda görünür.
+- Bannerin linki sayt daxilində (`/...`) və ya `https://` olmalıdır.
+
+## Ayarlar və çatdırılma
+
+- Ayarlar yaddaşda saxlanır və ən geci 30 saniyəyə yenilənir (bir neçə server olanda). Admin saxlayanda həmin serverdə dərhal dəyişir. Baza əlçatmazdırsa, standart dəyərlər işləyir.
+- Valyuta yalnız yazılışdır, qiymətləri çevirmir. İlk sifarişdən sonra dəyişdirilmir.
+- Yazı və fon rənglərinin kontrastı ən azı 4,5 olmalıdır.
+- Bir şəhər yalnız bir çatdırılma üsuluna aiddir. Şəhəri olan ən azı bir aktiv üsul həmişə qalır.
+- Dəyişikliklər `AuditLogs`-a yazılır.
+
+## Admin paneldə müştərilər
+
+- Admin hesabları siyahıda yoxdur və bu ekrandan dəyişdirilmir. E-poçt dəyişmir, çünki giriş və şifrə bərpası ona bağlıdır.
+- Deaktiv etmək üçün səbəb məcburidir. Müştəri daxil ola bilmir, açıq sessiyası bir dəqiqəyə qədər bağlanır, sifarişləri və rəyləri qalır.
+- `AuditLogs` müştərinin şəxsi məlumatını saxlamır.
+
 ## Dashboard hesablamaları
 
 - Dövr sifarişin verildiyi günə görədir (Bakı vaxtı), ən çoxu 366 gün.
@@ -94,9 +116,11 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 | 9 | Səbət və istək siyahısı | Hazır |
 | 10 | Checkout, sifarişlər, status servisi və admin ekranı, təsdiq e-poçtu | Hazır |
 | 11 | Müştəri hesabı, rəylər | Hazır |
-| 12 | Bannerlər, kampaniyalar, ayarlar, admin paneldə müştərilər | |
+| 12 | Bannerlər, kampaniyalar, ayarlar, admin paneldə müştərilər | Hazır |
 | 13 | Loglama və xəta emalının yekun yoxlaması | |
 | 14 | Test və təhlükəsizlik auditi | |
 | 15 | SEO, performans, README | |
 
-Kampaniya endirimləri toplanmır, ən aşağı qiymət tətbiq olunur. Gəlir yalnız Delivered sifarişlərdən hesablanır.
+Açıq qalan: əlaqə formu və xəbər bülleti hələ heç nə göndərmir və saxlamır, heç bir mərhələyə daxil deyil.
+
+Gəlir yalnız Delivered sifarişlərdən hesablanır.

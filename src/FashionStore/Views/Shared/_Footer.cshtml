@@ -1,8 +1,9 @@
 <footer class="site-footer">
   <div class="container site-footer__grid">
     <div class="site-footer__brand">
-      <a class="logo" asp-controller="Home" asp-action="Index">NARIN</a>
+      <a class="logo" asp-controller="Home" asp-action="Index"><partial name="_Logo" /></a>
       <p>Bakıda qurulmuş kişi və qadın geyimləri. Sadə biçim, təbii parça, uzun ömür.</p>
+      @if (Store.Settings.InstagramUrl != null) { <p><a class="link-btn" href="@Store.Settings.InstagramUrl" target="_blank" rel="noopener">Instagram</a></p> }
     </div>
     <nav aria-label="Alış-veriş">
       <h2>Alış-veriş</h2>
@@ -18,8 +19,8 @@
       <a asp-controller="Home" asp-action="Contact" asp-fragment="payment">Ödəniş</a>
       <a asp-controller="Home" asp-action="Contact">Əlaqə</a>
     </nav>
-    <nav aria-label="NARIN">
-      <h2>NARIN</h2>
+    <nav aria-label="@Store.Name">
+      <h2>@Store.Name</h2>
       <a asp-controller="Home" asp-action="About">Haqqımızda</a>
       <a asp-controller="Account" asp-action="Index">Hesab</a>
       <a asp-controller="Wishlist" asp-action="Index">İstək siyahısı</a>
@@ -27,8 +28,8 @@
     </nav>
   </div>
   <div class="container site-footer__legal">
-    <span>© 2026 NARIN</span>
-    <span>Qiymətlər AZN ilə göstərilir, ƏDV daxildir</span>
+    <span>© @StoreClock.Today.Year @Store.Name</span>
+    <span>Qiymətlər @Store.Currency ilə göstərilir, ƏDV daxildir</span>
   </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

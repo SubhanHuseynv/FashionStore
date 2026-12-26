@@ -70,3 +70,22 @@
   // "Geri" düyməsi ilə qayıdanda formalar yenidən işləsin
   window.addEventListener('pageshow', () => document.querySelectorAll('form[data-sent]').forEach((form) => delete form.dataset.sent));
 })();
+
+/* Kampaniyanın məhsul seçimi: siyahını süzür və seçilənləri sayır. Skriptsiz də forma işləyir. */
+(function () {
+  const picker = document.querySelector('[data-picker]');
+  if (!picker) return;
+  const items = [...picker.querySelectorAll('li')].map((row) => ({ row, box: row.querySelector('input'), text: row.textContent.toLocaleLowerCase('az') }));
+  const search = picker.querySelector('[data-picker-search]');
+  const count = () => { picker.querySelector('[data-picker-count]').textContent = items.filter((item) => item.box.checked).length; };
+  search.addEventListener('input', () => {
+    const words = search.value.toLocaleLowerCase('az').split(/\s+/).filter(Boolean);
+    items.forEach((item) => { item.row.hidden = !words.every((word) => item.text.includes(word)); });
+  });
+  search.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); });
+  picker.addEventListener('change', count);
+  picker.querySelectorAll('[data-picker-set]').forEach((button) => button.addEventListener('click', () => {
+    items.forEach((item) => { if (!item.row.hidden) item.box.checked = button.dataset.pickerSet === 'true'; });
+    count();
+  }));
+})();

@@ -1,5 +1,6 @@
 using FashionStore.Services.Catalog;
 using FashionStore.Services.Images;
+using FashionStore.Services.Marketing;
 using Microsoft.Extensions.Options;
 
 namespace FashionStore.Extensions;
@@ -23,6 +24,8 @@ public static class CatalogExtensions
         services.AddScoped<ProductImageService>();
         services.AddScoped<StockService>();
         services.AddScoped<ReviewService>();
+        services.AddScoped<CampaignService>();
+        services.AddScoped<BannerService>();
         return services;
     }
 }

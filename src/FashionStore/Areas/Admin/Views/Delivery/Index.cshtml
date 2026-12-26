@@ -1,0 +1,34 @@
+@model List<DeliveryRow>
+@{ ViewData["Title"] = "Çatdırılma"; }
+<div class="content__head">
+  <h1>Çatdırılma</h1>
+  <a class="button content__action" asp-action="Create">Yeni üsul</a>
+</div>
+<p class="muted">@(Store.FreeDeliveryText ?? "Pulsuz çatdırılma həddi yoxdur.") <a asp-controller="Settings" asp-action="Index">Həddi dəyiş</a></p>
+<section class="panel" aria-label="Çatdırılma üsulları">
+  @if (Model.Count == 0)
+  {
+    <p class="muted">Çatdırılma üsulu yoxdur, ona görə müştəri sifariş verə bilmir.</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table class="table--middle">
+        <thead><tr><th scope="col">Ad</th><th scope="col">Müddət</th><th scope="col" class="num">Haqq</th><th scope="col" class="num">Şəhər</th><th scope="col">Vəziyyət</th><th scope="col"><span class="visually-hidden">Əməliyyat</span></th></tr></thead>
+        <tbody>
+          @foreach (var row in Model)
+          {
+            <tr>
+              <th scope="row"><a asp-action="Edit" asp-route-id="@row.Id">@row.Name</a></th>
+              <td>@row.Description</td>
+              <td class="num">@Store.Money(row.Price)</td>
+              <td class="num">@row.CityCount</td>
+              <td><span class="status status--@(row.IsActive ? "delivered" : "pending")">@(row.IsActive ? "Aktiv" : "Dayandırılıb")</span></td>
+              <td><form class="actions actions--end" method="post" asp-action="Delete" asp-route-id="@row.Id" data-confirm="@row.Name və onun şəhərləri silinsin?"><button class="text-button text-button--danger" type="submit">Sil</button></form></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

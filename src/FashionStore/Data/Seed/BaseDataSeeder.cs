@@ -27,7 +27,7 @@ public class BaseDataSeeder
         var addSettings = !await _db.StoreSettings.AnyAsync();
         if (addSettings)
         {
-            _db.StoreSettings.Add(new StoreSettings { StoreName = "NARIN", FreeDeliveryThreshold = 100, UpdatedAt = DateTime.UtcNow });
+            _db.StoreSettings.Add(new StoreSettings { StoreName = StoreSettings.DefaultName, FreeDeliveryThreshold = 100, UpdatedAt = DateTime.UtcNow });
         }
 
         var addDelivery = !await _db.DeliveryMethods.AnyAsync();

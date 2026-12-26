@@ -27,14 +27,14 @@
               <th scope="row"><a asp-controller="Products" asp-action="Edit" asp-route-id="@item.ProductId">@item.ProductName</a></th>
               <td>@item.Color, @item.Size</td>
               <td class="muted">@item.Sku</td>
-              <td class="num">@DisplayText.Money(item.UnitPrice)</td>
+              <td class="num">@Store.Money(item.UnitPrice)</td>
               <td class="num">@item.Quantity</td>
-              <td class="num">@DisplayText.Money(item.TotalPrice)</td>
+              <td class="num">@Store.Money(item.TotalPrice)</td>
             </tr>
           }
-          <tr><td colspan="5">Ara cəm</td><td class="num">@DisplayText.Money(order.Subtotal)</td></tr>
-          <tr><td colspan="5">Çatdırılma</td><td class="num">@(order.DeliveryFee == 0 ? "Pulsuz" : DisplayText.Money(order.DeliveryFee))</td></tr>
-          <tr><th scope="row" colspan="5">Yekun</th><td class="num"><strong>@DisplayText.Money(order.TotalAmount)</strong></td></tr>
+          <tr><td colspan="5">Ara cəm</td><td class="num">@Store.Money(order.Subtotal)</td></tr>
+          <tr><td colspan="5">Çatdırılma</td><td class="num">@(order.DeliveryFee == 0 ? "Pulsuz" : Store.Money(order.DeliveryFee))</td></tr>
+          <tr><th scope="row" colspan="5">Yekun</th><td class="num"><strong>@Store.Money(order.TotalAmount)</strong></td></tr>
         </tbody>
       </table>
     </div>
@@ -44,7 +44,7 @@
     <h2 id="customerTitle">Alıcı və çatdırılma</h2>
     <dl class="details">
       <div><dt>Ad</dt><dd>@order.CustomerName</dd></div>
-      <div><dt>Müştəri</dt><dd>@(order.UserId == null ? "Qonaq" : $"Qeydiyyatlı, {Model.AccountEmail}")</dd></div>
+      <div><dt>Müştəri</dt><dd>@if (order.UserId == null) { <text>Qonaq</text> } else { <a asp-controller="Customers" asp-action="Details" asp-route-id="@order.UserId">@Model.AccountEmail</a> }</dd></div>
       <div><dt>Telefon</dt><dd><a href="tel:@order.PhoneNumber">@order.PhoneNumber</a></dd></div>
       <div><dt>E-poçt</dt><dd>@(order.Email ?? "Yazılmayıb")</dd></div>
       <div><dt>Ünvan</dt><dd>@order.City, @order.Address@(order.PostalCode != null ? ", " + order.PostalCode : null)</dd></div>

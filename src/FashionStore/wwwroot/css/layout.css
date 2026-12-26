@@ -91,3 +91,8 @@ body:has(dialog[open]) { overflow: hidden; }
   .newsletter__form .btn { margin-top: 1rem; }
   .site-header__tools .icon-btn { width: 2.5rem; }
 }
+
+/* Yüklənmiş loqo */
+.logo img { height: 1.75rem; width: auto; max-width: 11rem; object-fit: contain; }
+.logo:has(img) { margin-right: 0; }
+.has-hero .site-header:not(.is-solid):not(:hover):not(:focus-within) .logo img { filter: brightness(0) invert(1); }

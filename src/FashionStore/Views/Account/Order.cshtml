@@ -49,9 +49,9 @@
         <partial name="~/Views/Checkout/_OrderLine.cshtml" model="line" />
       }
       <dl class="totals">
-        <div><dt>Ara cəm</dt><dd>@DisplayText.Money(order.Subtotal)</dd></div>
-        <div><dt>Çatdırılma</dt><dd>@(order.DeliveryFee == 0 ? "Pulsuz" : DisplayText.Money(order.DeliveryFee))</dd></div>
-        <div class="totals__sum"><dt>Yekun</dt><dd>@DisplayText.Money(order.TotalAmount)</dd></div>
+        <div><dt>Ara cəm</dt><dd>@Store.Money(order.Subtotal)</dd></div>
+        <div><dt>Çatdırılma</dt><dd>@(order.DeliveryFee == 0 ? "Pulsuz" : Store.Money(order.DeliveryFee))</dd></div>
+        <div class="totals__sum"><dt>Yekun</dt><dd>@Store.Money(order.TotalAmount)</dd></div>
         <div><dt>Qapıda nağd ödəniş</dt><dd>@order.PaymentStatus.Name()</dd></div>
       </dl>
     </aside>

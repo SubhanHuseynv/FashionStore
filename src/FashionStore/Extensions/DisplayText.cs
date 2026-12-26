@@ -11,11 +11,8 @@ public static class DisplayText
         NumberDecimalSeparator = ",", NumberGroupSeparator = "\u00a0"
     };
 
-    /// <summary>1234.5 -> "1 234,50 AZN"</summary>
+    /// <summary>1234.5 -> "1 234,50 AZN". Valyutanı StoreContext.Money özü verir.</summary>
     public static string Money(decimal amount, string currency) => amount.ToString("N2", Format) + "\u00a0" + currency;
-
-    /// <summary>Mağaza səhifələri üçün. Valyuta ayarı mərhələ 12-də buraya qoşulur.</summary>
-    public static string Money(decimal amount) => Money(amount, "AZN");
 
     public static string Count(decimal value) => value.ToString("#,0.##", Format);
 
@@ -30,6 +27,15 @@ public static class DisplayText
         StockMovementType.ManualIncrease => "Əl ilə artırıldı",
         StockMovementType.ManualDecrease => "Əl ilə azaldıldı",
         _ => type.ToString()
+    };
+
+    public static string Name(this BannerPlacement placement) => placement switch
+    {
+        BannerPlacement.HomeHero => "Ana səhifə: baş şəkil",
+        BannerPlacement.HomeWomen => "Ana səhifə: qadın bölməsi",
+        BannerPlacement.HomeMen => "Ana səhifə: kişi bölməsi",
+        BannerPlacement.HomePromo => "Ana səhifə: kampaniya bölməsi",
+        _ => placement.ToString()
     };
 
     public static string Name(this ReviewStatus status) => status switch

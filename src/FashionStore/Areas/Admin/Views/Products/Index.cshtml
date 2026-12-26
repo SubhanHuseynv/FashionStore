@@ -57,7 +57,7 @@
               <td>@row.Category<small class="block muted">@row.Gender.Name()</small></td>
               <td><span class="status status--@(row.IsDeleted ? "cancelled" : row.IsActive ? "delivered" : "pending")">@(row.IsDeleted ? "Arxiv" : row.IsActive ? "Satışda" : "Gizli")</span></td>
               <td class="num">@DisplayText.Count(row.Stock)</td>
-              <td class="num">@DisplayText.Money(row.Price, "AZN")@if (row.OldPrice is { } old) { <s class="block muted">@DisplayText.Money(old, "AZN")</s> }</td>
+              <td class="num">@Store.Money(row.Price)@if (row.OldPrice is { } old) { <s class="block muted">@Store.Money(old)</s> }</td>
             </tr>
           }
         </tbody>

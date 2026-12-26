@@ -1,0 +1,40 @@
+@using FashionStore.Services.Images
+@model BannerForm
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni banner" : "Banner";
+}
+<div class="content__head"><h1>@ViewData["Title"]</h1></div>
+<form class="panel" method="post" asp-antiforgery="true" enctype="multipart/form-data" action="@(isNew ? Url.Action("Create") : Url.Action("Edit", new { id = Model.Id }))">
+  <div asp-validation-summary="ModelOnly" class="form-error"></div>
+  <div class="form-grid">
+    <div class="field">
+      <label asp-for="Placement">Yer</label>
+      <select asp-for="Placement" required>
+        <option value="">Seçin</option>
+        @foreach (var placement in Enum.GetValues<BannerPlacement>()) { <option value="@placement">@placement.Name()</option> }
+      </select>
+      <span asp-validation-for="Placement"></span>
+    </div>
+    <div class="field"><label asp-for="DisplayOrder">Sıra</label><input asp-for="DisplayOrder" type="number" min="0" max="10000"><span asp-validation-for="DisplayOrder"></span></div>
+    <div class="field field--wide">
+      @if (Model.ImageUrl != null) { <img class="form-banner" src="@ImageUrls.Sized(Model.ImageUrl, 800, .6m)" alt="Hazırkı şəkil"> }
+      <label asp-for="Image">@(Model.ImageUrl == null ? "Şəkil" : "Başqa şəkil") (JPG, PNG və ya WebP, @ImageUploader.MaxFileMegabytes MB-a qədər)</label>
+      <input asp-for="Image" accept="@ImageUploader.Accept" data-max-mb="@ImageUploader.MaxFileMegabytes" required="@isNew">
+      <small>Baş şəkil üçün üfüqi (2000×1200), qadın və kişi bölmələri üçün şaquli (1000×1400), kampaniya bölməsi üçün 1600×1200 yaxşı görünür.</small>
+      <span asp-validation-for="Image"></span>
+    </div>
+    <div class="field"><label asp-for="Title">Başlıq</label><textarea asp-for="Title" rows="2" maxlength="100" required></textarea><span asp-validation-for="Title"></span></div>
+    <div class="field">
+      <label asp-for="Subtitle">Mətn</label><textarea asp-for="Subtitle" rows="2" maxlength="250"></textarea>
+      <small>Baş şəkildə və kampaniya bölməsində görünür.</small><span asp-validation-for="Subtitle"></span>
+    </div>
+    <div class="field"><label asp-for="LinkUrl">Link</label><input asp-for="LinkUrl" maxlength="500" placeholder="/magaza?sale=true"><small>Boş qalsa, bölmənin adi keçidləri qalır.</small><span asp-validation-for="LinkUrl"></span></div>
+    <div class="field"><label asp-for="LinkText">Düymənin yazısı</label><input asp-for="LinkText" maxlength="40"><span asp-validation-for="LinkText"></span></div>
+    <div class="field field--wide"><label asp-for="AltText">Şəklin təsviri (görmə məhdudiyyətli istifadəçilər üçün)</label><input asp-for="AltText" maxlength="300"><span asp-validation-for="AltText"></span></div>
+    <div class="field"><label asp-for="StartsAt">Başlayır (istəyə bağlı, Bakı vaxtı)</label><input asp-for="StartsAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}"><span asp-validation-for="StartsAt"></span></div>
+    <div class="field"><label asp-for="EndsAt">Bitir (istəyə bağlı, Bakı vaxtı)</label><input asp-for="EndsAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}"><span asp-validation-for="EndsAt"></span></div>
+    <label class="check"><input asp-for="IsActive"> Aktiv</label>
+  </div>
+  <div class="actions"><button class="button" type="submit">Yadda saxla</button><a asp-action="Index">Ləğv et</a></div>
+</form>

@@ -1,7 +1,8 @@
 @model HomeViewModel
 @{
-    ViewData["FullTitle"] = "NARIN | Kişi və qadın geyimləri";
-    ViewData["Description"] = "Kişi və qadın üçün minimalist geyimlər: palto, köynək, cins və trikotaj. Azərbaycan üzrə çatdırılma, qapıda ödəniş.";
+    var (hero, women, men, promo) = Model.Banners;
+    ViewData["FullTitle"] = Store.Settings.MetaTitle ?? $"{Store.Name} | Kişi və qadın geyimləri";
+    ViewData["Description"] = Store.Settings.MetaDescription ?? "Kişi və qadın üçün minimalist geyimlər: palto, köynək, cins və trikotaj. Azərbaycan üzrə çatdırılma, qapıda ödəniş.";
     ViewData["BodyClass"] = "has-hero";
 }
 @section Styles {
@@ -9,34 +10,35 @@
 }
 
 <section class="hero">
-  <img class="hero__image" src="https://images.unsplash.com/photo-1762810664585-9e25b74bcdcd?auto=format&amp;q=75&amp;fit=crop&amp;w=1600&amp;h=960"
-        srcset="https://images.unsplash.com/photo-1762810664585-9e25b74bcdcd?auto=format&amp;q=75&amp;fit=crop&amp;w=900&amp;h=540 900w,
-                https://images.unsplash.com/photo-1762810664585-9e25b74bcdcd?auto=format&amp;q=75&amp;fit=crop&amp;w=1600&amp;h=960 1600w,
-                https://images.unsplash.com/photo-1762810664585-9e25b74bcdcd?auto=format&amp;q=75&amp;fit=crop&amp;w=2400&amp;h=1440 2400w"
-        sizes="100vw" width="1600" height="960" alt="Açıq rəngli köynək və şalvar geyinmiş qadın və kişi qayalıqda oturub" fetchpriority="high">
+  <img class="hero__image" src="@ImageUrls.Sized(hero.ImageUrl, 1600, .6m)" srcset="@ImageUrls.SrcSet(hero.ImageUrl, .6m, 900, 1600, 2400)"
+        sizes="100vw" width="1600" height="960" alt="@hero.AltText" fetchpriority="high">
   <div class="hero__content">
-    <h1>Az geyim,<br>çox kombin</h1>
+    <h1>@hero.Title</h1>
     <div class="hero__side">
-      <p>Neytral rənglər, təbii parçalar və illərlə geyiniləcək biçimlər.</p>
+      @if (hero.Subtitle != null) { <p>@hero.Subtitle</p> }
       <div class="hero__links">
-        <a class="btn" asp-controller="Shop" asp-action="Index" asp-route-gender="women">Qadın</a>
-        <a class="btn" asp-controller="Shop" asp-action="Index" asp-route-gender="men">Kişi</a>
+        @if (hero.LinkUrl != null && hero.LinkText != null)
+        {
+          <a class="btn" href="@hero.LinkUrl">@hero.LinkText</a>
+        }
+        else
+        {
+          <a class="btn" asp-controller="Shop" asp-action="Index" asp-route-gender="women">Qadın</a>
+          <a class="btn" asp-controller="Shop" asp-action="Index" asp-route-gender="men">Kişi</a>
+        }
       </div>
     </div>
   </div>
 </section>
 
 <section class="women" aria-labelledby="womenTitle">
-  <a class="women__photo" asp-controller="Shop" asp-action="Index" asp-route-gender="women" aria-label="Qadın kolleksiyasına bax">
-    <img src="https://images.unsplash.com/photo-1764298493197-a1c1cce57800?auto=format&amp;q=75&amp;fit=crop&amp;w=1000&amp;h=1350"
-        srcset="https://images.unsplash.com/photo-1764298493197-a1c1cce57800?auto=format&amp;q=75&amp;fit=crop&amp;w=600&amp;h=810 600w,
-                https://images.unsplash.com/photo-1764298493197-a1c1cce57800?auto=format&amp;q=75&amp;fit=crop&amp;w=1000&amp;h=1350 1000w,
-                https://images.unsplash.com/photo-1764298493197-a1c1cce57800?auto=format&amp;q=75&amp;fit=crop&amp;w=1500&amp;h=2025 1500w"
-        sizes="(min-width: 900px) 52vw, 100vw" width="1000" height="1350" alt="Sərbəst biçimli açıq rəngli don geyinmiş qadın, beton divar qarşısında" loading="lazy">
+  <a class="women__photo" href="@(women.LinkUrl ?? Url.Action("Index", "Shop", new { gender = "women" }))" aria-label="@women.Title">
+    <img src="@ImageUrls.Sized(women.ImageUrl, 1000, 1.35m)" srcset="@ImageUrls.SrcSet(women.ImageUrl, 1.35m, 600, 1000, 1500)"
+        sizes="(min-width: 900px) 52vw, 100vw" width="1000" height="1350" alt="@women.AltText" loading="lazy">
   </a>
   <div class="women__body">
     <div>
-      <h2 id="womenTitle"><a asp-controller="Shop" asp-action="Index" asp-route-gender="women">Qadın kolleksiyası</a></h2>
+      <h2 id="womenTitle"><a asp-controller="Shop" asp-action="Index" asp-route-gender="women">@women.Title</a></h2>
       <ul class="category-list">
         @foreach (var category in Model.Navigation.Women)
         {
@@ -69,7 +71,7 @@
 
 <section class="container" aria-labelledby="menTitle">
   <div class="section-head">
-    <h2 id="menTitle"><a asp-controller="Shop" asp-action="Index" asp-route-gender="men">Kişi kolleksiyası</a></h2>
+    <h2 id="menTitle"><a asp-controller="Shop" asp-action="Index" asp-route-gender="men">@men.Title</a></h2>
     <div class="men__links">
       @foreach (var category in Model.Navigation.Men)
       {
@@ -79,28 +81,25 @@
   </div>
   <div class="men__grid">
     <div class="product-grid product-grid--2" id="menProducts"><partial name="_ProductCards" model="Model.Men" /></div>
-    <a class="men__photo" asp-controller="Shop" asp-action="Index" asp-route-gender="men" aria-label="Kişi kolleksiyasına bax">
-      <img src="https://images.unsplash.com/photo-1763293203909-47fc323a9ac9?auto=format&amp;q=75&amp;fit=crop&amp;w=1000&amp;h=1400"
-        srcset="https://images.unsplash.com/photo-1763293203909-47fc323a9ac9?auto=format&amp;q=75&amp;fit=crop&amp;w=600&amp;h=840 600w,
-                https://images.unsplash.com/photo-1763293203909-47fc323a9ac9?auto=format&amp;q=75&amp;fit=crop&amp;w=1000&amp;h=1400 1000w,
-                https://images.unsplash.com/photo-1763293203909-47fc323a9ac9?auto=format&amp;q=75&amp;fit=crop&amp;w=1500&amp;h=2100 1500w"
-        sizes="(min-width: 900px) 50vw, 100vw" width="1000" height="1400" alt="Sahildə açıq rəngli kətan köynək geyinmiş kişi" loading="lazy">
+    <a class="men__photo" href="@(men.LinkUrl ?? Url.Action("Index", "Shop", new { gender = "men" }))" aria-label="@men.Title">
+      <img src="@ImageUrls.Sized(men.ImageUrl, 1000, 1.4m)" srcset="@ImageUrls.SrcSet(men.ImageUrl, 1.4m, 600, 1000, 1500)"
+        sizes="(min-width: 900px) 50vw, 100vw" width="1000" height="1400" alt="@men.AltText" loading="lazy">
     </a>
   </div>
 </section>
 
+@if (promo != null)
+{
 <section class="promo section" aria-labelledby="promoTitle">
-  <img src="https://images.unsplash.com/photo-1603189343302-e603f7add05a?auto=format&amp;q=75&amp;fit=crop&amp;w=1200&amp;h=900"
-        srcset="https://images.unsplash.com/photo-1603189343302-e603f7add05a?auto=format&amp;q=75&amp;fit=crop&amp;w=700&amp;h=525 700w,
-                https://images.unsplash.com/photo-1603189343302-e603f7add05a?auto=format&amp;q=75&amp;fit=crop&amp;w=1200&amp;h=900 1200w,
-                https://images.unsplash.com/photo-1603189343302-e603f7add05a?auto=format&amp;q=75&amp;fit=crop&amp;w=1800&amp;h=1350 1800w"
-        sizes="(min-width: 900px) 62vw, 100vw" width="1200" height="900" alt="Geniş biçimli qara palto geyinmiş model, ağ fonda" loading="lazy">
+  <img src="@ImageUrls.Sized(promo.ImageUrl, 1200, .75m)" srcset="@ImageUrls.SrcSet(promo.ImageUrl, .75m, 700, 1200, 1800)"
+        sizes="(min-width: 900px) 62vw, 100vw" width="1200" height="900" alt="@promo.AltText" loading="lazy">
   <div class="promo__body">
-    <h2 id="promoTitle">Mövsüm sonu endirimi</h2>
-    <p>Seçilmiş palto, trikotaj və cinslər təxminən 30% endirimlə. Ölçülər məhduddur.</p>
-    <a class="btn" asp-controller="Shop" asp-action="Index" asp-route-sale="true">Endirimə bax</a>
+    <h2 id="promoTitle">@promo.Title</h2>
+    @if (promo.Subtitle != null) { <p>@promo.Subtitle</p> }
+    @if (promo.LinkUrl != null) { <a class="btn" href="@promo.LinkUrl">@(promo.LinkText ?? "Ətraflı")</a> }
   </div>
 </section>
+}
 
 <section class="container best" aria-labelledby="bestTitle">
   <div class="section-head">

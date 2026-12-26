@@ -1,3 +1,4 @@
+using FashionStore.Services.Settings;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Options;
@@ -20,15 +21,21 @@ public class SmtpOptions
     public string? UserName { get; set; }
     public string? Password { get; set; }
     public string? FromAddress { get; set; }
-    public string FromName { get; set; } = "NARIN";
+    /// <summary>Boşdursa mağazanın adı istifadə olunur.</summary>
+    public string? FromName { get; set; }
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Host) && !string.IsNullOrWhiteSpace(FromAddress);
 }
 
 public class SmtpEmailSender : IEmailSender
 {
     private readonly SmtpOptions _options;
+    private readonly StoreContext _store;
 
-    public SmtpEmailSender(IOptions<SmtpOptions> options) => _options = options.Value;
+    public SmtpEmailSender(IOptions<SmtpOptions> options, StoreContext store)
+    {
+        _options = options.Value;
+        _store = store;
+    }
 
     public async Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
     {
@@ -39,7 +46,7 @@ public class SmtpEmailSender : IEmailSender
         var security = _options.Port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
         await client.ConnectAsync(_options.Host!, _options.Port, security, cancellationToken);
         if (!string.IsNullOrEmpty(_options.UserName)) await client.AuthenticateAsync(_options.UserName, _options.Password ?? "", cancellationToken);
-        await client.SendAsync(MimeMessageFactory.Create(message, _options), cancellationToken);
+        await client.SendAsync(MimeMessageFactory.Create(message, _options, _store.Name), cancellationToken);
         await client.DisconnectAsync(true, cancellationToken);
     }
 }
@@ -49,27 +56,29 @@ public class FileEmailSender : IEmailSender
 {
     private readonly string _folder;
     private readonly SmtpOptions _options;
+    private readonly StoreContext _store;
 
-    public FileEmailSender(IWebHostEnvironment environment, IOptions<SmtpOptions> options)
+    public FileEmailSender(IWebHostEnvironment environment, IOptions<SmtpOptions> options, StoreContext store)
     {
         _folder = Path.Combine(environment.ContentRootPath, "mail");
         _options = options.Value;
+        _store = store;
     }
 
     public async Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(_folder);
         var file = Path.Combine(_folder, $"{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.eml");
-        await MimeMessageFactory.Create(message, _options).WriteToAsync(file, cancellationToken);
+        await MimeMessageFactory.Create(message, _options, _store.Name).WriteToAsync(file, cancellationToken);
     }
 }
 
 internal static class MimeMessageFactory
 {
-    public static MimeMessage Create(EmailMessage message, SmtpOptions options)
+    public static MimeMessage Create(EmailMessage message, SmtpOptions options, string storeName)
     {
         var mime = new MimeMessage { Subject = message.Subject, Body = new BodyBuilder { HtmlBody = message.Html }.ToMessageBody() };
-        mime.From.Add(new MailboxAddress(options.FromName, options.FromAddress ?? "noreply@localhost"));
+        mime.From.Add(new MailboxAddress(string.IsNullOrWhiteSpace(options.FromName) ? storeName : options.FromName, options.FromAddress ?? "noreply@localhost"));
         mime.To.Add(MailboxAddress.Parse(message.To));
         return mime;
     }

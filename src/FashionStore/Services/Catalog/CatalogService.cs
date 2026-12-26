@@ -4,6 +4,7 @@ using FashionStore.Extensions;
 using FashionStore.Models.Entities;
 using FashionStore.Models.Enums;
 using FashionStore.Models.ViewModels;
+using FashionStore.Services.Marketing;
 using Microsoft.EntityFrameworkCore;
 
 namespace FashionStore.Services.Catalog;
@@ -22,13 +23,17 @@ public class CatalogService
 
     private IQueryable<Product> Visible => _db.Products.Visible();
 
-    private Expression<Func<Product, ProductCard>> ToCard => p => new ProductCard(p.Id, p.Name, p.Slug, p.Price, p.OldPrice, p.IsNew,
-        p.Variants.Any(v => v.IsActive && v.StockQuantity > 0),
-        p.Images.OrderByDescending(i => i.IsMain).ThenBy(i => i.DisplayOrder).Select(i => i.ImageUrl).Take(2).ToList(),
-        _db.Colors.Where(c => p.Variants.Any(v => v.IsActive && v.ColorId == c.Id)).OrderBy(c => c.DisplayOrder).ThenBy(c => c.Id)
+    private Expression<Func<PricedProduct, ProductCard>> ToCard => x => new ProductCard(x.Product.Id, x.Product.Name, x.Product.Slug,
+        x.Price, x.Price < x.RegularPrice ? x.RegularPrice : null, x.Product.IsNew,
+        x.Product.Variants.Any(v => v.IsActive && v.StockQuantity > 0),
+        x.Product.Images.OrderByDescending(i => i.IsMain).ThenBy(i => i.DisplayOrder).Select(i => i.ImageUrl).Take(2).ToList(),
+        _db.Colors.Where(c => x.Product.Variants.Any(v => v.IsActive && v.ColorId == c.Id)).OrderBy(c => c.DisplayOrder).ThenBy(c => c.Id)
             .Select(c => new ColorSwatch(c.Name, c.HexCode)).ToList());
 
     private Task<List<ProductCard>> CardsAsync(IQueryable<Product> query, int count, CancellationToken cancellationToken) =>
+        CardsAsync(query.WithPrices(_db), count, cancellationToken);
+
+    private Task<List<ProductCard>> CardsAsync(IQueryable<PricedProduct> query, int count, CancellationToken cancellationToken) =>
         query.Take(count).Select(ToCard).AsSingleQuery().ToListAsync(cancellationToken);
 
     public async Task<Navigation> GetNavigationAsync(CancellationToken cancellationToken)
@@ -54,7 +59,8 @@ public class CatalogService
         var best = await CardsAsync(Visible.Where(p => !shown.Contains(p.Id))
             .OrderByDescending(p => sold.Where(i => i.ProductId == p.Id).Sum(i => i.Quantity))
             .ThenByDescending(p => p.IsFeatured).ThenByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id), 8, cancellationToken);
-        return new HomeViewModel(await GetNavigationAsync(cancellationToken), women, men, fresh, best, await sold.AnyAsync(cancellationToken));
+        return new HomeViewModel(await GetNavigationAsync(cancellationToken), women, men, fresh, best, await sold.AnyAsync(cancellationToken),
+            await Visible.WithPrices(_db).AnyAsync(p => p.Price < p.RegularPrice, cancellationToken));
     }
 
     public async Task<ShopViewModel> SearchAsync(ShopQuery query, CancellationToken cancellationToken)
@@ -95,21 +101,22 @@ public class CatalogService
             products = products.Where(p => p.Variants.Any(v => v.IsActive && v.StockQuantity > 0
                 && (anySize || sizeIds.Contains(v.SizeId)) && (anyColor || colorIds.Contains(v.ColorId))));
         }
-        if (query.MinPrice is { } min) products = products.Where(p => p.Price >= min);
-        if (query.MaxPrice is { } max) products = products.Where(p => p.Price <= max);
         if (query.OnlyNew) products = products.Where(p => p.IsNew);
-        if (query.OnlySale) products = products.Where(p => p.OldPrice != null);
+        var priced = products.WithPrices(_db);
+        if (query.MinPrice is { } min) priced = priced.Where(p => p.Price >= min);
+        if (query.MaxPrice is { } max) priced = priced.Where(p => p.Price <= max);
+        if (query.OnlySale) priced = priced.Where(p => p.Price < p.RegularPrice);
 
-        products = query.Sort switch
+        priced = query.Sort switch
         {
-            ShopQuery.PriceAscending => products.OrderBy(p => p.Price).ThenByDescending(p => p.Id),
-            ShopQuery.PriceDescending => products.OrderByDescending(p => p.Price).ThenByDescending(p => p.Id),
-            _ => products.OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
+            ShopQuery.PriceAscending => priced.OrderBy(p => p.Price).ThenByDescending(p => p.Product.Id),
+            ShopQuery.PriceDescending => priced.OrderByDescending(p => p.Price).ThenByDescending(p => p.Product.Id),
+            _ => priced.OrderByDescending(p => p.Product.CreatedAt).ThenByDescending(p => p.Product.Id)
         };
-        var total = await products.CountAsync(cancellationToken);
+        var total = await priced.CountAsync(cancellationToken);
         var pageCount = Math.Max(1, (total + PageSize - 1) / PageSize);
         var page = Math.Clamp(query.Page, 1, pageCount);
-        var items = await CardsAsync(products.Skip((page - 1) * PageSize), PageSize, cancellationToken);
+        var items = await CardsAsync(priced.Skip((page - 1) * PageSize), PageSize, cancellationToken);
 
         return new ShopViewModel(query with { Page = page }, new PagedList<ProductCard>(items, page, pageCount, total),
             categories.Select(c => new CategoryOption(c.Slug, c.Name, c.ParentId != null)).ToList(),
@@ -139,7 +146,8 @@ public class CatalogService
         var (id, gender) = (product.Details.Id, product.Details.Gender);
         var related = await CardsAsync(Visible.Where(p => p.Id != id && p.Gender == gender)
             .OrderByDescending(p => p.CategoryId == product.CategoryId).ThenByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id), 4, cancellationToken);
-        return new ProductPageViewModel(product.Details, related);
+        var price = await _db.Products.Where(p => p.Id == id).WithPrices(_db).Select(p => new { p.Price, p.RegularPrice }).SingleAsync(cancellationToken);
+        return new ProductPageViewModel(product.Details with { Price = price.Price, OldPrice = price.Price < price.RegularPrice ? price.RegularPrice : null }, related);
     }
 
     /// <summary>Kartlar verilən id sırası ilə; satışda olmayanlar ötürülür.</summary>

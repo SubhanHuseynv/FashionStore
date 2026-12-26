@@ -1,0 +1,52 @@
+@model CampaignForm
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni kampaniya" : "Kampaniya";
+    var selected = Model.ProductIds.ToHashSet();
+}
+<div class="content__head"><h1>@ViewData["Title"]</h1></div>
+<form class="panel" method="post" asp-antiforgery="true" action="@(isNew ? Url.Action("Create") : Url.Action("Edit", new { id = Model.Id }))">
+  <div asp-validation-summary="ModelOnly" class="form-error"></div>
+  <div class="form-grid">
+    <div class="field"><label asp-for="Name">Ad</label><input asp-for="Name" maxlength="150" required><span asp-validation-for="Name"></span></div>
+    <div class="field"><label asp-for="Description">Qeyd (yalnız panel üçün)</label><input asp-for="Description" maxlength="500"><span asp-validation-for="Description"></span></div>
+    <div class="field">
+      <label asp-for="DiscountType">Endirimin növü</label>
+      <select asp-for="DiscountType" required>
+        <option value="">Seçin</option>
+        <option value="@DiscountType.Percentage">Faiz</option>
+        <option value="@DiscountType.FixedAmount">Məbləğ, @Store.Currency</option>
+      </select>
+      <span asp-validation-for="DiscountType"></span>
+    </div>
+    <div class="field">
+      <label asp-for="DiscountValue">Endirim</label><input asp-for="DiscountValue" type="number" min="0.01" step="0.01" inputmode="decimal" required>
+      <small>Məhsulun endirimsiz qiymətindən hesablanır.</small>
+      <span asp-validation-for="DiscountValue"></span>
+    </div>
+    <div class="field"><label asp-for="StartsAt">Başlayır (Bakı vaxtı)</label><input asp-for="StartsAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" required><span asp-validation-for="StartsAt"></span></div>
+    <div class="field"><label asp-for="EndsAt">Bitir (Bakı vaxtı)</label><input asp-for="EndsAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" required><span asp-validation-for="EndsAt"></span></div>
+    <label class="check"><input asp-for="IsActive"> Aktiv</label>
+  </div>
+
+  <fieldset class="picker" data-picker>
+    <legend>Məhsullar: <span data-picker-count>@selected.Count</span> seçilib</legend>
+    <span asp-validation-for="ProductIds"></span>
+    <div class="filters">
+      <label class="field field--grow">Ad və ya kateqoriya üzrə süzün <input type="search" data-picker-search autocomplete="off"></label>
+      <button class="button button--plain" type="button" data-picker-set="true">Görünənləri seç</button>
+      <button class="button button--plain" type="button" data-picker-set="false">Görünənləri çıxar</button>
+    </div>
+    <ul class="picker__list">
+      @foreach (var product in Model.Products)
+      {
+        <li>
+          <label class="check"><input type="checkbox" name="ProductIds" value="@product.Id" checked="@selected.Contains(product.Id)">
+            <span>@product.Name <span class="muted">@product.Gender.Name(), @product.Category@(product.IsActive ? "" : ", satışda deyil")</span></span></label>
+          <span class="num">@Store.Money(product.Price)@if (product.OldPrice is { } old) { <s class="muted"> @Store.Money(old)</s> }</span>
+        </li>
+      }
+    </ul>
+  </fieldset>
+  <div class="actions"><button class="button" type="submit">Yadda saxla</button><a asp-action="Index">Ləğv et</a></div>
+</form>

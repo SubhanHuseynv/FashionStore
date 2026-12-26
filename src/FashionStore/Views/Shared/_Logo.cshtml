@@ -1,0 +1,2 @@
+@if (Store.Settings.LogoUrl is { } logo) { <img src="@ImageUrls.Sized(logo, 400)" alt="@Store.Name"> }
+else { @Store.Name }

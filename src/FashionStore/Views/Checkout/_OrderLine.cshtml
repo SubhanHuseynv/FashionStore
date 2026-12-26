@@ -2,5 +2,5 @@
 <div class="mini-line">
   <img src="@(Model.Image == null ? Url.Content("~/images/placeholder.svg") : ImageUrls.Sized(Model.Image, 160))" width="160" height="213" alt="" decoding="async">
   <span>@Model.Name<small>@Model.Color, ölçü @Model.Size, @Model.Quantity ədəd</small></span>
-  <span>@DisplayText.Money(Model.TotalPrice)</span>
+  <span>@Store.Money(Model.TotalPrice)</span>
 </div>

@@ -27,7 +27,7 @@ public class CatalogPageTests : IClassFixture<DatabaseFixture>
 
     private static async Task<HttpResponseMessage> UploadAsync(HttpClient client, string page, byte[] content)
     {
-        var token = Regex.Match(await client.GetStringAsync(page), "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+        var token = FormToken(await client.GetStringAsync(page));
         return await client.PostAsync(page + "/sekiller", new MultipartFormDataContent
         {
             { new StringContent(token), "__RequestVerificationToken" }, { new ByteArrayContent(content), "files", "a.jpg" }

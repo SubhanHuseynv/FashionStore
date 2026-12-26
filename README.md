@@ -47,7 +47,9 @@ Admin paneli `/admin` ünvanındadır. Admin hesabı ilə giriş etdikdən sonra
 
 ### E-poçt
 
-Development-də SMTP təyin edilməyibsə, məktublar `src/FashionStore/mail/` qovluğuna `.eml` faylı kimi yazılır. Real göndərmə üçün `Smtp:Host`, `Smtp:Port` (587 və ya 465), `Smtp:UserName`, `Smtp:Password`, `Smtp:FromAddress` və `Smtp:FromName` dəyərlərini User Secrets və ya environment variable ilə verin.
+Development-də SMTP təyin edilməyibsə, məktublar `src/FashionStore/mail/` qovluğuna `.eml` faylı kimi yazılır. Real göndərmə üçün `Smtp:Host`, `Smtp:Port` (587 və ya 465), `Smtp:UserName`, `Smtp:Password`, `Smtp:FromAddress` dəyərlərini User Secrets və ya environment variable ilə verin. `Smtp:FromName` boşdursa, göndərən kimi admin paneldəki mağaza adı yazılır.
+
+Mağazanın adı, loqosu, rəngləri, əlaqə məlumatları və çatdırılma şərtləri admin paneldə dəyişir: `/admin/ayarlar`, `/admin/catdirilma`.
 
 Production-da `Site:BaseUrl` (məsələn, `https://magaza.az`) mütləqdir: şifrə bərpası linki yalnız bu ünvanla qurulur.
 

@@ -1,0 +1,91 @@
+@model CustomerDetailsViewModel
+@{
+    var customer = Model.Customer;
+    ViewData["Title"] = customer.FullName;
+    string Event(string action) => action switch
+    {
+        "CustomerUpdated" => "Məlumatlar dəyişdi", "CustomerActivated" => "Hesab aktiv edildi", "CustomerDeactivated" => "Hesab deaktiv edildi", _ => action
+    };
+}
+<div class="content__head">
+  <h1>@customer.FullName</h1>
+  <p><span class="status status--@(customer.IsActive ? "delivered" : "cancelled")">@(customer.IsActive ? "Aktiv" : "Deaktiv")</span></p>
+  <p class="muted">Qeydiyyat: @StoreClock.ToLocal(customer.CreatedAt).ToString("dd.MM.yyyy")</p>
+</div>
+
+<div class="columns columns--wide-first">
+  <section class="panel" aria-labelledby="profileTitle">
+    <h2 id="profileTitle">Məlumatlar</h2>
+    <form method="post" asp-action="Details" asp-route-id="@customer.Id">
+      <div class="form-grid">
+        <div class="field"><label asp-for="Profile.Form.FirstName">Ad</label><input asp-for="Profile.Form.FirstName" maxlength="60" required></div>
+        <div class="field"><label asp-for="Profile.Form.LastName">Soyad</label><input asp-for="Profile.Form.LastName" maxlength="60" required></div>
+        <div class="field"><label asp-for="Profile.Form.PhoneNumber">Telefon</label><input asp-for="Profile.Form.PhoneNumber" type="tel" required></div>
+        <div class="field"><label asp-for="Profile.Form.City">Şəhər</label><select asp-for="Profile.Form.City" asp-items="@(new SelectList(Model.Profile.Cities))"><option value="">Seçilməyib</option></select></div>
+        <div class="field field--wide"><label asp-for="Profile.Form.Address">Ünvan</label><input asp-for="Profile.Form.Address" maxlength="300"></div>
+      </div>
+      <p class="muted form-note">E-poçt: @customer.Email. Giriş və şifrə bərpası bu ünvanla olduğu üçün buradan dəyişmir.</p>
+      <button class="button" type="submit">Yadda saxla</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="statusTitle">
+    <h2 id="statusTitle">Hesab</h2>
+    <dl class="details">
+      <div><dt>Sifariş</dt><dd>@customer.OrderCount</dd></div>
+      <div><dt>Ödənilib</dt><dd>@Store.Money(customer.Spent)</dd></div>
+    </dl>
+    <form class="variant-form" method="post" asp-action="SetActive" asp-route-id="@customer.Id">
+      <input type="hidden" name="IsActive" value="@(customer.IsActive ? "false" : "true")">
+      @if (customer.IsActive) { <p class="muted">Deaktiv edilən müştəri daxil ola bilmir. Sifarişləri və rəyləri qalır.</p> }
+      <label class="field">@(customer.IsActive ? "Səbəb" : "Qeyd (istəyə bağlı)") <input name="Reason" maxlength="500" required="@customer.IsActive"></label>
+      <button class="button @(customer.IsActive ? "button--danger" : null)" type="submit">@(customer.IsActive ? "Deaktiv et" : "Aktiv et")</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel" aria-labelledby="ordersTitle">
+  <h2 id="ordersTitle">Sifarişlər</h2>
+  @if (Model.Orders.Items.Count == 0)
+  {
+    <p class="muted">Sifariş yoxdur.</p>
+  }
+  else
+  {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Nömrə</th><th scope="col">Tarix</th><th scope="col">Status</th><th scope="col" class="num">Məbləğ</th></tr></thead>
+        <tbody>
+          @foreach (var order in Model.Orders.Items)
+          {
+            <tr>
+              <th scope="row"><a asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">@order.OrderNumber</a></th>
+              <td class="nowrap">@StoreClock.ToLocal(order.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td>
+              <td><span class="status status--@order.Status.ToString().ToLowerInvariant()">@order.Status.Name()</span></td>
+              <td class="num">@Store.Money(order.TotalAmount)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <partial name="_Pager" model="Model.Orders" />
+</section>
+
+@if (Model.History.Count > 0)
+{
+  <section class="panel" aria-labelledby="historyTitle">
+    <h2 id="historyTitle">Hesab tarixçəsi</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Tarix</th><th scope="col">Dəyişiklik</th><th scope="col">Admin</th><th scope="col">Səbəb</th></tr></thead>
+        <tbody>
+          @foreach (var item in Model.History)
+          {
+            <tr><td class="nowrap">@StoreClock.ToLocal(item.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td><td>@Event(item.Action)</td><td>@item.AdminName</td><td>@item.Reason</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

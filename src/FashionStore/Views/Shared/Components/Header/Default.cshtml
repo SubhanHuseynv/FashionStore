@@ -37,7 +37,7 @@
       </ul>
     </nav>
 
-    <a class="logo" asp-controller="Home" asp-action="Index" aria-label="NARIN, ana səhifə">NARIN</a>
+    <a class="logo" asp-controller="Home" asp-action="Index" aria-label="@Store.Name, ana səhifə"><partial name="_Logo" /></a>
 
     <div class="site-header__tools">
       <button class="icon-btn" type="button" data-open-dialog="searchDialog" aria-label="Axtarış">
@@ -60,7 +60,7 @@
 
 <dialog class="drawer" id="mobileMenu" aria-label="Menyu">
   <div class="drawer__head">
-    <span class="logo">NARIN</span>
+    <span class="logo"><partial name="_Logo" /></span>
     <button class="icon-btn" type="button" data-close-dialog aria-label="Menyunu bağla">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
     </button>

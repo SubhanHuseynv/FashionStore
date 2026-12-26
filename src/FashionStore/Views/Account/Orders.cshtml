@@ -33,7 +33,7 @@
             </span>
             <span>Sifariş @order.OrderNumber<small>@StoreClock.ToLocal(order.CreatedAt).ToString("dd.MM.yyyy"), @order.ItemCount ədəd</small></span>
             <span>@order.Status.Name()</span>
-            <span class="order-row__sum">@DisplayText.Money(order.TotalAmount)</span>
+            <span class="order-row__sum">@Store.Money(order.TotalAmount)</span>
           </a>
         </li>
       }

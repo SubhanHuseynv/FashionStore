@@ -71,7 +71,7 @@ button, input { font: inherit; color: inherit; }
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
 .columns--wide-first { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
 
-.table-scroll { overflow-x: auto; }
+.table-scroll { position: relative; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: .5rem .75rem .5rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 th:last-child, td:last-child { padding-right: 0; }
@@ -198,3 +198,18 @@ input[type=checkbox] { width: 1.125rem; height: 1.125rem; accent-color: var(--ac
 .status-action p { margin: .5rem 0 0; }
 .status--confirmed::before, .status--processing::before, .status--shipped::before { background: var(--accent); }
 .review-text { min-width: 16rem; max-width: 32rem; white-space: pre-line; overflow-wrap: anywhere; }
+.settings { display: grid; gap: 1rem; }
+.form-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.form-logo { height: 2.5rem; width: auto; max-width: 14rem; object-fit: contain; }
+.field input[type=color]:not([type=checkbox]):not([type=file]) { width: 4rem; padding: .125rem; cursor: pointer; }
+.form-banner { width: 100%; max-width: 24rem; max-height: 14rem; object-fit: cover; border-radius: .375rem; }
+.form-note { margin: .875rem 0; }
+.picker { display: grid; gap: .75rem; }
+.picker legend { padding: 0 0 .5rem; font-weight: 600; }
+.picker .filters { gap: .75rem; }
+.picker__list { margin: 0; padding: 0; list-style: none; max-height: 26rem; overflow-y: auto; border: 1px solid var(--line); border-radius: .375rem; }
+.picker__list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .375rem .75rem; }
+.picker__list li + li { border-top: 1px solid var(--line); }
+.picker__list .check { flex: 1; min-width: 0; }
+.picker__list input { flex: none; }
+@media (max-width: 800px) { .form-grid--3 { grid-template-columns: minmax(0, 1fr); } }

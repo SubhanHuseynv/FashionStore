@@ -27,7 +27,7 @@
             <a href="@url" tabindex="-1" aria-hidden="true"><img src="@(line.Image ?? Url.Content("~/images/placeholder.svg"))" width="320" height="426" alt="" decoding="async"></a>
             <div>
               <h2><a href="@url">@line.Name</a></h2>
-              <p class="cart-line__meta">@line.Color, ölçü @line.Size<br>@DisplayText.Money(line.Price)</p>
+              <p class="cart-line__meta">@line.Color, ölçü @line.Size<br>@Store.Money(line.Price)</p>
               @if (line.Notice != null)
               {
                 <p class="cart-notice">@line.Notice</p>
@@ -50,23 +50,23 @@
                 </form>
               </div>
             </div>
-            <p class="cart-line__total">@(line.IsAvailable ? DisplayText.Money(line.LineTotal) : "")</p>
+            <p class="cart-line__total">@(line.IsAvailable ? Store.Money(line.LineTotal) : "")</p>
           </article>
         }
       </div>
       <aside class="summary" aria-labelledby="summaryTitle">
         <h2 id="summaryTitle">Sifarişin məbləği</h2>
         <dl class="totals">
-          <div><dt>Ara cəm</dt><dd>@DisplayText.Money(Model.Subtotal)</dd></div>
+          <div><dt>Ara cəm</dt><dd>@Store.Money(Model.Subtotal)</dd></div>
           <div><dt>Çatdırılma</dt><dd>@(hasAvailable && left <= 0 ? "Pulsuz" : "Növbəti addımda")</dd></div>
-          <div class="totals__sum"><dt>Yekun</dt><dd>@DisplayText.Money(Model.Subtotal)</dd></div>
+          <div class="totals__sum"><dt>Yekun</dt><dd>@Store.Money(Model.Subtotal)</dd></div>
         </dl>
         @if (hasAvailable)
         {
           <a class="btn btn--block" asp-controller="Checkout" asp-action="Index">Sifarişi rəsmiləşdir</a>
           @if (left != null)
           {
-            <p class="summary__note">@(left > 0 ? $"Pulsuz çatdırılma üçün {DisplayText.Money(left.Value)} qalıb." : "Çatdırılma pulsuzdur.")</p>
+            <p class="summary__note">@(left > 0 ? $"Pulsuz çatdırılma üçün {Store.Money(left.Value)} qalıb." : "Çatdırılma pulsuzdur.")</p>
           }
         }
       </aside>

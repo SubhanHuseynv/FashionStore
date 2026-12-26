@@ -5,7 +5,7 @@
     var form = Model.Form;
     var selected = Model.Selected;
     var subtotal = Model.Cart.Subtotal;
-    string Fee(decimal fee) => fee == 0 ? "Pulsuz" : DisplayText.Money(fee);
+    string Fee(decimal fee) => fee == 0 ? "Pulsuz" : Store.Money(fee);
     string? Error(string field) => ViewData.ModelState.FieldError(field);
 }
 @section Styles {
@@ -87,7 +87,7 @@
         {
           <label class="radio-card">
             <input type="radio" name="DeliveryMethod" value="@method.Id" checked="@(method == selected)" disabled="@(method != selected)"
-                   data-fee="@method.Fee.ToString("0.00")" data-fee-text="@Fee(method.Fee)" data-total-text="@DisplayText.Money(subtotal + method.Fee)">
+                   data-fee="@method.Fee.ToString("0.00")" data-fee-text="@Fee(method.Fee)" data-total-text="@Store.Money(subtotal + method.Fee)">
             <span>@method.Name<small>@method.Description</small></span>
             <span>@Fee(method.Fee)</span>
           </label>
@@ -109,9 +109,9 @@
         <partial name="_OrderLine" model="new OrderLine(line.Name, line.Color, line.Size, line.Quantity, line.Price, line.LineTotal, line.Image)" />
       }
       <dl class="totals">
-        <div><dt>Ara cəm</dt><dd>@DisplayText.Money(subtotal)</dd></div>
+        <div><dt>Ara cəm</dt><dd>@Store.Money(subtotal)</dd></div>
         <div><dt>Çatdırılma</dt><dd id="shippingCost">@(selected != null ? Fee(selected.Fee) : Model.Cart.IsDeliveryFree ? "Pulsuz" : "Şəhəri seçin")</dd></div>
-        <div class="totals__sum"><dt>Yekun</dt><dd id="total">@DisplayText.Money(subtotal + (selected?.Fee ?? 0))</dd></div>
+        <div class="totals__sum"><dt>Yekun</dt><dd id="total">@Store.Money(subtotal + (selected?.Fee ?? 0))</dd></div>
       </dl>
       <button class="btn btn--block" type="submit">Sifarişi təsdiqlə</button>
       <p class="summary__note"><a class="link-btn" asp-controller="Cart" asp-action="Index">Səbətə qayıt</a></p>

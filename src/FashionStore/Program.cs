@@ -4,6 +4,7 @@ using System.Text.Unicode;
 using FashionStore.Extensions;
 using FashionStore.Filters;
 using FashionStore.Middleware;
+using FashionStore.Services.Settings;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.WebEncoders;
@@ -21,6 +22,7 @@ var cookieSecurity = builder.Environment.IsDevelopment() ? CookieSecurePolicy.Sa
 builder.Services.AddStoreDatabase();
 builder.Services.AddStoreIdentity(cookieSecurity);
 builder.Services.AddStoreEmail(builder.Configuration);
+builder.Services.AddStoreSettings();
 builder.Services.AddStoreCatalog(builder.Configuration);
 builder.Services.AddStoreShopping(cookieSecurity);
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
@@ -36,6 +38,7 @@ builder.Services.AddControllersWithViews(options =>
     messages.SetUnknownValueIsInvalidAccessor(_ => "Dəyər düzgün deyil.");
     messages.SetValueIsInvalidAccessor(_ => "Dəyər düzgün deyil.");
     messages.SetValueMustNotBeNullAccessor(_ => "Bu sahəni doldurun.");
+    options.MaxModelBindingCollectionSize = 10_000; // kampaniyanın məhsul siyahısı
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true; // qaydalar yalnız validatorlardadır
 });
 builder.Services.AddAntiforgery(options =>
@@ -69,6 +72,11 @@ app.UseStatusCodePagesWithReExecute("/xeta/{0}");
 app.UseStaticFiles();
 app.UseSerilogRequestLogging(); // yalnız metod, yol, status və müddət; sorğu parametrləri və gövdə yazılmır
 app.UseRouting();
+app.Use(async (context, next) =>
+{
+    await context.RequestServices.GetRequiredService<StoreContext>().EnsureFreshAsync();
+    await next(context);
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

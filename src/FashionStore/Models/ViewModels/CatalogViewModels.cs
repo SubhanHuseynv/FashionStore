@@ -17,7 +17,10 @@ public record Navigation(IReadOnlyList<CategoryLink> Women, IReadOnlyList<Catego
 }
 
 public record HomeViewModel(Navigation Navigation, IReadOnlyList<ProductCard> Women, IReadOnlyList<ProductCard> Men,
-    IReadOnlyList<ProductCard> New, IReadOnlyList<ProductCard> BestSellers, bool HasSales);
+    IReadOnlyList<ProductCard> New, IReadOnlyList<ProductCard> BestSellers, bool HasSales, bool HasDiscounts)
+{
+    public HomeBanners Banners { get; init; } = null!;
+}
 
 public record CategoryOption(string Slug, string Name, bool IsChild);
 public record ColorOption(string Slug, string Name, string HexCode);
@@ -25,6 +28,8 @@ public record ColorOption(string Slug, string Name, string HexCode);
 public record ShopViewModel(ShopQuery Query, PagedList<ProductCard> Products,
     IReadOnlyList<CategoryOption> Categories, IReadOnlyList<string> Sizes, IReadOnlyList<ColorOption> Colors)
 {
+    public string Currency { get; init; } = "AZN";
+
     public string Heading
     {
         get
@@ -54,8 +59,8 @@ public record ShopViewModel(ShopQuery Query, PagedList<ProductCard> Products,
             foreach (var slug in query.Categories) result.Add((Categories.First(c => c.Slug == slug).Name, query with { Categories = Except(query.Categories, slug) }));
             foreach (var size in query.Sizes) result.Add(($"Ölçü {size}", query with { Sizes = Except(query.Sizes, size) }));
             foreach (var slug in query.Colors) result.Add((Colors.First(c => c.Slug == slug).Name, query with { Colors = Except(query.Colors, slug) }));
-            if (query.MinPrice is { } min) result.Add(($"{DisplayText.Count(min)} AZN-dən", query with { MinPrice = null }));
-            if (query.MaxPrice is { } max) result.Add(($"{DisplayText.Count(max)} AZN-dək", query with { MaxPrice = null }));
+            if (query.MinPrice is { } min) result.Add(($"{DisplayText.Count(min)} {Currency}-dən", query with { MinPrice = null }));
+            if (query.MaxPrice is { } max) result.Add(($"{DisplayText.Count(max)} {Currency}-dək", query with { MaxPrice = null }));
             if (query.OnlyNew) result.Add(("Yenilər", query with { OnlyNew = false }));
             if (query.OnlySale) result.Add(("Endirimdə", query with { OnlySale = false }));
             if (query.Q != null) result.Add(($"“{query.Q}”", query with { Q = null }));

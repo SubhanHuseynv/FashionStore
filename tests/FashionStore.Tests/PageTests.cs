@@ -20,7 +20,7 @@ public class PageTests : IClassFixture<DemoDatabaseFixture>, IDisposable
             .UseSetting("environment", environment).UseSetting("ConnectionStrings:DefaultConnection", ""));
 
     [DatabaseTheory]
-    [InlineData("/", "Az geyim,<br>çox kombin")]
+    [InlineData("/", "Az geyim,&#xA;çox kombin")]
     [InlineData("/magaza?gender=women&category=cinsler", "productGrid")]
     [InlineData("/mehsul/qolsuz-ketan-don", "Qolsuz kətan don</h1>")]
     [InlineData("/sebet", "Səbətiniz boşdur")]
