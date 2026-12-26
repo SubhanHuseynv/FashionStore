@@ -1,5 +1,8 @@
 @{
     var title = ViewData["FullTitle"] as string ?? $"{ViewData["Title"]} | {Store.Name}";
+    var site = Context.SiteUrl();
+    var canonical = Context.Response.StatusCode == 200 ? ViewData["Canonical"] as string : null;
+    var image = ViewData["Image"] as string ?? Store.Settings.LogoUrl;
 }
 <!DOCTYPE html>
 <html lang="az">
@@ -8,7 +11,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>@title</title>
   <meta name="description" content="@ViewData["Description"]">
-  @if (ViewData["NoIndex"] is true) { <meta name="robots" content="noindex, nofollow"> }
+  @if (canonical == null)
+  {
+    <meta name="robots" content="@(ViewData["NoIndex"] is true ? "noindex, nofollow" : "noindex")">
+  }
+  else
+  {
+    <link rel="canonical" href="@(site + canonical)">
+    <meta property="og:type" content="@(ViewData["OgType"] ?? "website")">
+    <meta property="og:site_name" content="@Store.Name">
+    <meta property="og:title" content="@(ViewData["Title"] ?? title)">
+    <meta property="og:description" content="@ViewData["Description"]">
+    <meta property="og:url" content="@(site + canonical)">
+    <meta property="og:locale" content="az_AZ">
+    @if (image != null)
+    {
+      <meta property="og:image" content="@Seo.Absolute(site, ImageUrls.Sized(image, 1100))">
+      <meta name="twitter:card" content="summary_large_image">
+    }
+  }
   <link rel="icon" href="~/images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,6 +38,7 @@
   <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true">
   <link rel="stylesheet" href="~/css/components.css" asp-append-version="true">
   @await RenderSectionAsync("Styles", required: false)
+  @await RenderSectionAsync("StructuredData", required: false)
   <style>:root { --ink: @Store.Settings.PrimaryColor; --cream: @Store.Settings.SecondaryColor; --sale: @Store.Settings.SaleColor; }</style>
 </head>
 <body class="@ViewData["BodyClass"]">

@@ -4,7 +4,10 @@
     ViewData["FullTitle"] = Store.Settings.MetaTitle ?? $"{Store.Name} | Kişi və qadın geyimləri";
     ViewData["Description"] = Store.Settings.MetaDescription ?? "Kişi və qadın üçün minimalist geyimlər: palto, köynək, cins və trikotaj. Azərbaycan üzrə çatdırılma, qapıda ödəniş.";
     ViewData["BodyClass"] = "has-hero";
+    ViewData["Canonical"] = "/";
+    ViewData["Image"] = hero.ImageUrl;
 }
+@section StructuredData { @Seo.Store(Context.SiteUrl(), Store.Settings) }
 @section Styles {
     <link rel="stylesheet" href="~/css/pages/home.css" asp-append-version="true">
 }

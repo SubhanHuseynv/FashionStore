@@ -5,7 +5,7 @@
 }
 <article class="card" data-product-id="@Model.Id">
   <div class="card__media">
-    <img src="@ImageUrls.Sized(main, 700)" srcset="@ImageUrls.SrcSet(main)" sizes="@sizes" width="700" height="933" alt="" loading="lazy" decoding="async">
+    <img src="@ImageUrls.Sized(main, 700)" srcset="@ImageUrls.SrcSet(main)" sizes="@sizes" width="700" height="933" alt="" loading="@(ViewData["IsEager"] is true ? null : "lazy")" decoding="async">
     @if (Model.Images.Count > 1)
     {
       <img class="card__alt" src="@ImageUrls.Sized(Model.Images[1], 700)" srcset="@ImageUrls.SrcSet(Model.Images[1])" sizes="@sizes" width="700" height="933" alt="" loading="lazy" decoding="async">

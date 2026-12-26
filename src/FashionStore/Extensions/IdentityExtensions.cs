@@ -4,6 +4,7 @@ using FashionStore.Models.Entities;
 using FashionStore.Services;
 using FashionStore.Services.Email;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 
@@ -71,6 +72,18 @@ public static class IdentityExtensions
             context.HttpContext.RequestServices.GetRequiredService<ILogger<StoreSignInManager>>().LogError(exception, "Sessiya yoxlanmadı");
             context.RejectPrincipal();
         }
+    }
+
+    /// <summary>
+    /// Giriş cookie-ləri və növbədəki məktublar bu açarlarla şifrələnir. "DataProtection:KeysPath" verilməyibsə, .NET-in standart qovluğu işlənir
+    /// (Windows-da istifadəçi profili); konteynerdə isə o, hər yerləşdirmədə silinir.
+    /// </summary>
+    public static IServiceCollection AddStoreDataProtection(this IServiceCollection services, IConfiguration configuration)
+    {
+        // Ad verilməsə, açarlar saytın qovluğuna bağlanır və yeni qovluğa yerləşdirəndə tanınmır
+        if (configuration["DataProtection:KeysPath"] is { Length: > 0 } path)
+            services.AddDataProtection().SetApplicationName("FashionStore").PersistKeysToFileSystem(new DirectoryInfo(path));
+        return services;
     }
 
     public static IServiceCollection AddStoreEmail(this IServiceCollection services, IConfiguration configuration)

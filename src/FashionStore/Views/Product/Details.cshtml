@@ -2,7 +2,11 @@
 @{
     var product = Model.Product;
     ViewData["Title"] = product.Name;
-    ViewData["Description"] = product.Description.Length > 160 ? product.Description[..157].TrimEnd() + "…" : product.Description;
+    ViewData["Description"] = Seo.Shorten(product.Description);
+    ViewData["Canonical"] = "/mehsul/" + product.Slug;
+    ViewData["OgType"] = "product";
+    ViewData["Image"] = product.Images.FirstOrDefault()?.Url;
+    var site = Context.SiteUrl();
     var gender = product.Gender.ToString().ToLowerInvariant();
     var colors = product.Variants.GroupBy(v => v.ColorSlug).Select(g => (Color: g.First(), InStock: g.Any(v => v.Stock > 0))).ToList();
     var selected = colors.FirstOrDefault(c => c.InStock).Color ?? colors.FirstOrDefault().Color;
@@ -11,6 +15,11 @@
     var allSizes = product.Variants.OrderBy(v => v.SizeOrder).Select(v => v.Size).Distinct().ToList();
     var isWaist = allSizes.Count > 0 && allSizes.All(s => s.All(char.IsDigit));
     var variants = System.Text.Json.JsonSerializer.Serialize(product.Variants.Select(v => new { id = v.Id, color = v.ColorSlug, size = v.Size, stock = v.Stock }));
+}
+@section StructuredData {
+    @Seo.Product(site, Model, Store.Currency)
+    @Seo.Breadcrumbs(site, ("Ana səhifə", "/"), (product.Gender.Name(), new ShopQuery { Gender = product.Gender }.ToUrl("/magaza")),
+        (product.CategoryName, new ShopQuery { Gender = product.Gender, Categories = new[] { product.CategorySlug } }.ToUrl("/magaza")), (product.Name, "/mehsul/" + product.Slug))
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/pages/shop.css" asp-append-version="true">
@@ -33,7 +42,7 @@
         {
           var image = product.Images[i];
           <img src="@ImageUrls.Sized(image.Url, 700)" srcset="@ImageUrls.SrcSet(image.Url)" sizes="(min-width: 900px) 32vw, 100vw" width="700" height="933"
-               alt="@(image.AltText ?? $"{product.Name}, şəkil {i + 1}")" loading="@(i > 0 ? "lazy" : null)" decoding="async">
+               alt="@(image.AltText ?? $"{product.Name}, şəkil {i + 1}")" loading="@(i > 0 ? "lazy" : null)" fetchpriority="@(i == 0 ? "high" : null)" decoding="async">
         }
       </div>
       <span class="gallery__counter" id="galleryCounter" aria-hidden="true"></span>

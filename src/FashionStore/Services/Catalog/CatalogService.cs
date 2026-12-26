@@ -13,6 +13,8 @@ namespace FashionStore.Services.Catalog;
 public class CatalogService
 {
     public const int PageSize = 12;
+    private const int BestSellerCount = 8;
+    private const int MaxSitemapProducts = 45_000; // bir sitemap faylının həddi 50 000 ünvandır
     private const int MaxSearchTerms = 6;
     private const int MaxSearchLength = 100;
 
@@ -46,6 +48,9 @@ public class CatalogService
         return _navigation = new Navigation(For(Gender.Women), For(Gender.Men));
     }
 
+    public Task<List<SitemapProduct>> GetSitemapAsync(CancellationToken cancellationToken) =>
+        Visible.OrderByDescending(p => p.Id).Take(MaxSitemapProducts).Select(p => new SitemapProduct(p.Slug, p.UpdatedAt)).ToListAsync(cancellationToken);
+
     public async Task<HomeViewModel> GetHomeAsync(CancellationToken cancellationToken)
     {
         IQueryable<Product> Featured(Gender gender) => Visible.Where(p => p.Gender == gender)
@@ -56,9 +61,15 @@ public class CatalogService
 
         var sold = _db.OrderItems.Where(i => i.Order.Status != OrderStatus.Cancelled);
         var shown = women.Concat(men).Select(p => p.Id).ToList(); // yuxarıdakı bölmələrdə görünənlər təkrarlanmır
-        var best = await CardsAsync(Visible.Where(p => !shown.Contains(p.Id))
-            .OrderByDescending(p => sold.Where(i => i.ProductId == p.Id).Sum(i => i.Quantity))
-            .ThenByDescending(p => p.IsFeatured).ThenByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id), 8, cancellationToken);
+        // Join vacibdir: satışda olma şərti GroupBy-dan əvvəl Any() ilə yazılanda EF Core 6 cəmi hər sətir üçün ayrıca alt-sorğu ilə hesablayır
+        var top = await Visible.Where(p => !shown.Contains(p.Id)).Join(sold, p => p.Id, i => i.ProductId, (p, i) => new { p.Id, i.Quantity }).GroupBy(x => x.Id)
+            .Select(g => new { Id = g.Key, Count = g.Sum(x => x.Quantity) }).OrderByDescending(g => g.Count).ThenByDescending(g => g.Id)
+            .Take(BestSellerCount).ToListAsync(cancellationToken);
+        var topIds = top.Select(t => t.Id).ToArray();
+        var best = (await GetCardsAsync(topIds, cancellationToken)).ToList();
+        // Satış azdırsa, qalan yerləri seçilmiş və yeni məhsullar tutur
+        if (best.Count < BestSellerCount) best.AddRange(await CardsAsync(Visible.Where(p => !shown.Contains(p.Id) && !topIds.Contains(p.Id))
+            .OrderByDescending(p => p.IsFeatured).ThenByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id), BestSellerCount - best.Count, cancellationToken));
         return new HomeViewModel(await GetNavigationAsync(cancellationToken), women, men, fresh, best, await sold.AnyAsync(cancellationToken),
             await Visible.WithPrices(_db).AnyAsync(p => p.Price < p.RegularPrice, cancellationToken));
     }

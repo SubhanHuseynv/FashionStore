@@ -22,6 +22,8 @@ public record HomeViewModel(Navigation Navigation, IReadOnlyList<ProductCard> Wo
     public HomeBanners Banners { get; init; } = null!;
 }
 
+public record SitemapProduct(string Slug, DateTime UpdatedAt);
+
 public record CategoryOption(string Slug, string Name, bool IsChild);
 public record ColorOption(string Slug, string Name, string HexCode);
 
@@ -47,6 +49,13 @@ public record ShopViewModel(ShopQuery Query, PagedList<ProductCard> Products,
             return gender == null ? "Bütün məhsullar" : $"{gender} kolleksiyası";
         }
     }
+
+    /// <summary>
+    /// İndekslənən səhifələr: bölmə, bir kateqoriya, endirim, yenilər və onların səhifələri. Sıralama eyni məhsulları göstərir, ona görə ünvandan çıxır.
+    /// Axtarış və digər filterlərin birləşmələri minlərlə oxşar səhifə yaradardı: onlar üçün null.
+    /// </summary>
+    public string? CanonicalUrl(string path) => Products.Total == 0 || Query.Q != null || Query.Categories.Length > 1 || Query.Sizes.Length > 0 || Query.Colors.Length > 0
+        || Query.MinPrice != null || Query.MaxPrice != null ? null : (Query with { Sort = ShopQuery.Newest }).ToUrl(path);
 
     /// <summary>Seçilmiş filterlər və hər birini silən vəziyyət.</summary>
     public IReadOnlyList<(string Label, ShopQuery Without)> ActiveFilters

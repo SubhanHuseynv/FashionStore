@@ -125,6 +125,15 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 - Production-da çatışmayan ayar (baza, `Site:BaseUrl`, SMTP, Cloudinary) sayt açılanda loga xəbərdarlıq kimi yazılır, dəyəri yazılmır.
 - Log testləri paralel getmir: Serilog-un loggeri proses üzrə birdir.
 
+## SEO və sürət
+
+- İndekslənən səhifələr: ana səhifə, mağazanın bölmələri, tək kateqoriya, yenilər, endirim, məhsul, haqqımızda, əlaqə. Yalnız onlar `ViewData["Canonical"]` verir, qalan hər səhifə `noindex` olur. Sıralama canonical ünvandan çıxır.
+- Tam ünvanlar `Site:BaseUrl`-dən qurulur, `Host` başlığından yox.
+- Struktur məlumat: mağaza, məhsul (qiymət, stok, reytinq) və yol. Mətn JSON-da `\u003C` kimi kodlaşdırılır, məhsulun adı skriptə çevrilə bilmir. Rəy yoxdursa, reytinq yazılmır.
+- Versiyalı (`?v=`) css və js bir il, qalan statik fayllar bir gün saxlanır. HTML keşlənmir.
+- Cavablar sıxılır (br, gzip). `/admin`, `/hesab` və `/sifaris` istisnadır: sıxılmış şəxsi səhifənin ölçüsündən məzmunu tapmağa çalışan hücumlar var.
+- HEAD sorğusu GET kimi işlənir, cavabın gövdəsi göndərilmir.
+
 ## Demo məlumat
 
 - Demo sətirlər `SeedKey` ilə tanınır. Admin panel bu sahəni doldurmur.
@@ -150,6 +159,6 @@ Göndəriləndən sonra ləğv olunmuş sifarişin malı anbara çatanda admin b
 | 12 | Bannerlər, kampaniyalar, ayarlar, admin paneldə müştərilər | Hazır |
 | 13 | Loglama və xəta emalının yekun yoxlaması | Hazır |
 | 14 | Test və təhlükəsizlik auditi | Hazır |
-| 15 | SEO, performans, README | |
+| 15 | SEO, performans, README | Hazır |
 
 Gəlir yalnız Delivered sifarişlərdən hesablanır.

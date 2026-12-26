@@ -53,7 +53,7 @@ Mağazanın adı, loqosu, rəngləri, əlaqə məlumatları və çatdırılma ş
 
 Production-da `Site:BaseUrl` (məsələn, `https://magaza.az`) mütləqdir: şifrə bərpası linki yalnız bu ünvanla qurulur və sayt yalnız bu domenə (www ilə və onsuz) cavab verir. Başqa domenlər də lazımdırsa, hamısını `AllowedHosts` ilə yazın: `magaza.az;www.magaza.az;magaza.com`.
 
-Məktublar bazadakı növbədən göndərilir və Data Protection açarı ilə şifrələnir. Serverdə bu açarlar qalıcı qovluqda olmalıdır (konteynerdə volume), əks halda yenidən yerləşdirəndə növbədəki məktublar açılmır və istifadəçilər hesabdan çıxır.
+Məktublar bazadakı növbədən göndərilir və Data Protection açarı ilə şifrələnir. Serverdə bu açarlar qalıcı qovluqda olmalıdır (konteynerdə volume, `DataProtection__KeysPath`), əks halda yenidən yerləşdirəndə növbədəki məktublar açılmır və istifadəçilər hesabdan çıxır.
 
 ### Proxy (nginx, CDN)
 
@@ -87,6 +87,72 @@ Sayt: http://localhost:5180
 | `create-admin` | İlk admin hesabını yaradır. |
 | `seed-demo` | Çatışmayan demo məhsulları əlavə edir (cəmi 40). Mövcud məhsulları dəyişmir, dublikat yaratmır. |
 | `clean-demo` | Yalnız demo məlumatını silir. Sifarişi olan demo məhsul silinmir, arxivlənir. |
+
+## Yeni müştəri üçün mağaza
+
+Kod dəyişmir: hər mağazanın öz bazası, environment variable-ları və açar qovluğu olur.
+
+1. Aşağıdakı "Serverə yerləşdirmə" addımlarını yeni baza və domen ilə təkrarlayın.
+2. `/admin/ayarlar`: ad, loqo, rənglər, valyuta, əlaqə məlumatları, SEO başlığı və təsviri. `/admin/catdirilma`: qiymətlər və şəhərlər.
+3. Kateqoriya, məhsul və bannerləri admin paneldən əlavə edin. `seed-demo` yalnız təqdimat üçündür, sonra `clean-demo` ilə silinir.
+4. "Haqqımızda" səhifəsinin mətni paneldən dəyişmir: `src/FashionStore/Views/Home/About.cshtml`.
+
+## Serverə yerləşdirmə
+
+Serverdə ASP.NET Core Runtime 6 və PostgreSQL lazımdır. Kompüterdə:
+
+```powershell
+dotnet test
+dotnet publish src/FashionStore -c Release -o publish
+dotnet ef migrations script --idempotent --project src/FashionStore -o publish/migrate.sql
+```
+
+`publish/wwwroot/uploads` serverə köçürülmür: orada yalnız Development-də yüklənmiş lokal şəkillər var.
+
+Serverdə ardıcıllıq (hər yeniləmədə 1, 2, 3 və 5):
+
+1. Bazanın ehtiyat nüsxəsi: `pg_dump -Fc fashionstore > fashionstore.dump`
+2. Migration: `psql -v ON_ERROR_STOP=1 -d fashionstore -f migrate.sql`. Skript təkrar icra oluna bilir. `pg_trgm` genişlənməsini yaratmaq üçün istifadəçi bazanın sahibi olmalıdır.
+3. Yeni faylları köçürün.
+4. Yalnız ilk dəfə: `dotnet FashionStore.dll seed-base` və `dotnet FashionStore.dll create-admin`, sonra `Admin__Password` dəyərini silin.
+5. Saytı işə salın: `dotnet FashionStore.dll --urls http://127.0.0.1:5000`. HTTPS-i qarşısındakı proxy (nginx və s.) verir. Proses systemd və ya Windows Service ilə daim işləməlidir.
+
+### Environment variable-lar
+
+| Ad | Məcburidir | Nə üçündür |
+| --- | --- | --- |
+| `ASPNETCORE_ENVIRONMENT` | bəli | `Production` |
+| `ConnectionStrings__DefaultConnection` | bəli | PostgreSQL bağlantısı |
+| `Site__BaseUrl` | bəli | `https://magaza.az`: linklər, canonical, sitemap və icazəli domen |
+| `Smtp__Host`, `Smtp__Port`, `Smtp__UserName`, `Smtp__Password`, `Smtp__FromAddress` | bəli | Məktublar |
+| `Cloudinary__CloudName`, `Cloudinary__ApiKey`, `Cloudinary__ApiSecret` | bəli | Şəkillər |
+| `DataProtection__KeysPath` | konteynerdə | Açarların qalıcı qovluğu. Yalnız saytın istifadəçisi oxuya bilməlidir. İşləyən saytda dəyişəndə hamı hesabdan çıxır |
+| `Cloudinary__Folder` | yox | Bir hesabda bir neçə mağaza varsa, hər birinə fərqli ad |
+| `Smtp__FromName` | yox | Boşdursa, mağazanın adı |
+| `AllowedHosts` | yox | Əlavə domenlər, `;` ilə |
+| `Proxy__Trusted` | yox | Proxy başqa serverdədirsə, onun ünvanı |
+| `Admin__Email`, `Admin__Password` | yalnız `create-admin` üçün | İlk admin |
+
+Yerləşdirdikdən sonra yoxlayın: `/robots.txt` və `/sitemap.xml` sizin domeni göstərir, test sifarişinin məktubu gəlir, `logs/error-*.log` boşdur.
+
+### Ehtiyat nüsxə
+
+Hər gün `pg_dump` götürün və başqa serverdə saxlayın, açar qovluğunu da ora daxil edin. Bərpa: `pg_restore -d yeni_baza fashionstore.dump`. Bərpanı ən azı bir dəfə sınaqdan keçirin. Şəkillər Cloudinary-də qalır.
+
+## SEO
+
+`/sitemap.xml` və `/robots.txt` avtomatik yaranır, saytı Google Search Console-a əlavə edib sitemap ünvanını göstərmək kifayətdir. Development-də bütün sayt botlara bağlıdır. Səbət, hesab, axtarış nəticələri və çoxlu filter birləşmələri indekslənmir. Yeni açıq səhifə əlavə edəndə view-da `ViewData["Canonical"]` yazın, əks halda səhifə `noindex` olur.
+
+## Layihənin quruluşu
+
+| Qovluq (`src/FashionStore`) | Məzmun |
+| --- | --- |
+| `Areas/Admin` | Admin panel: controller, model və view-lar |
+| `Controllers`, `Views`, `ViewComponents` | Mağazanın səhifələri |
+| `Services` | Biznes qaydaları: kataloq, qiymət, səbət, sifariş, məktub, şəkil |
+| `Data` | DbContext, cədvəl konfiqurasiyaları, migration-lar, seed |
+| `Models`, `Validators` | Entity, view model, form yoxlamaları |
+| `Middleware`, `Filters`, `Extensions` | Təhlükəsizlik başlıqları, xəta emalı, servis qeydiyyatı |
 
 ## Loglar
 

@@ -22,6 +22,8 @@ var cookieSecurity = builder.Environment.IsDevelopment() ? CookieSecurePolicy.Sa
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddStoreProxy(builder.Configuration);
 if (!builder.Environment.IsDevelopment()) builder.Services.AddStoreHosts();
+builder.Services.AddStoreCompression();
+builder.Services.AddStoreDataProtection(builder.Configuration);
 builder.Services.AddStoreDatabase();
 builder.Services.AddStoreIdentity(cookieSecurity);
 builder.Services.AddStoreEmail(builder.Configuration);
@@ -73,9 +75,11 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
     app.UseHttpsRedirection();
 }
-app.UseStaticFiles();
+app.UseStoreCompression();
+app.UseStoreStaticFiles();
 // Xəta emalından kənardadır: hər sorğu bir sətirdir, xəta səhifəsi ayrıca yazılmır. Yalnız metod, yol, status və müddət; parametrlər və gövdə yazılmır
 app.UseSerilogRequestLogging();
+app.UseMiddleware<HeadRequestMiddleware>();
 if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/xeta/500");
 app.UseMiddleware<RequestGuardMiddleware>();
 app.UseStatusCodePagesWithReExecute("/xeta/{0}");

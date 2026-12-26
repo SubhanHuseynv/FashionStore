@@ -1,9 +1,11 @@
 @model ShopViewModel
 @{
-    ViewData["Title"] = Model.Heading;
-    ViewData["Description"] = $"{Model.Heading}: kateqoriya, ölçü, rəng və qiymət üzrə seçin.";
     var query = Model.Query;
     var path = Url.Action("Index", "Shop")!;
+    ViewData["Title"] = query.Page > 1 ? $"{Model.Heading}, səhifə {query.Page}" : Model.Heading;
+    ViewData["Description"] = $"{Model.Heading}: {Model.Products.Total} məhsul. Ölçü, rəng və qiymət üzrə seçin, qapıda ödəyin. {Store.Name}.";
+    ViewData["Canonical"] = Model.CanonicalUrl(path);
+    ViewData["Image"] = Model.Products.Items.FirstOrDefault()?.Images.FirstOrDefault();
     var first = query with { Page = 1 };
     var active = Model.ActiveFilters;
     var tabs = new (string Name, FashionStore.Models.Enums.Gender? Gender)[]
@@ -113,7 +115,7 @@
     }
     @if (Model.Products.Total > 0)
     {
-      <div class="product-grid product-grid--3" id="productGrid"><partial name="_ProductCards" model="Model.Products.Items" /></div>
+      <div class="product-grid product-grid--3" id="productGrid"><partial name="_ProductCards" model="Model.Products.Items" view-data="@(new ViewDataDictionary(ViewData) { ["EagerImages"] = 3 })" /></div>
     }
     else
     {
